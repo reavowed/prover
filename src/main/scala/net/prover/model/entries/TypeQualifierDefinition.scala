@@ -1,5 +1,7 @@
 package net.prover.model.entries
 
+import com.fasterxml.jackson.annotation.{JsonIgnore, JsonIgnoreProperties}
+import com.fasterxml.jackson.databind.annotation.JsonSerialize
 import net.prover.entries.{EntryParsingContext, EntryWithContext}
 import net.prover.model._
 import net.prover.model.definitions.ExpressionDefinition.ComponentType
@@ -9,6 +11,7 @@ import net.prover.model.expressions.{Statement, Term, TermVariable}
 import net.prover.parsing.Parser
 import net.prover.proving.structure.definitions.ConjunctionDefinition
 
+@JsonIgnoreProperties(Array("equalityDefinition"))
 case class TypeQualifierDefinition(
     symbol: String,
     parentType: TypeDefinition,
@@ -43,6 +46,7 @@ case class TypeQualifierDefinition(
     * The parent type's definition restated in terms of this qualifier's variables, if the qualifier fixes a term it
     * mentions - e.g. "Definition of Function from A → B", which replaces `domain(f)` with `A`.
     */
+  @JsonIgnore
   val qualifiedTypeDefinition: Option[QualifiedTypeDefinition] = for {
     equality <- equalityDefinition
     if parentType.defaultQualifier.isEmpty
@@ -65,6 +69,12 @@ case class TypeQualifierDefinition(
 
   override val inferences: Seq[Inference.FromEntry] = statementDefinition.inferences ++
     qualifiedTypeDefinition.toSeq.flatMap(d => Seq(d.constructionInference, d.deconstructionInference))
+
+  /** For the entry page, to show usages of the qualified type definition - e.g. "of Function from A → B" */
+  @JsonSerialize
+  def qualifiedInferences: Seq[QualifiedInferenceIds] = qualifiedTypeDefinition.toSeq.map { d =>
+    QualifiedInferenceIds(s"of ${parentType.name.capitalizeWords} ${qualifier.format.originalValue}", d.constructionInference.id, d.deconstructionInference.id)
+  }
 
   /**
     * The qualifier variables whose values are fixed by the main variable, keyed by their index among the qualifier's

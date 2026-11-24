@@ -1,5 +1,7 @@
 package net.prover.model.entries
 
+import com.fasterxml.jackson.annotation.{JsonIgnore, JsonIgnoreProperties}
+import com.fasterxml.jackson.databind.annotation.JsonSerialize
 import net.prover.entries.{EntryParsingContext, EntryWithContext}
 import net.prover.model._
 import net.prover.model.definitions.ExpressionDefinition.ComponentType
@@ -8,6 +10,7 @@ import net.prover.model.definitions._
 import net.prover.model.expressions.{Statement, TermVariable}
 import net.prover.parsing.Parser
 
+@JsonIgnoreProperties(Array("determiningQualifiers"))
 case class PropertyDefinitionOnType(
     symbol: String,
     parentTypeConditions: ParentTypeConditions,
@@ -63,6 +66,7 @@ case class PropertyDefinitionOnType(
     * that term replaced by the qualifier's variable - e.g. `∀ a ∈ A ∀ b ∈ A ...` for commutativity, rather than
     * `∀ a ∈ baseSet(∘) ∀ b ∈ baseSet(∘) ...`. Not yet supported for properties with other parent conditions.
     */
+  @JsonIgnore
   val qualifiedVersions: Seq[QualifiedPropertyDefinition] = {
     val hasOtherParentConditions = parentTypeConditions.requiredParentQualifier.nonEmpty ||
       parentTypeConditions.requiredParentObjects.nonEmpty ||
@@ -91,6 +95,12 @@ case class PropertyDefinitionOnType(
 
   override val inferences: Seq[Inference.FromEntry] = statementDefinition.inferences ++
     qualifiedVersions.flatMap(v => Seq(v.constructionInference, v.deconstruction.inference))
+
+  /** For the entry page, to show usages of each qualified version - e.g. "on A" */
+  @JsonSerialize
+  def qualifiedInferences: Seq[QualifiedInferenceIds] = qualifiedVersions.map { v =>
+    QualifiedInferenceIds(v.qualifier.qualifier.format.originalValue, v.constructionInference.id, v.deconstruction.inference.id)
+  }
 
   override def serializedLines: Seq[String] = Seq("property", symbol, "on", parentType.symbol).mkString(" ") +:
     (parentTypeConditions.serializedFollowingLines ++
@@ -131,3 +141,9 @@ case class QualifiedPropertyDefinition(
   definingStatement: Statement,
   constructionInference: Inference.QualifiedStatementDefinition,
   deconstruction: QualifiedDefinitionDeconstruction)
+
+/**
+  * The inferences generated for a definition restated in terms of a qualifier, as sent to the entry page.
+  * `description` follows "Construction" / "Deconstruction" in the page's headings, e.g. "on A".
+  */
+case class QualifiedInferenceIds(description: String, constructionInferenceId: String, deconstructionInferenceId: String)

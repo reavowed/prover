@@ -190,4 +190,28 @@ class QualifiedDefinitionDeconstructionSpec extends Specification with StepBuild
         .map(e => (e.conclusion, e.premises)) must beEqualTo(Seq((qualifiedFunctionDefinition, Nil)))
     }
   }
+
+  "the entry page props" should {
+    import com.fasterxml.jackson.databind.JsonNode
+    import net.prover.JsonMapping
+    def toJson(entry: AnyRef): JsonNode = JsonMapping.objectMapper.readTree(JsonMapping.toString(entry))
+
+    "include the ids of a property's qualified inferences, but not the qualifiers they come from" in {
+      val json = toJson(Commutative)
+      val version = Commutative.qualifiedVersions.head
+      json.get("qualifiedInferences").toString must beEqualTo(
+        s"""[{"description":"on A","constructionInferenceId":"${version.constructionInference.id}","deconstructionInferenceId":"${version.deconstruction.inference.id}"}]""")
+      json.has("determiningQualifiers") must beFalse
+      json.has("qualifiedVersions") must beFalse
+    }
+
+    "include the ids of a qualifier's qualified type inferences, but not its equality definition" in {
+      val json = toJson(FunctionFrom)
+      val qualified = FunctionFrom.qualifiedTypeDefinition.get
+      json.get("qualifiedInferences").toString must beEqualTo(
+        s"""[{"description":"of Function from A to B","constructionInferenceId":"${qualified.constructionInference.id}","deconstructionInferenceId":"${qualified.deconstructionInference.id}"}]""")
+      json.has("equalityDefinition") must beFalse
+      json.has("qualifiedTypeDefinition") must beFalse
+    }
+  }
 }

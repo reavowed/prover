@@ -3,6 +3,7 @@ import {Parser} from "../../Parser";
 import AvailableEntriesContext, {createAvailableEntries} from "../AvailableEntriesContext";
 import {Breadcrumbs} from "./components/Breadcrumbs";
 import {NavLinks} from "./components/NavLinks";
+import QualifiedDefinitionUsages from "./components/QualifiedDefinitionUsages";
 import StatementDefinitionUsages from "./components/StatementDefinitionUsages";
 import TypeQualifierDefinitionDescription from "./components/TypeQualifierDefinitionDescription";
 import {Page} from "./Page";
@@ -19,6 +20,7 @@ export function TypeQualifierDefinition(props) {
       <h3>{definition.title.capitalize()}</h3>
       <TypeQualifierDefinitionDescription typeQualifierDefinition={definition} />
       <StatementDefinitionUsages usages={usages} statementDefinition={definition.statementDefinition} />
+      <QualifiedDefinitionUsages usages={usages} qualifiedInferences={definition.qualifiedInferences} />
     </Page>
   </AvailableEntriesContext.Provider>;
 }
