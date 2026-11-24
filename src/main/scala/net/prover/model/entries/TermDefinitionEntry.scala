@@ -31,20 +31,22 @@ case class TermDefinitionEntry(
   override def typeName: String = "Term"
   override def referencedEntries: Set[ChapterEntry] = (definingStatement.referencedDefinitions ++ premises.flatMap(_.referencedDefinitions).toSet).map(_.associatedChapterEntry) - this
   /**
-    * If the first premise says that one of the components is of some type (e.g. `f is a function`), the definition
-    * restated for each qualifier on that type that fixes a term appearing in the other premises or the definition -
-    * e.g. "Definition of Function Application from A → B", with premises `f is a function from A → B` and `a ∈ A`
-    * rather than `f is a function` and `a ∈ domain(f)`.
+    * For each premise that says one of the components is of some type (e.g. `f is a function`), the definition restated
+    * for each qualifier on that type that fixes a term (of that component) appearing in the other premises or the
+    * definition - e.g. "Definition of Function Application from A → B", with premises `f is a function from A → B` and
+    * `a ∈ A` rather than `f is a function` and `a ∈ domain(f)`. The type premise is replaced in place by its qualified
+    * form, so the premises keep their order. Each version qualifies a single premise.
     */
   @JsonIgnore
   lazy val qualifiedDefinitionInferences: Seq[(TypeQualifierDefinition, Inference.QualifiedStatementDefinition)] = {
     for {
-      (typeStatement, mainIndex) <- TermDefinitionEntry.getTypeStatementPremise(premises).toSeq
+      (typeStatement, premiseIndex, mainIndex) <- TermDefinitionEntry.getTypeStatementPremises(premises)
       if variableDefinitions.statements.isEmpty
       determiningQualifier <- determiningQualifiers
       if determiningQualifier.qualifier.parentType.statementDefinition == typeStatement.definition
       offset = variableDefinitions.terms.length
-      replacedStatements <- determiningQualifier.replaceDeterminedTermsWithVariables(premises.tail :+ definingStatement, offset, mainIndex)
+      otherStatements = premises.patch(premiseIndex, Nil, 1) :+ definingStatement
+      replacedStatements <- determiningQualifier.replaceDeterminedTermsWithVariables(otherStatements, offset, mainIndex)
     } yield {
       val qualifier = determiningQualifier.qualifier
       // e.g. "f is a function from A → B", i.e. `(f is a function) ∧ (f is from A → B)`
@@ -55,7 +57,7 @@ case class TermDefinitionEntry(
         name,
         qualifier.qualifier.format.originalValue,
         variableDefinitions.addSimpleTermVariables(determiningQualifier.variableDefinitions),
-        typeAndQualifierStatement +: replacedStatements.init,
+        replacedStatements.init.patch(premiseIndex, Seq(typeAndQualifierStatement), 0),
         replacedStatements.last)
     }
   }
@@ -126,21 +128,21 @@ object TermDefinitionEntry extends ChapterEntryParser {
   override val name: String = "term"
 
   /**
-    * The first premise, if it says that a component is of a type without its own qualifier (e.g. `f is a function`),
-    * along with the index of that component.
+    * The premises that say a component is of a type without its own qualifier (e.g. `f is a function`), each with the
+    * index of the premise and of that component.
     */
-  def getTypeStatementPremise(premises: Seq[Statement]): Option[(DefinedStatement, Int)] = {
-    premises.headOption.collect {
-      case typeStatement @ DefinedStatement(Seq(TermVariable(index, Nil)), definition)
+  def getTypeStatementPremises(premises: Seq[Statement]): Seq[(DefinedStatement, Int, Int)] = {
+    premises.zipWithIndex.collect {
+      case (typeStatement @ DefinedStatement(Seq(TermVariable(componentIndex, Nil)), definition), premiseIndex)
         if definition.associatedChapterEntry.asOptionalInstanceOf[TypeDefinition].exists(t => t.defaultQualifier.isEmpty && t.statementDefinition == definition)
-      => (typeStatement, index)
+      => (typeStatement, premiseIndex, componentIndex)
     }
   }
 
   def getDeterminingQualifiers(premises: Seq[Statement])(implicit availableEntries: AvailableEntries): Seq[DeterminingQualifier] = {
-    getTypeStatementPremise(premises).toSeq.flatMap { case (typeStatement, _) =>
+    getTypeStatementPremises(premises).flatMap { case (typeStatement, _, _) =>
       typeStatement.definition.associatedChapterEntry.asOptionalInstanceOf[TypeDefinition].toSeq.flatMap(DeterminingQualifier.forType)
-    }
+    }.distinct
   }
 
   def premisesParser(implicit context: ExpressionParsingContext): Parser[Seq[Statement]] = Parser.optional(

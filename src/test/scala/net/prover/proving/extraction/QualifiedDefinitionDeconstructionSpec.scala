@@ -247,10 +247,36 @@ class QualifiedDefinitionDeconstructionSpec extends Specification with StepBuild
       inference.premises must beEqualTo(Seq(Conjunction(Function(function), FunctionFrom(function, qualifiedA, qualifiedB)), ElementOf(argument, qualifiedA)))
     }
 
-    "not be restated if the first premise isn't a type statement" in {
+    "qualify a type premise other than the first" in {
+      // Shaped like function composition: f ∘ g, with premises that f and g are functions, defined in terms of domain(g)
+      val first = TermVariablePlaceholder("f", 0)
+      val second = TermVariablePlaceholder("g", 1)
+      val premises = Seq(Function(first), Function(second))
+      val composition = simpleTermDefinition("compose", Seq(first, second).map(placeholderToTermComponent), Format.default(2), premises, ElementOf($, Product(Domain(second), Domain(second))))
+        .copy(determiningQualifiers = TermDefinitionEntry.getDeterminingQualifiers(premises))
+      val Seq((_, inference)) = composition.qualifiedDefinitionInferences
+
+      inference.name must beEqualTo("Definition of Compose from A to B")
+      inference.premises must beEqualTo(Seq(Function(first), Conjunction(Function(second), FunctionFrom(second, qualifiedA, qualifiedB))))
+      inference.conclusion must beEqualTo(ElementOf(composition.defaultValue, Product(qualifiedA, qualifiedA)))
+    }
+
+    "qualify each type premise separately when terms of several components appear" in {
+      val first = TermVariablePlaceholder("f", 0)
+      val second = TermVariablePlaceholder("g", 1)
+      val premises = Seq(Function(first), Function(second))
+      val definition = simpleTermDefinition("pairOfDomains", Seq(first, second).map(placeholderToTermComponent), Format.default(2), premises, ElementOf($, Product(Domain(first), Domain(second))))
+        .copy(determiningQualifiers = TermDefinitionEntry.getDeterminingQualifiers(premises))
+
+      definition.qualifiedDefinitionInferences.map(_._2.premises) must beEqualTo(Seq(
+        Seq(Conjunction(Function(first), FunctionFrom(first, qualifiedA, qualifiedB)), Function(second)),
+        Seq(Function(first), Conjunction(Function(second), FunctionFrom(second, qualifiedA, qualifiedB)))))
+    }
+
+    "not be restated if no premise is a type statement" in {
       val function = TermVariablePlaceholder("f", 0)
       val argument = TermVariablePlaceholder("a", 1)
-      val premises = Seq(ElementOf(argument, Domain(function)), Function(function))
+      val premises = Seq(ElementOf(argument, Domain(function)))
       val definition = simpleTermDefinition("apply", Seq(function, argument).map(placeholderToTermComponent), Format.default(2), premises, ElementOf(Pair(argument, $), function))
         .copy(determiningQualifiers = TermDefinitionEntry.getDeterminingQualifiers(premises))
       definition.qualifiedDefinitionInferences must beEmpty
