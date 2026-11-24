@@ -84,13 +84,16 @@ export default class ConclusionChooser extends React.Component {
       return fetchConclusionWithPremises.then(selectedConclusion => {
         const premiseStatements = selectedConclusion.possiblePremises.map(p => p.premise);
         const conclusionStatement = selectedConclusion.conclusion;
-        const selectedPremises = selectedConclusion.possiblePremises.map(p => ["", null]);
         const selectedSubstitutionValues = buildSubstitutionMap(selectedConclusion.variableDefinitions, () => "");
-        this.setStatePromise({selectedConclusion, selectedConclusionIndex, premiseStatements, conclusionStatement, selectedPremises, selectedSubstitutionValues})
-          .then(() => this.ref.current.scrollIntoView());
-        if (this.props.allowAutoSubmit && this.areSubstitutionValuesSufficient(selectedConclusion, selectedPremises, selectedSubstitutionValues)) {
-          this.submitWithSelectedValues(selectedConclusion, selectedPremises, selectedSubstitutionValues)
-        }
+        const autoSelectedPremises = this.props.allowAutoSubmit && this.findAutoSubmittablePremises(selectedConclusion, selectedSubstitutionValues);
+        const selectedPremises = autoSelectedPremises || selectedConclusion.possiblePremises.map(p => ["", null]);
+        return this.setStatePromise({selectedConclusion, selectedConclusionIndex, premiseStatements, conclusionStatement, selectedPremises, selectedSubstitutionValues})
+          .then(() => {
+            this.ref.current.scrollIntoView();
+            if (autoSelectedPremises) {
+              this.submit();
+            }
+          });
       });
     } else {
       this.setStatePromise({selectedConclusion: null, selectedConclusionIndex: null, conclusionStatement: null, selectedPremises: [], selectedSubstitutionValues: {}})
@@ -155,6 +158,22 @@ export default class ConclusionChooser extends React.Component {
     return _.every(
       getAllRequiredPaths(selectedConclusion.variableDefinitions),
       getter => getter(valuesToSubmit));
+  };
+
+  // Returns a premise selection that fully determines the substitutions without further input, if there is an
+  // unambiguous one - either selecting no premises, or exactly one choice of a single premise match (choices that
+  // lead to identical substitutions are treated as the same choice). Returns null otherwise.
+  findAutoSubmittablePremises = (selectedConclusion, selectedSubstitutionValues) => {
+    const noPremises = selectedConclusion.possiblePremises.map(p => ["", null]);
+    if (this.areSubstitutionValuesSufficient(selectedConclusion, noPremises, selectedSubstitutionValues)) {
+      return noPremises;
+    }
+    const candidates = _.flatMap(selectedConclusion.possiblePremises, ({possibleMatches}, premiseIndex) =>
+      _.map(possibleMatches, ({substitutions}, matchIndex) => replaceAtIndex(noPremises, premiseIndex, [matchIndex.toString(), substitutions]))
+    );
+    const validCandidates = _.filter(candidates, premises => this.areSubstitutionValuesSufficient(selectedConclusion, premises, selectedSubstitutionValues));
+    const distinctCandidates = _.uniqBy(validCandidates, premises => JSON.stringify(this.getSubstitutionValuesToSubmit(selectedConclusion, premises, selectedSubstitutionValues)));
+    return distinctCandidates.length === 1 ? distinctCandidates[0] : null;
   };
 
   readyToSubmit() {
