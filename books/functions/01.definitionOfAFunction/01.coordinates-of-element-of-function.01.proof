@@ -1,0 +1,8 @@
+inferenceExtraction {
+  prove ∧ function t0 ∧ = domain t0 t1 ⊆ codomain t0 t2 4d4507246c71a4bc0b40086accc8b84c9afca296ba01f595bd5ca9030d2a698b () (t0, t1, t2) p0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+  prove ∧ = domain t0 t1 ⊆ codomain t0 t2 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29 (function t0, ∧ = domain t0 t1 ⊆ codomain t0 t2) () 0.0
+}
+prove ∧ ∈ t3 domain t0 ∈ t4 codomain t0 37bbbff81d87bde6bda256b59f8b683a15aa26274728988ac25f225bf80f174a () (t3, t4, t0) p1
+prove ∈ t3 t1 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ t3 $0) (domain t0, t1) 0 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 1 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+prove ∈ t4 t2 f9d937ffa0b4c7068d922c2a548727a612996a02128f5f8fca658589c746a35b () (codomain t0, t2, t4) 0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29 1 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+prove ∧ ∈ t3 t1 ∈ t4 t2 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∈ t3 t1, ∈ t4 t2) () 2 3

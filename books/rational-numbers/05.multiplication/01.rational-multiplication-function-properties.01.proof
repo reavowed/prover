@@ -378,11 +378,7 @@ let f = $0 functionMap4 a b c d ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ ℤ di
       prove ∧ ∧ function ×ℚ functionFrom ×ℚ product ℚ ℚ ℚ ∀ a → ∈ $0 ℤ ∀ b → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ ∀ c → ∈ $0 ℤ ∀ d → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ = apply ×ℚ orderedPair equivalenceClass orderedPair $$$$0 $$$0 ~_ℚ equivalenceClass orderedPair $$0 $0 ~_ℚ apply $$$$$0 orderedPair orderedPair $$$$0 $$$0 orderedPair $$0 $0 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∧ ∧ function ×ℚ functionFrom ×ℚ product ℚ ℚ ℚ ∀ a → ∈ $0 ℤ ∀ b → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ ∀ c → ∈ $0 ℤ ∀ d → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ = apply $$$$$$0 orderedPair equivalenceClass orderedPair $$$$0 $$$0 ~_ℚ equivalenceClass orderedPair $$0 $0 ~_ℚ apply $$$$$0 orderedPair orderedPair $$$$0 $$$0 orderedPair $$0 $0) (quadrupleQuotientFunction $0 ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ ℚ ~_ℚ ~_ℚ, ×ℚ) 0.5.3.0 0.5.2
     }
   }
-  inferenceExtraction {
-    prove ↔ ∧ binaryOperation ×ℚ binaryOperationOn ×ℚ ℚ ∧ function ×ℚ functionFrom ×ℚ product ℚ ℚ ℚ 14a8a3161186dcc5b90a057a0a0be23e851b403852986852595316f6baf1177e () (×ℚ, ℚ)
-    prove → ∧ function ×ℚ functionFrom ×ℚ product ℚ ℚ ℚ ∧ binaryOperation ×ℚ binaryOperationOn ×ℚ ℚ 282eb8b17a1260b27adcabbcf0e8b894697750b7d7f4fb3aacf467cf90ad46d6 (∧ binaryOperation ×ℚ binaryOperationOn ×ℚ ℚ, ∧ function ×ℚ functionFrom ×ℚ product ℚ ℚ ℚ) () 0.6.0
-    prove ∧ binaryOperation ×ℚ binaryOperationOn ×ℚ ℚ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∧ function ×ℚ functionFrom ×ℚ product ℚ ℚ ℚ, ∧ binaryOperation ×ℚ binaryOperationOn ×ℚ ℚ) () 0.6.1 0.5 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
-  }
+  target ∧ binaryOperation ×ℚ binaryOperationOn ×ℚ ℚ
   take a {
     assume ∈ $0 ℤ {
       take b {

@@ -1,7 +1,0 @@
-inferenceExtraction {
-  prove ∧ function t0 ∧ = domain t0 t1 ⊆ codomain t0 t2 4d4507246c71a4bc0b40086accc8b84c9afca296ba01f595bd5ca9030d2a698b () (t0, t1, t2) p0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
-  prove ∧ = domain t0 t1 ⊆ codomain t0 t2 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29 (function t0, ∧ = domain t0 t1 ⊆ codomain t0 t2) () 0.0
-  prove ⊆ codomain t0 t2 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29 (= domain t0 t1, ⊆ codomain t0 t2) () 0.1
-}
-prove ∈ apply t0 t3 codomain t0 cb768b1684fcca317f1e5f21889d84458c050094abdaa746b3ce37e6fba8b5ab () (t0, t1, t2, t3) p0 p1
-prove ∈ apply t0 t3 t2 f9d937ffa0b4c7068d922c2a548727a612996a02128f5f8fca658589c746a35b () (codomain t0, t2, apply t0 t3) 0 1

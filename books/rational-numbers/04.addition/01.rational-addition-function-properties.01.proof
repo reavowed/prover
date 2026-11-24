@@ -822,14 +822,7 @@ let f = $0 functionMap4 a b c d ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ ℤ di
       }
     }
   }
-  elided 14a8a3161186dcc5b90a057a0a0be23e851b403852986852595316f6baf1177e {
-    prove ∧ function +ℚ functionFrom +ℚ product ℚ ℚ ℚ 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (function +ℚ, functionFrom +ℚ product ℚ ℚ ℚ) () 0.4 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.4 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
-    inferenceExtraction {
-      prove ↔ ∧ binaryOperation +ℚ binaryOperationOn +ℚ ℚ ∧ function +ℚ functionFrom +ℚ product ℚ ℚ ℚ 14a8a3161186dcc5b90a057a0a0be23e851b403852986852595316f6baf1177e () (+ℚ, ℚ)
-      prove → ∧ function +ℚ functionFrom +ℚ product ℚ ℚ ℚ ∧ binaryOperation +ℚ binaryOperationOn +ℚ ℚ 282eb8b17a1260b27adcabbcf0e8b894697750b7d7f4fb3aacf467cf90ad46d6 (∧ binaryOperation +ℚ binaryOperationOn +ℚ ℚ, ∧ function +ℚ functionFrom +ℚ product ℚ ℚ ℚ) () 0.5.1.0
-      prove ∧ binaryOperation +ℚ binaryOperationOn +ℚ ℚ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∧ function +ℚ functionFrom +ℚ product ℚ ℚ ℚ, ∧ binaryOperation +ℚ binaryOperationOn +ℚ ℚ) () 0.5.1.1 0.5.0
-    }
-  }
+  target ∧ binaryOperation +ℚ binaryOperationOn +ℚ ℚ
   take a {
     assume ∈ $0 ℤ {
       take b {

@@ -4,9 +4,10 @@ type unaryOperation f
   name (unary operation)
   definition (∧ function t0 functionFrom t0 domain t0 domain t0)
 
+theorem Domain of Unary Operation
+termVariables(f 0, A 0)
+premise ∧ function t0 functionFrom t0 t1 t1
+conclusion = domain t0 t1
+
 qualifier on on unaryOperation (A) (on A)
   definition (= domain t0 t1)
-
-theorem Alternative Definition for Unary Operation on a Set
-termVariables(f 0, A 0)
-conclusion ↔ ∧ unaryOperation t0 unaryOperationOn t0 t1 ∧ function t0 functionFrom t0 t1 t1

@@ -100,6 +100,7 @@ comment Function composition
 term compose (f g)
   name (function composition)
   format (%1 ∘ %2) requires-brackets
+  premises (function t0, function t1)
   (= $0 functionMap a domain t1 apply t0 apply t1 $0)
   shorthand (comp)
 

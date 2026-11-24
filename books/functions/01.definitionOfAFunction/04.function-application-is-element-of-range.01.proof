@@ -1,0 +1,5 @@
+prove ∈ orderedPair t3 apply t0 t3 t0 2766effb06a480af50f3be48d4a67558df27ae6c3c95a0524e8b0f8ee8c34ff1 () (t0, t3, t1, t2) p0 p1
+inferenceExtraction {
+  prove ∧ ∈ t3 t1 ∈ apply t0 t3 t2 3cc4549017554eed08ff8a50cf7deeb8542984926a198ba3512fd21eedc14eb0 () (t0, t1, t2, t3, apply t0 t3) p0 0
+  prove ∈ apply t0 t3 t2 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29 (∈ t3 t1, ∈ apply t0 t3 t2) () 1.0
+}
