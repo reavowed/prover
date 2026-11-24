@@ -266,21 +266,76 @@ class DerivationFinderSpec extends Specification with StepBuilderHelper {
             assertion(extractLeftConjunct, Seq(Function(Addition), FunctionFrom(Addition, Product(Naturals, Naturals), Naturals)), Nil))))(SubstitutionContext.outsideProof))
     }
 
-    "find a premise using a simplification that has a type statement premise" in {
-      // There's actually a LOT of complicated stuff going on here - the expected progression is:
+    "find a function application in the function's codomain" in {
       // f(a) ∈ B
-      // f(a) ∈ range(f)    via  range(f) ⊆ B     (Definition of From)
-      // a ∈ domain(f)      via  f is a function  (Function Application Is Element of Range)
-      // a ∈ A              via  domain(f) = A    (Definition of From)
+      // a ∈ A      via  f is a function from A → B  (Function Application Is Element of Explicit Range)
       val f = TermVariablePlaceholder("f", 0)
       val A = TermVariablePlaceholder("A", 1)
       val B = TermVariablePlaceholder("B", 2)
       val a = TermVariablePlaceholder("a", 3)
       given variableDefinitions: VariableDefinitions = getVariableDefinitions(Nil, Seq(f -> 0, A -> 0, B -> 0, a -> 0))
 
-      checkFindPremise(
+      checkFindPremiseSteps(
         ElementOf(Apply(f, a), B),
-        Seq(Conjunction(Function(f), FunctionFrom(f, A, B)), ElementOf(a, A)))
+        Seq(Conjunction(Function(f), FunctionFrom(f, A, B)), ElementOf(a, A)),
+        Seq(assertion(functionApplicationIsElementOfExplicitRange, Nil, Seq(f, A, B, a))))
+    }
+
+    "find a function application using a function statement from a fact" in {
+      // ⍳(a) ∈ ℤ
+      // a ∈ ℕ      via  ⍳ is a function from ℕ → ℤ  (Definition of ⍳)
+      checkFindPremise(
+        ElementOf(Apply(IntegerEmbedding, a), Integers),
+        Seq(ElementOf(a, Naturals)))
+    }
+
+    "find a function application using a function statement extracted from a type definition" in {
+      // f(a) ∈ A
+      // a ∈ A      via  f is a function from A → A  (Definition of Unary Operation on A)
+      val f = TermVariablePlaceholder("f", 0)
+      val A = TermVariablePlaceholder("A", 1)
+      val a = TermVariablePlaceholder("a", 2)
+      given variableDefinitions: VariableDefinitions = getVariableDefinitions(Nil, Seq(f -> 0, A -> 0, a -> 0))
+
+      checkFindPremise(
+        ElementOf(Apply(f, a), A),
+        Seq(Conjunction(UnaryOperation(f), UnaryOperationOn(f, A)), ElementOf(a, A)))
+    }
+
+    "try each matching function statement until one has a derivable argument" in {
+      val f = TermVariablePlaceholder("f", 0)
+      val A = TermVariablePlaceholder("A", 1)
+      val B = TermVariablePlaceholder("B", 2)
+      val C = TermVariablePlaceholder("C", 3)
+      val a = TermVariablePlaceholder("a", 4)
+      given variableDefinitions: VariableDefinitions = getVariableDefinitions(Nil, Seq(f -> 0, A -> 0, B -> 0, C -> 0, a -> 0))
+
+      checkFindPremiseSteps(
+        ElementOf(Apply(f, a), B),
+        Seq(Conjunction(Function(f), FunctionFrom(f, A, B)), Conjunction(Function(f), FunctionFrom(f, C, B)), ElementOf(a, C)),
+        Seq(assertion(functionApplicationIsElementOfExplicitRange, Nil, Seq(f, C, B, a))))
+    }
+
+    "not find a function application in a set the function doesn't map to" in {
+      val f = TermVariablePlaceholder("f", 0)
+      val A = TermVariablePlaceholder("A", 1)
+      val B = TermVariablePlaceholder("B", 2)
+      val C = TermVariablePlaceholder("C", 3)
+      val a = TermVariablePlaceholder("a", 4)
+      given variableDefinitions: VariableDefinitions = getVariableDefinitions(Nil, Seq(f -> 0, A -> 0, B -> 0, C -> 0, a -> 0))
+
+      findPremise(ElementOf(Apply(f, a), C), Seq(Conjunction(Function(f), FunctionFrom(f, A, B)), ElementOf(a, A))) must beNone
+    }
+
+    "not find a function application whose argument isn't in the domain" in {
+      val f = TermVariablePlaceholder("f", 0)
+      val A = TermVariablePlaceholder("A", 1)
+      val B = TermVariablePlaceholder("B", 2)
+      val C = TermVariablePlaceholder("C", 3)
+      val a = TermVariablePlaceholder("a", 4)
+      given variableDefinitions: VariableDefinitions = getVariableDefinitions(Nil, Seq(f -> 0, A -> 0, B -> 0, C -> 0, a -> 0))
+
+      findPremise(ElementOf(Apply(f, a), B), Seq(Conjunction(Function(f), FunctionFrom(f, A, B)), ElementOf(a, C))) must beNone
     }
 
     "find a premise using a type statement simplification and multiple renames" in {
@@ -320,18 +375,13 @@ class DerivationFinderSpec extends Specification with StepBuilderHelper {
       // a ∈ A / b ∈ A
       // a ∈ baseSet(∗) / b ∈ baseSet(∗)
       // (a, b) ∈ baseSet(∗) × baseSet(∗)
-      // (a, b) ∈ domain(∗)                 (via BinaryOperation(∗) -> FunctionFrom(∗, BaseSet(∗) × BaseSet(∗), BaseSet(∗)) -> Range(∗) ⊆ BaseSet(∗))
-      // a ∗ b ∈ range(∗)                   (via BinaryOperation(∗) -> Function(∗) -> Function Application Is Element of Range)
-      // a ∗ b ∈ baseSet(∗)                 (via BinaryOperation(∗) -> FunctionFrom(∗, BaseSet(∗) × BaseSet(∗), BaseSet(∗)) -> Range(∗) ⊆ BaseSet(∗))
+      // a ∗ b ∈ baseSet(∗)                 (via ∗ is a function from baseSet(∗) × baseSet(∗) → baseSet(∗), using Function Application Is Element of Explicit Range)
       // a ∗ b ∈ A                          (via BinaryOperationOn(∗, A) -> baseSet(∗) = A)
       checkFindPremiseSteps(
         ElementOf(Apply(∗, Pair(a , b)), A),
         Seq(Conjunction(BinaryOperation(∗), BinaryOperationOn(∗, A)), ElementOf(a, A), ElementOf(b, A)),
         Seq(
-          inferenceExtraction(
-            assertion(BinaryOperation.deconstructionInference, Nil, Seq(∗)),
-            Seq(
-              assertion(extractLeftConjunct, Seq(Function(∗), FunctionFrom(∗, Product(BaseSet(∗), BaseSet(∗)), BaseSet(∗))), Nil))), // ∗ is a function
+          assertion(BinaryOperation.deconstructionInference, Nil, Seq(∗)),                                                          // ∗ is a function from baseSet(∗) × baseSet(∗) → baseSet(∗)
           inferenceExtraction(
             assertion(BinaryOperationOn.deconstructionInference, Nil, Seq(∗, A)),
             Seq(
@@ -339,26 +389,7 @@ class DerivationFinderSpec extends Specification with StepBuilderHelper {
           assertion(substitutionOfEquals, Seq(ElementOf(a, $)), Seq(A, BaseSet(∗))),                                                // a ∈ baseSet(∗)
           assertion(substitutionOfEquals, Seq(ElementOf(b, $)), Seq(A, BaseSet(∗))),                                                // b ∈ baseSet(∗)
           assertion(orderedPairIsElementOfCartesianProduct, Nil, Seq(a, BaseSet(∗), b, BaseSet(∗))),                                // (a, b) ∈ baseSet(∗) × baseSet(∗)
-          inferenceExtraction(
-            assertion(BinaryOperation.deconstructionInference, Nil, Seq(∗)),
-            Seq(
-              assertion(extractRightConjunct, Seq(Function(∗), FunctionFrom(∗, Product(BaseSet(∗), BaseSet(∗)), BaseSet(∗))), Nil))),  // ∗ is from baseSet(∗) × baseSet(∗) to baseSet(∗)
-          inferenceExtraction(
-            assertion(FunctionFrom.deconstructionInference, Nil, Seq(∗, Product(BaseSet(∗), BaseSet(∗)), BaseSet(∗))),
-            Seq(
-              assertion(reverseEquality, Nil, Seq(Domain(∗), Product(BaseSet(∗), BaseSet(∗)))))),                                      // baseSet(∗) × baseSet(∗) = domain(∗)
-          assertion(substitutionOfEquals, Seq(ElementOf(Pair(a, b), $)), Seq(Product(BaseSet(∗), BaseSet(∗)), Domain(∗))),           // (a, b) ∈ domain(∗)
-          assertion(functionApplicationIsElementOfRange, Nil, Seq(∗, Pair(a, b))),                                                   // (a ∗ b) ∈ codomain(∗)
-          inferenceExtraction(
-            assertion(FunctionFrom.deconstructionInference, Nil, Seq(∗, Product(BaseSet(∗), BaseSet(∗)), BaseSet(∗))),
-            Seq(
-              assertion(extractRightConjunct, Seq(Function(∗), Conjunction(Equals(Domain(∗), Product(BaseSet(∗), BaseSet(∗))), Subset(Range(∗), BaseSet(∗)))), Nil),
-              assertion(extractRightConjunct, Seq(Equals(Domain(∗), Product(BaseSet(∗), BaseSet(∗))), Subset(Range(∗), BaseSet(∗))), Nil))), // codomain(∗) ⊆ baseSet(∗)
-          inferenceExtraction(
-            assertion(Subset.deconstructionInference.get, Nil, Seq(Range(∗), BaseSet(∗))),
-            Seq(
-              assertion(specification, Seq(Implication(ElementOf($, Range(∗)), ElementOf($, BaseSet(∗)))), Seq(Apply(∗, Pair(a, b)))),
-              assertion(modusPonens, Seq(ElementOf(Apply(∗, Pair(a, b)), Range(∗)), ElementOf(Apply(∗, Pair(a, b)), BaseSet(∗))), Nil))), // (a ∗ b) ∈ baseSet(∗)
+          assertion(functionApplicationIsElementOfExplicitRange, Nil, Seq(∗, Product(BaseSet(∗), BaseSet(∗)), BaseSet(∗), Pair(a, b))), // (a ∗ b) ∈ baseSet(∗)
           inferenceExtraction(
             assertion(BinaryOperationOn.deconstructionInference, Nil, Seq(∗, A)),
             Seq(

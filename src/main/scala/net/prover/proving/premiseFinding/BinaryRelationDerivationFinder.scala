@@ -14,14 +14,15 @@ object BinaryRelationDerivationFinder {
     implicit stepProvingContext: StepProvingContext
   ): Option[DerivedStatement] = {
     def withoutRewriting(binaryRelationStatement: BinaryRelationStatement): Option[DerivedStatement] = {
-      def bySimplifyingTargetRelation = stepProvingContext.provingContext.conclusionRelationSimplificationInferences.getOrElse(binaryRelationStatement.relation, Nil).iterator.findFirst { conclusionRelationSimplificationInference =>
-        for {
-          (directTargets, binaryRelationTargets, deriveFromSimplifiedTargets) <- conclusionRelationSimplificationInference.getConclusionSimplification(binaryRelationStatement.baseStatement)
-          derivationsForDirectTargets <- directTargets.map(DerivationFinder.findDerivationForUnwrappedStatement).traverseOption
-          if !binaryRelationTargets.contains(binaryRelationStatement)
-          derivationsForBinaryRelationTargets <- binaryRelationTargets.map(findDirectDerivationForBinaryRelationStatement).traverseOption
-        } yield deriveFromSimplifiedTargets(derivationsForDirectTargets, derivationsForBinaryRelationTargets)
-      }
+      def bySimplifyingTargetRelation = stepProvingContext.provingContext.conclusionRelationSimplificationInferences.getOrElse(binaryRelationStatement.relation, Nil).iterator
+        .flatMap(_.getConclusionSimplifications(binaryRelationStatement.baseStatement))
+        .findFirst { case (directTargets, binaryRelationTargets, deriveFromSimplifiedTargets) =>
+          for {
+            derivationsForDirectTargets <- directTargets.map(DerivationFinder.findDerivationForUnwrappedStatement).traverseOption
+            if !binaryRelationTargets.contains(binaryRelationStatement)
+            derivationsForBinaryRelationTargets <- binaryRelationTargets.map(findDirectDerivationForBinaryRelationStatement).traverseOption
+          } yield deriveFromSimplifiedTargets(derivationsForDirectTargets, derivationsForBinaryRelationTargets)
+        }
 
       DirectDerivationFinder.findDirectDerivationForStatement(binaryRelationStatement.baseStatement) orElse bySimplifyingTargetRelation
     }

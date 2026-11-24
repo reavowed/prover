@@ -87,6 +87,7 @@ class DerivedStatementSpec extends Specification with StepHelpers with ContextHe
     checkPrimaryInference("be absent when rewriting with a reversed premise", reversed(known).primaryInferenceOfRewrite(substitution), None)
     check("be the extraction for a substitution into an extraction, e.g. x ∈ A from x ∈ domain(f) ∧ φ, A = domain(f)", substituted(extractedLeftConjunct(known)), Some(extractLeftConjunct))
     check("be the composition for a substitution into a composition, e.g. f(a) ∈ A from f is a function, a ∈ domain(f), A = range(f)", substituted(composed(functionApplicationIsElementOfRange, known, known)), Some(functionApplicationIsElementOfRange))
+    check("be the composition for a substitution into a composition, e.g. f(a) ∈ C from f is a function from A → B, a ∈ A, C = B", substituted(composed(functionApplicationIsElementOfExplicitRange, known, known)), Some(functionApplicationIsElementOfExplicitRange))
     check("be the composition for a composition using a fact, e.g. 0 + a ∈ ℕ from a ∈ ℕ", composed(naturalAdditionClosure, fact(zeroIsANaturalNumber), known), Some(naturalAdditionClosure))
     check("be absent for nested compositions with different inferences, e.g. (a + b) · c ∈ ℕ from a, b, c ∈ ℕ", composed(naturalMultiplicationClosure, composed(naturalAdditionClosure, known, known), known), None)
 

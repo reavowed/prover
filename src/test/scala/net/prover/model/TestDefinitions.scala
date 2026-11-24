@@ -352,6 +352,7 @@ trait TestInferenceDefinitions extends TestExpressionDefinitions {
   val firstElement = createInference("First Element", Nil, Equals(First(Pair(a, b)), a))
 
   val functionApplicationIsElementOfRange = createInference("Function Application Is Element of Range", Seq(Function(f), ElementOf(A, Domain(f))), ElementOf(Apply(f, A), Range(f)))
+  val functionApplicationIsElementOfExplicitRange = createInference("Function Application Is Element of Explicit Range", Seq(Conjunction(Function(f), FunctionFrom(f, A, B)), ElementOf(d, A)), ElementOf(Apply(f, d), B))
 
   val zeroIsANaturalNumber = createInference("0 Is a Natural Number", Nil, ElementOf(Zero, Naturals))
   val oneIsANaturalNumber = createInference("1 Is a Natural Number", Nil, ElementOf(One, Naturals))
@@ -403,7 +404,7 @@ object TestDefinitions extends TestVariableDefinitions with TestExpressionDefini
       distributeImplicationOverEquivalence, distributeUniversalQuantifierOverEquivalence,
       reverseEquality, reverseNegatedEquality, equalityIsReflexive, equalityIsTransitive, substitutionOfEquals, substitutionOfEqualsIntoFunction, equivalenceOfSubstitutedEquals,
       membershipConditionForSingleton, elementOfCartesianProductFromCoordinates, firstCoordinateOfOrderedPairInCartesianProduct, firstCoordinateOfElementOfCartesianProduct, secondCoordinateOfElementOfCartesianProduct, orderedPairIsElementOfCartesianProduct, firstElement,
-      functionApplicationIsElementOfRange,
+      functionApplicationIsElementOfRange, functionApplicationIsElementOfExplicitRange,
       zeroIsANaturalNumber, oneIsANaturalNumber, successorOfNaturalIsNatural, additionIsClosed, additionIsAssociative, additionIsCommutative, zeroIsLeftIdentityForAddition, zeroIsRightIdentityForAddition,
       multiplicationIsAssociative, multiplicationIsCommutative, multiplicationDistributesOverAddition, oneIsIdentityForMultiplication, zeroIsAbsorberForMultiplication,
       orderingIsTransitive,
