@@ -21,6 +21,6 @@ object ReloadBooks {
           setBooks(oldBooks)
           throw e
       }
-    })
+    }, isReload = true)
   }
 }

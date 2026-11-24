@@ -18,8 +18,9 @@ case class TypeQualifierDefinition(
     qualifier: Qualifier,
     explicitName: Option[String],
     definingStatement: Statement,
-    conjunctionDefinition: ConjunctionDefinition,
-    equalityDefinition: Option[StatementDefinition] = None)
+    conjunctionDefinition: ConjunctionDefinition)(
+    // Looked up from the entries before this one, so in a separate parameter list to keep it out of equality
+    val equalityDefinition: Option[StatementDefinition] = None)
   extends ChapterEntry.Standalone with ChapterEntry.HasOptionalExplicitName with ChapterEntry.HasStatementDefinition
 {
   override def title: String = s"Definition: ${parentType.name.capitalizeWords} ${name.capitalizeWords}"
@@ -27,8 +28,15 @@ case class TypeQualifierDefinition(
 
   override def referencedEntries: Set[ChapterEntry] = definingStatement.referencedDefinitions.map(_.associatedChapterEntry) + conjunctionDefinition.referencedEntry + parentType
 
-  override def withSymbol(newSymbol: String): TypeQualifierDefinition = copy(symbol = newSymbol)
-  def withName(newName: Option[String]): TypeQualifierDefinition = copy(explicitName = newName)
+  override def withSymbol(newSymbol: String): TypeQualifierDefinition = copy(symbol = newSymbol)(equalityDefinition)
+
+  override def generatedInferences: Seq[Inference.FromEntry] = qualifiedTypeDefinition.toSeq.flatMap(d => Seq(d.constructionInference, d.deconstructionInference))
+
+  override def refreshDerivedContext(availableEntries: AvailableEntries): TypeQualifierDefinition = {
+    val newEqualityDefinition = availableEntries.equalityDefinitionOption
+    if (newEqualityDefinition == equalityDefinition) this else copy()(newEqualityDefinition)
+  }
+  def withName(newName: Option[String]): TypeQualifierDefinition = copy(explicitName = newName)(equalityDefinition)
 
   def fullFormat: Format = qualifier.prependFormat(Format.Explicit(s"%1 is", s"${parentType.mainVariableDefinition} is", 2, true, true))
   def allVariableDefinitions: Seq[SimpleVariableDefinition] = parentType.mainVariableDefinition +: qualifier.variableDefinitions
@@ -111,7 +119,7 @@ case class TypeQualifierDefinition(
       qualifier,
       explicitName,
       definingStatement.replaceDefinitions(expressionDefinitionReplacements),
-      entryWithContext.availableEntries.conjunctionDefinitionOption.get,
+      entryWithContext.availableEntries.conjunctionDefinitionOption.get)(
       entryWithContext.availableEntries.equalityDefinitionOption)
   }
 }
@@ -128,7 +136,7 @@ object TypeQualifierDefinition extends ChapterEntryParser {
       explicitName <- Parser.optional("name", Parser.allInParens)
       definingStatement <- Parser.required("definition", Statement.parser(expressionParsingContext).inParens)
       conjunctionDefinition = availableEntries.conjunctionDefinitionOption.getOrElse(throw new Exception("Cannot create type qualifier definition without conjunction"))
-    } yield TypeQualifierDefinition(symbol, parentType, qualifier, explicitName, definingStatement, conjunctionDefinition, availableEntries.equalityDefinitionOption)
+    } yield TypeQualifierDefinition(symbol, parentType, qualifier, explicitName, definingStatement, conjunctionDefinition)(availableEntries.equalityDefinitionOption)
   }
 }
 

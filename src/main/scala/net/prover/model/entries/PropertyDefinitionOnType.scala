@@ -15,8 +15,9 @@ case class PropertyDefinitionOnType(
     symbol: String,
     parentTypeConditions: ParentTypeConditions,
     explicitName: Option[String],
-    definingStatement: Statement,
-    determiningQualifiers: Seq[DeterminingQualifier] = Nil)
+    definingStatement: Statement)(
+    // Worked out from the entries before this one, so in a separate parameter list to keep it out of equality
+    val determiningQualifiers: Seq[DeterminingQualifier] = Nil)
   extends ChapterEntry.Standalone with ChapterEntry.HasOptionalExplicitName with ChapterEntry.HasStatementDefinition
 {
   def parentType = parentTypeConditions.parentType
@@ -26,8 +27,15 @@ case class PropertyDefinitionOnType(
 
   override def referencedEntries: Set[ChapterEntry] = definingStatement.referencedDefinitions.map(_.associatedChapterEntry) ++ parentTypeConditions.referencedEntries
 
-  override def withSymbol(newSymbol: String): PropertyDefinitionOnType = copy(symbol = newSymbol)
-  override def withName(newName: Option[String]): PropertyDefinitionOnType = copy(explicitName = newName)
+  override def withSymbol(newSymbol: String): PropertyDefinitionOnType = copy(symbol = newSymbol)(determiningQualifiers)
+  override def withName(newName: Option[String]): PropertyDefinitionOnType = copy(explicitName = newName)(determiningQualifiers)
+
+  override def generatedInferences: Seq[Inference.FromEntry] = qualifiedVersions.flatMap(v => Seq(v.constructionInference, v.deconstruction.inference))
+
+  override def refreshDerivedContext(availableEntries: AvailableEntries): PropertyDefinitionOnType = {
+    val newDeterminingQualifiers = DeterminingQualifier.forType(parentType)(availableEntries)
+    if (newDeterminingQualifiers == determiningQualifiers) this else copy()(newDeterminingQualifiers)
+  }
 
   def baseFormat = Format.Explicit(s"%1 is %0", s"${parentType.mainVariableDefinition.name} is $name", 2, true, true)
   def fullFormat = parentType.defaultQualifier.prependFormat(baseFormat)
@@ -117,7 +125,7 @@ case class PropertyDefinitionOnType(
       symbol,
       parentTypeConditions.replaceDefinitions(entryReplacements, expressionDefinitionReplacements, entryWithContext.availableEntries),
       explicitName,
-      definingStatement.replaceDefinitions(expressionDefinitionReplacements),
+      definingStatement.replaceDefinitions(expressionDefinitionReplacements))(
       DeterminingQualifier.forType(entryReplacements(parentType).asInstanceOf[TypeDefinition])(entryWithContext.availableEntries))
   }
 }
@@ -131,7 +139,7 @@ object PropertyDefinitionOnType extends ChapterEntryParser {
       explicitName <- Parser.optional("name", Parser.allInParens)
       expressionParsingContext = parentTypeConditions.requiredParentObjects.addParametersToParsingContext(ExpressionParsingContext.forTypeDefinition(parentTypeConditions.allVariableDefinitions))
       definingStatement <- Parser.required("definition", Statement.parser(expressionParsingContext).inParens)
-    } yield PropertyDefinitionOnType(symbol, parentTypeConditions, explicitName, definingStatement, DeterminingQualifier.forType(parentTypeConditions.parentType))
+    } yield PropertyDefinitionOnType(symbol, parentTypeConditions, explicitName, definingStatement)(DeterminingQualifier.forType(parentTypeConditions.parentType))
   }
 }
 

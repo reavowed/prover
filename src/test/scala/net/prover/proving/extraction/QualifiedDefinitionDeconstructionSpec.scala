@@ -56,8 +56,7 @@ class QualifiedDefinitionDeconstructionSpec extends Specification with StepBuild
         "idempotentAtSelf",
         ParentTypeConditions(BinaryOperation, None, None, None, ConjunctionDefinition),
         None,
-        Equals(Apply(f, Pair(f, f)), f),
-        Seq(DeterminingQualifier(BinaryOperationOn, Equals)))
+        Equals(Apply(f, Pair(f, f)), f))(Seq(DeterminingQualifier(BinaryOperationOn, Equals)))
       definition.qualifiedVersions must beEmpty
     }
 
@@ -68,8 +67,7 @@ class QualifiedDefinitionDeconstructionSpec extends Specification with StepBuild
         "injective",
         ParentTypeConditions(Function, None, None, None, ConjunctionDefinition),
         None,
-        ForAllIn("x", Domain(f))(ForAllIn("y", Domain(f))(Implication(Equals(Apply(f, $.^), Apply(f, $)), Equals($.^, $)))),
-        Seq(DeterminingQualifier(FunctionFrom, Equals)))
+        ForAllIn("x", Domain(f))(ForAllIn("y", Domain(f))(Implication(Equals(Apply(f, $.^), Apply(f, $)), Equals($.^, $)))))(Seq(DeterminingQualifier(FunctionFrom, Equals)))
       val qualifiedDefinition = ForAllIn("x", A)(ForAllIn("y", A)(Implication(Equals(Apply(f, $.^), Apply(f, $)), Equals($.^, $))))
       val Seq(version) = injective.qualifiedVersions
 

@@ -238,7 +238,8 @@ class ChapterController @Autowired() (val bookService: BookService) extends Usag
           qualifier,
           name,
           definition,
-          conjunctionDefinition)
+          conjunctionDefinition)(
+          availableEntries.equalityDefinitionOption)
       } yield newTypeQualifierDefinition
     }.map(getChapterProps).toResponseEntity
   }
@@ -266,7 +267,8 @@ class ChapterController @Autowired() (val bookService: BookService) extends Usag
           symbol,
           parentTypeConditions,
           name,
-          definingStatement)
+          definingStatement)(
+          DeterminingQualifier.forType(parentType))
       } yield newPropertyDefinition
     }.map(getChapterProps).toResponseEntity
   }

@@ -69,6 +69,14 @@ case class TermDefinitionEntry(
   }
 
   override def withSymbol(newSymbol: String): TermDefinitionEntry = copy(baseSymbol = newSymbol)
+
+  override def generatedInferences: Seq[Inference.FromEntry] = qualifiedDefinitionInferences.map(_._2)
+
+  // Equality is already by symbol only (from TermDefinition), so the determining qualifiers aren't part of it
+  override def refreshDerivedContext(availableEntries: AvailableEntries): TermDefinitionEntry = {
+    val newDeterminingQualifiers = TermDefinitionEntry.getDeterminingQualifiers(premises)(availableEntries)
+    if (newDeterminingQualifiers == determiningQualifiers) this else copy(determiningQualifiers = newDeterminingQualifiers)
+  }
   def withDisambiguator(newDisambiguator: Option[String]): TermDefinitionEntry = copy(disambiguator = newDisambiguator)
   override def withName(newName: Option[String]): TermDefinitionEntry = copy(explicitName = newName)
   override def withShorthand(newShorthand: Option[String]): TermDefinitionEntry = copy(shorthand = newShorthand)

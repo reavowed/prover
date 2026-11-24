@@ -21,6 +21,20 @@ trait ChapterEntry {
     entryWithContext: EntryWithContext
   ): ChapterEntry
 
+  /**
+    * Inferences that are generated from this entry in combination with other entries (e.g. the qualified versions of a
+    * property's definition, which also depend on the qualifiers available on its type), rather than from this entry
+    * alone. Changes to the other entries can remove or change these, so changes to the books check they're not cited.
+    */
+  def generatedInferences: Seq[Inference.FromEntry] = Nil
+
+  /**
+    * Recalculates anything this entry stores about the entries before it (given as `availableEntries`), such as the
+    * qualifiers it generates qualified inferences from. Returns this same object if nothing has changed. This context
+    * isn't part of the entry's equality, so a refreshed entry is still equal to the original.
+    */
+  def refreshDerivedContext(availableEntries: AvailableEntries): ChapterEntry = this
+
   def validate(): Unit = {}
 }
 
