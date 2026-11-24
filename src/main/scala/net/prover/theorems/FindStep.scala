@@ -1,7 +1,6 @@
 package net.prover.theorems
 
 import net.prover.entries.{ProofWithContext, StepWithContext, StepsWithContext, TheoremWithContext}
-import net.prover.model.proof.Step
 
 object FindStep {
   def apply(theoremWithContext: TheoremWithContext, proofIndex: Int, stepIndexes: Seq[Int]): Option[StepWithContext] = {
@@ -24,11 +23,7 @@ object FindStep {
   def apply(stepWithContext: StepWithContext, stepIndexes: Seq[Int]): Option[StepWithContext] = {
     if (stepIndexes.isEmpty)
       Some(stepWithContext)
-    else stepWithContext.step match {
-      case step: Step.WithSubsteps =>
-        apply(stepWithContext.forSubsteps(step), stepIndexes)
-      case _ =>
-        None
-    }
+    else
+      StepChildren(stepWithContext).flatMap(apply(_, stepIndexes))
   }
 }

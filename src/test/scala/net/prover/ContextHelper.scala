@@ -111,6 +111,7 @@ trait ContextHelper extends MockitoHelpers {
     val theoremWithContext = createEntryWithContext(theorem)
     theoremWithContext.theorem returns theorem
     when(theoremWithContext.proofsWithContext).thenCallRealMethod()
+    when(theoremWithContext.atProof(org.mockito.ArgumentMatchers.any[Theorem.Proof])(using org.mockito.ArgumentMatchers.any)).thenCallRealMethod()
     theoremWithContext
   }
 

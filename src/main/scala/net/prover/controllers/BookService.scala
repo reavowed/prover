@@ -7,7 +7,7 @@ import net.prover.entries._
 import net.prover.model._
 import net.prover.model.entries.{ChapterEntry, Theorem}
 import net.prover.model.proof.Step
-import net.prover.theorems.{FindStep, GetReferencedInferences, RecalculateReferences, ReplaceSteps}
+import net.prover.theorems.{FindStep, GetReferencedInferences, RecalculateReferences, ReplaceSteps, StepChildren}
 import net.prover.util.FunctorTypes._
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
@@ -93,9 +93,9 @@ class BookService @Autowired() (implicit bookStateManager: BookStateManager) {
       }.orNotFound(s"Step $stepPath").flatten
     }.map(_.map { case (theoremUpdateProps: TheoremUpdateProps, stepReplacementProps: MultipleStepReplacementProps) =>
       val newStepsAfterReferenceUpdate = if (stepPath.nonEmpty)
-        FindStep(theoremUpdateProps.theoremWithContext, proofIndex, stepPath).get
-          .step.asInstanceOf[Step.WithSubsteps]
-          .substeps
+        FindStep(theoremUpdateProps.theoremWithContext, proofIndex, stepPath)
+          .flatMap(stepWithContext => StepChildren.steps(stepWithContext.step))
+          .get
       else
         theoremUpdateProps.theorem.proofs(proofIndex).steps
       ProofUpdateProps(
