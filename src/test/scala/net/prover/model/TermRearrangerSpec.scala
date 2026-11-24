@@ -174,4 +174,25 @@ class TermRearrangerSpec extends Specification with StepBuilderHelper {
         Seq(a, b, c, d, e, f).map(ElementOf(_, Integers)))
     }
   }
+
+  "rearranging with an operator whose commutativity is a property" should {
+    // "Integer Addition Is Commutative" concludes "+ℤ is commutative", and the definition of +ℤ gives "+ℤ is a binary
+    // operation on ℤ" - so commutativity can be used via "Definition of Commutative on A", with A fixed as ℤ
+    val qualifiedCommutativity = Commutative.qualifiedVersions.head.deconstructionInference
+
+    "prefer the extraction via the qualified definition" in {
+      val commutativities = summon[ProvingContext].rearrangeableOperators.map(_.commutativity).filter(_.inference.id == integerAdditionIsCommutative.id)
+      commutativities.map(_.inferenceExtraction.extractionDefinition.extractionInferences.head.name) must beEqualTo(Seq(qualifiedCommutativity.name))
+    }
+
+    "rearrange using it" in {
+      val premises = Seq(ElementOf(a, Integers), ElementOf(b, Integers))
+      val target = Equals(addZ(a, b), addZ(b, a))
+      given stepContext: StepContext = createBaseStepContext(premises)
+      val step = TermRearranger.rearrange(target).map(step => recalculateReferences(Seq(step)).head)
+
+      (step must beSome(beStepThatMakesValidAndCompleteTheorem(premises, target))) and
+        (step.toSeq.flatMap(s => net.prover.theorems.GetReferencedInferences(s)).map(_.id) must contain(qualifiedCommutativity.id))
+    }
+  }
 }

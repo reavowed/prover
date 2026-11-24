@@ -170,24 +170,73 @@ case class Definitions(allAvailableEntries: AvailableEntries) {
     } yield connective -> inference).toMap
   }
 
-  private lazy val rearrangementInferences = for {
-    inferenceExtraction <- allInferenceExtractions
-    if inferenceExtraction.variableDefinitions.statements.isEmpty &&
-      inferenceExtraction.variableDefinitions.hasNoApplications &&
-      inferenceExtraction.conclusion.usedVariables.usesAll(inferenceExtraction.variableDefinitions) &&
-      inferenceExtraction.premises.forall { premise =>
-        asBinaryRelationStatement(premise)(SubstitutionContext.outsideProof).exists { case BinaryRelationStatement(_, left, right) =>
-          ExpressionUtils.isSimpleTermVariable(left) && ExpressionUtils.isCombinationOfTermConstants(right)
-        }
+  /**
+    * The inference extractions that can be used to rearrange terms: those whose premises just restrict their variables to
+    * constant sets, e.g. `a ∈ ℕ`. These include extractions via qualified definitions, whose qualifier variables are
+    * fixed by facts - e.g. `a + b = b + a` from "Natural Addition is Commutative" via "Definition of Commutative on A",
+    * with A fixed as ℕ by the fact `+ℕ is a binary operation on ℕ`. They're preferred to bare extractions with the same
+    * conclusion (e.g. with premises `a ∈ baseSet(+ℕ)`), as their premises are easier to prove.
+    */
+  private lazy val rearrangementInferences: Seq[RearrangementInference] = {
+    implicit val substitutionContext: SubstitutionContext = SubstitutionContext.outsideProof
+    def hasOnlyTermVariables(inferenceExtraction: InferenceExtraction): Boolean = {
+      inferenceExtraction.variableDefinitions.statements.isEmpty && inferenceExtraction.variableDefinitions.hasNoApplications
+    }
+    def isRestrictionToConstantSet(premise: Statement): Boolean = {
+      asBinaryRelationStatement(premise).exists { case BinaryRelationStatement(_, left, right) =>
+        ExpressionUtils.isSimpleTermVariable(left) && ExpressionUtils.isCombinationOfTermConstants(right)
       }
-  } yield inferenceExtraction
+    }
+    val direct = for {
+      inferenceExtraction <- allInferenceExtractions
+      if hasOnlyTermVariables(inferenceExtraction) &&
+        inferenceExtraction.conclusion.usedVariables.usesAll(inferenceExtraction.variableDefinitions) &&
+        inferenceExtraction.premises.forall(isRestrictionToConstantSet)
+    } yield RearrangementInference.direct(inferenceExtraction)
+    val qualifiedDeconstructionIds = provingContext.qualifiedDeconstructionInferenceIds
+    val factStatements = facts.map(_.statement)
+    def withFixedVariables(inferenceExtraction: InferenceExtraction): Option[RearrangementInference] = {
+      val numberOfVariables = inferenceExtraction.variableDefinitions.terms.length
+      val conclusionVariables = inferenceExtraction.conclusion.usedVariables.terms.variableIndices.distinct.sorted
+      val otherVariables = (0 until numberOfVariables).filterNot(conclusionVariables.contains).toSet
+      // The premises that only mention the other variables, e.g. `+ℕ is a binary operation on A`, which fix them by
+      // matching facts - the rest, e.g. `a ∈ A`, become restrictions of the rearranged terms once they're fixed
+      val (fixingPremises, otherPremises) = inferenceExtraction.premises.partition { premise =>
+        val premiseVariables = premise.usedVariables.terms.variableIndices
+        premiseVariables.nonEmpty && premiseVariables.forall(otherVariables.contains)
+      }
+      for {
+        _ <- Option.when(otherVariables.nonEmpty)(())
+        // Each of them must match exactly one fact
+        fixedSubstitutions <- fixingPremises.foldLeft(Option(Substitutions.Possible.empty)) { (substitutionsSoFar, premise) =>
+          for {
+            soFar <- substitutionsSoFar
+            matchingSubstitutions <- factStatements.flatMap(premise.calculateSubstitutions(_, soFar)).distinct.single
+          } yield matchingSubstitutions
+        }
+        fixedValues <- otherVariables.toSeq.sorted.map(i => fixedSubstitutions.terms.get(i).map(i -> _)).traverseOption.map(_.toMap)
+        // The rearranged terms, numbered in order
+        renumbering = Substitutions(Nil, (0 until numberOfVariables).map(i => fixedValues.getOrElse(i, TermVariable(conclusionVariables.indexOf(i), Nil))))
+        conclusion <- inferenceExtraction.conclusion.applySubstitutions(renumbering)
+        renumberedOtherPremises <- otherPremises.map(_.applySubstitutions(renumbering)).traverseOption
+        if renumberedOtherPremises.forall(isRestrictionToConstantSet)
+      } yield RearrangementInference(inferenceExtraction, conclusion, (0 until numberOfVariables).map(fixedValues.get))
+    }
+    val qualified = for {
+      inferenceExtraction <- allInferenceExtractions
+      if hasOnlyTermVariables(inferenceExtraction) &&
+        inferenceExtraction.extractionDefinition.extractionInferences.exists(i => qualifiedDeconstructionIds.contains(i.id))
+      rearrangementInference <- withFixedVariables(inferenceExtraction)
+    } yield rearrangementInference
+    qualified ++ direct.filterNot(d => qualified.exists(_.conclusion == d.conclusion))
+  }
 
   lazy val rearrangeableOperators: Seq[RearrangeableOperator] = {
     implicit val substitutionContext: SubstitutionContext = SubstitutionContext.outsideProof
     def findCommutativities(equality: Equality): Seq[(BinaryOperator, Commutativity)] = {
       for {
         inferenceExtraction <- rearrangementInferences
-        if !inferenceExtraction.extractionDefinition.reversalInference.contains(equality.reversal.inference)
+        if !inferenceExtraction.inferenceExtraction.extractionDefinition.reversalInference.contains(equality.reversal.inference)
         (l, r) <- equality.unapply(inferenceExtraction.conclusion)
         if ExpressionUtils.getCombinationOfSimpleTermVariables(l).contains(Seq(0, 1))
         operator = BinaryOperator(l)

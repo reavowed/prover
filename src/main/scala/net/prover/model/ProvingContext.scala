@@ -90,6 +90,7 @@ case class ProvingContext(availableEntries: AvailableEntries, private val defini
     implicit val allowableConjunctionRearrangement: Allowable[ConjunctionRearrangement] = allowableProduct[ConjunctionRearrangement]
     implicit val allowablePartiallyAppliedExtraction: Allowable[PartiallyAppliedExtraction] = allowableProduct[PartiallyAppliedExtraction]
     implicit val allowableInferenceExtraction: Allowable[InferenceExtraction] = allowableProduct[InferenceExtraction]
+    implicit val allowableRearrangementInference: Allowable[RearrangementInference] = allowableProduct[RearrangementInference]
     implicit val allowableFact: Allowable[Fact] = allowableProduct[Fact]
     implicit val allowableCommutativity: Allowable[Commutativity] = allowableProduct[Commutativity]
     implicit val allowableAssociativity: Allowable[Associativity] = allowableProduct[Associativity]
