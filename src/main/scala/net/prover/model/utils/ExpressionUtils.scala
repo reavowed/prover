@@ -95,8 +95,7 @@ object ExpressionUtils {
     /**
       * The steps that build the given statement from the conjuncts of this one, combining them with the given
       * conjunction introduction - e.g. `(∘ is a binary operation ∧ ∘ is on A) ∧ ∘ is commutative` from "∘ is an
-      * associative commutative binary operation on A". Extracting the conjuncts needs no steps, as they're
-      * simplifications of this statement.
+      * associative commutative binary operation on A". See [[ExpressionUtils.conjunctionBuildingSteps]].
       */
     def rearrangementSteps(
       target: Statement,
@@ -104,25 +103,42 @@ object ExpressionUtils {
       conjunctionIntroduction: Inference)(
       using SubstitutionContext
     ): Option[Seq[Step.AssertionStep]] = {
-      def subconjunctions(statement: Statement): Seq[Statement] = {
-        statement +: conjunctionDefinition.unapply(statement).toSeq.flatMap { case (first, second) => subconjunctions(first) ++ subconjunctions(second) }
-      }
-      val known = subconjunctions(baseStatement).toSet
-      def build(target: Statement): Option[Seq[Step.AssertionStep]] = {
-        if (known.contains(target)) {
-          Some(Nil)
-        } else {
-          for {
-            (first, second) <- conjunctionDefinition.unapply(target)
-            firstSteps <- build(first)
-            secondSteps <- build(second)
-            substitutions <- conjunctionIntroduction.conclusion.calculateSubstitutions(target).flatMap(_.confirmTotality(conjunctionIntroduction.variableDefinitions))
-            step <- Step.AssertionStep.forInference(conjunctionIntroduction, substitutions)
-          } yield firstSteps ++ secondSteps :+ step
-        }
-      }
-      build(target).map(_.distinctBy(_.statement))
+      conjunctionBuildingSteps(baseStatement, Nil, target, conjunctionDefinition, conjunctionIntroduction)
     }
+  }
+
+  /**
+    * The steps that build the target from the conjuncts of the source statement and the other known statements,
+    * combining them with the given conjunction introduction - e.g. `(∘ is a binary operation ∧ ∘ is on A) ∧ ∘ is
+    * commutative` from "∘ is an associative commutative binary operation on A", or from "∘ is commutative" and "∘ is a
+    * binary operation on A". Extracting the conjuncts needs no steps, as they're simplifications of the statements.
+    */
+  def conjunctionBuildingSteps(
+    source: Statement,
+    otherKnownStatements: Seq[Statement],
+    target: Statement,
+    conjunctionDefinition: ConjunctionDefinition,
+    conjunctionIntroduction: Inference)(
+    using SubstitutionContext
+  ): Option[Seq[Step.AssertionStep]] = {
+    def subconjunctions(statement: Statement): Seq[Statement] = {
+      statement +: conjunctionDefinition.unapply(statement).toSeq.flatMap { case (first, second) => subconjunctions(first) ++ subconjunctions(second) }
+    }
+    val known = (source +: otherKnownStatements).flatMap(subconjunctions).toSet
+    def build(target: Statement): Option[Seq[Step.AssertionStep]] = {
+      if (known.contains(target)) {
+        Some(Nil)
+      } else {
+        for {
+          (first, second) <- conjunctionDefinition.unapply(target)
+          firstSteps <- build(first)
+          secondSteps <- build(second)
+          substitutions <- conjunctionIntroduction.conclusion.calculateSubstitutions(target).flatMap(_.confirmTotality(conjunctionIntroduction.variableDefinitions))
+          step <- Step.AssertionStep.forInference(conjunctionIntroduction, substitutions)
+        } yield firstSteps ++ secondSteps :+ step
+      }
+    }
+    build(target).map(_.distinctBy(_.statement))
   }
   case class TypeQualifierStatement(typeQualifierDefinition: TypeQualifierDefinition, mainTerm: Term, qualifierTerms: Seq[Term], baseStatement: Statement) extends TypeLikeStatement {
     override def typeDefinition: TypeDefinition = typeQualifierDefinition.parentType
@@ -164,7 +180,7 @@ object ExpressionUtils {
       case mainTerm +: qualifierTerms <- definedStatement.components.map(_.asOptionalInstanceOf[Term]).traverseOption
     } yield TypePropertyStatement(propertyDefinitionOnType, mainTerm, qualifierTerms, statement)
   }
-  private def getTypeObjectStatement(statement: Statement)(implicit availableEntries: AvailableEntries): Option[TypeObjectStatement] = {
+  def getTypeObjectStatement(statement: Statement)(implicit availableEntries: AvailableEntries): Option[TypeObjectStatement] = {
     for {
       definedStatement <- statement.asOptionalInstanceOf[DefinedStatement]
       relatedObjectDefinition <- availableEntries.relatedObjectsByType.values.flatten.find(_.statementDefinition == definedStatement.definition)
@@ -203,6 +219,10 @@ object ExpressionUtils {
     if (conditions.termListAdapter.nonEmpty) None
     else if (conditions.requiredParentQualifier.nonEmpty || typeStatement.explicitQualifier.isEmpty) Some(typeStatement.qualifierTerms)
     else Some(Nil)
+  }
+
+  def getTypePropertyOrObjectStatement(statement: Statement)(implicit availableEntries: AvailableEntries): Option[TypePropertyOrObjectStatement] = {
+    getTypePropertyStatement(statement) orElse getTypeObjectStatement(statement)
   }
 
   def getTypeStatement(statement: Statement)(implicit availableEntries: AvailableEntries): Option[TypeStatement] = {

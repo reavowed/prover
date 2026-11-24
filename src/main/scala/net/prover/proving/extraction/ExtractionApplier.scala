@@ -3,7 +3,7 @@ package net.prover.proving.extraction
 import net.prover.controllers.OptionWithResponseExceptionOps
 import net.prover.exceptions.BadRequestException
 import net.prover.model.*
-import net.prover.model.expressions.{DefinedStatement, Statement, TermVariable}
+import net.prover.model.expressions.{DefinedStatement, Statement, Term, TermVariable}
 import net.prover.model.proof.Step.InferenceWithPremiseDerivationsStep
 import net.prover.model.proof.*
 import net.prover.model.unwrapping.Unwrapper
@@ -62,15 +62,18 @@ object ExtractionApplier {
     updateExtraction: (PartiallyAppliedExtraction, Step.AssertionStep) => PartiallyAppliedExtraction,
     mainSubstitutions: Substitutions,
     intendedPremisesOption: Option[Seq[Statement]],
-    intendedConclusion: Option[Statement])(
+    intendedConclusion: Option[Statement],
+    newVariableValues: Map[Int, Term] = Map.empty)(
     implicit provingContext: ProvingContext,
     substitutionContext: SubstitutionContext
   ): Try[PartiallyAppliedExtraction] = {
+    // The values of any of the inference's variables that its extraction premise doesn't fix
+    val initialSubstitutions = Substitutions.Possible(terms = newVariableValues)
     for {
       (extractionPremise, otherPremises) <- +:.unapply(inference.premises)
-        .filter(_._1.usedVariables.usesAll(inference.variableDefinitions))
+        .filter(premises => newVariableValues.nonEmpty || premises._1.usedVariables.usesAll(inference.variableDefinitions))
         .orBadRequest(s"Inference ${inference.id} did not have an extraction premise")
-      extractionSubstitutions <- extractionPremise.calculateSubstitutions(currentStatement)
+      extractionSubstitutions <- extractionPremise.calculateSubstitutions(currentStatement, initialSubstitutions)
         .flatMap(_.confirmTotality(inference.variableDefinitions))
         .orBadRequest(s"Could not apply extraction premise for inference ${inference.id}")
       extractedConclusion <- inference.conclusion.applySubstitutions(extractionSubstitutions)
@@ -88,7 +91,7 @@ object ExtractionApplier {
       updatedSubstitutionsFromIntendedPremises <- intendedPremisesForThisInference match {
         case Some(intendedPremises) =>
           for {
-            substitutions <- otherPremises.zip(intendedPremises).foldLeft(Try(Substitutions.Possible.empty)) { case (substitutionsSoFarTry, (otherPremise, intendedPremise)) =>
+            substitutions <- otherPremises.zip(intendedPremises).foldLeft(Try(initialSubstitutions)) { case (substitutionsSoFarTry, (otherPremise, intendedPremise)) =>
               for {
                 substitutionsSoFar <- substitutionsSoFarTry
                 newSubstitutions <- otherPremise.calculateSubstitutions(intendedPremise, substitutionsSoFar).orBadRequest(s"Could not calculate substitutions for premise $otherPremise from $intendedPremise")
@@ -96,7 +99,7 @@ object ExtractionApplier {
             }
           } yield substitutions
         case None =>
-          Success(Substitutions.Possible.empty)
+          Success(initialSubstitutions)
       }
       updatedSubstitutionsFromInnerPremise <- inference.conclusion.calculateSubstitutions(innerExtraction.mainPremise, updatedSubstitutionsFromIntendedPremises).orBadRequest("Could not calculate updated substitutions from inner premise")
       updatedSubstitutions <- extractionPremise.calculateSubstitutions(currentStatement, updatedSubstitutionsFromInnerPremise).flatMap(_.confirmTotality(inference.variableDefinitions)).orBadRequest("Could not calculate updated substitutions from extraction premise")
@@ -107,8 +110,46 @@ object ExtractionApplier {
   }
 
   /**
+    * Applies a qualified deconstruction that takes the qualifier statements as separate premises, e.g. "Definition of
+    * Left Distributivity on A", to its main premise. Each qualifier variable that the main premise doesn't fix is a new
+    * variable, whose value is given by the substitutions.
+    */
+  private def applySidePremiseDeconstruction(
+    currentStatement: Statement,
+    inference: Inference,
+    variableTracker: VariableTracker,
+    innerExtractionDefinition: ExtractionDefinition,
+    mainSubstitutions: Substitutions,
+    intendedPremisesOption: Option[Seq[Statement]],
+    intendedConclusion: Option[Statement])(
+    implicit provingContext: ProvingContext,
+    substitutionContext: SubstitutionContext
+  ): Try[PartiallyAppliedExtraction] = {
+    for {
+      mainPremise <- inference.premises.headOption.orBadRequest(s"Inference ${inference.id} has no premises")
+      fixedSubstitutions <- mainPremise.calculateSubstitutions(currentStatement).orBadRequest(s"Could not apply inference ${inference.id} to $currentStatement")
+      (newVariables, newVariableTracker) = variableTracker.addVariablesNotIn(inference, fixedSubstitutions.terms.keySet)
+      newVariableValues <- newVariables.map { case (index, newIndex) =>
+        mainSubstitutions.terms.lift(newIndex).map(index -> _).orBadRequest(s"Substitutions did not specify a term at index $newIndex")
+      }.traverseTry
+      result <- applySimpleExtraction(
+        currentStatement,
+        inference,
+        newVariableTracker,
+        innerExtractionDefinition,
+        _.prependExtractionStep(_),
+        mainSubstitutions,
+        intendedPremisesOption,
+        intendedConclusion,
+        newVariableValues.toMap)
+    } yield result
+  }
+
+  /**
     * Applies a deconstruction whose premise is a type statement, e.g. "Definition of Injective from A → B", to the part of
-    * the current type statement that it matches, rearranging the statement first if necessary.
+    * the current type statement that it matches, rearranging the statement first if necessary. If the current statement
+    * is instead just the premise's property or object, the rest of the premise is an additional premise, with new
+    * variables for its qualifier variables (see [[LonePartDeconstruction]]).
     */
   private def applyTypeStatementDeconstruction(
     currentStatement: Statement,
@@ -124,11 +165,65 @@ object ExtractionApplier {
   ): Try[PartiallyAppliedExtraction] = {
     val conjunctionDefinitionOption = provingContext.availableEntries.conjunctionDefinitionOption
     val currentTypeStatementOption = ExpressionUtils.getTypeStatement(currentStatement)(provingContext.availableEntries)
-    val target = (for {
+    val matchingPartOption = for {
       conjunctionDefinition <- conjunctionDefinitionOption
       currentTypeStatement <- currentTypeStatementOption
       matchingPart <- currentTypeStatement.matchingPart(premiseTypeStatement, conjunctionDefinition)
-    } yield matchingPart).getOrElse(currentStatement)
+    } yield matchingPart
+    lazy val lonePartDeconstructionOption = LonePartDeconstruction(currentStatement, inference, premiseTypeStatement, variableTracker, mainSubstitutions.terms.lift)
+    (matchingPartOption, lonePartDeconstructionOption) match {
+      case (None, Some(lonePartDeconstruction)) =>
+        applyLonePartDeconstruction(currentStatement, inference, lonePartDeconstruction, innerExtractionDefinition, mainSubstitutions, intendedPremisesOption, intendedConclusion)
+      case _ =>
+        applyTypeStatementDeconstructionToPart(currentStatement, inference, matchingPartOption.getOrElse(currentStatement), currentTypeStatementOption, variableTracker, innerExtractionDefinition, mainSubstitutions, intendedPremisesOption, intendedConclusion)
+    }
+  }
+
+  private def applyLonePartDeconstruction(
+    currentStatement: Statement,
+    inference: Inference,
+    lonePartDeconstruction: LonePartDeconstruction,
+    innerExtractionDefinition: ExtractionDefinition,
+    mainSubstitutions: Substitutions,
+    intendedPremisesOption: Option[Seq[Statement]],
+    intendedConclusion: Option[Statement])(
+    implicit provingContext: ProvingContext,
+    substitutionContext: SubstitutionContext
+  ): Try[PartiallyAppliedExtraction] = {
+    for {
+      // The additional premise comes first among the extraction's premises
+      innerIntendedPremisesOption <- intendedPremisesOption match {
+        case Some(intendedPremise +: innerIntendedPremises) if intendedPremise == lonePartDeconstruction.additionalPremise =>
+          Success(Some(innerIntendedPremises))
+        case Some(intendedPremise +: _) =>
+          Failure(BadRequestException(s"Intended premise '$intendedPremise' did not match expected premise '${lonePartDeconstruction.additionalPremise}'"))
+        case Some(_) =>
+          Failure(BadRequestException("Not enough target statements provided"))
+        case None =>
+          Success(None)
+      }
+      innerExtraction <- applySimpleExtraction(lonePartDeconstruction.premise, inference, lonePartDeconstruction.variableTracker, innerExtractionDefinition, _.prependExtractionStep(_), mainSubstitutions, innerIntendedPremisesOption, intendedConclusion)
+      conjunctionDefinition <- provingContext.availableEntries.conjunctionDefinitionOption.orBadRequest("No conjunction definition")
+      conjunctionIntroduction <- provingContext.conjunctionIntroductionInferenceOption.orBadRequest("No conjunction introduction inference")
+      rearrangementSteps <- ExpressionUtils.conjunctionBuildingSteps(currentStatement, Seq(lonePartDeconstruction.additionalPremise), innerExtraction.mainPremise, conjunctionDefinition, conjunctionIntroduction)
+        .orBadRequest(s"Could not build ${innerExtraction.mainPremise} from $currentStatement and ${lonePartDeconstruction.additionalPremise}")
+    } yield innerExtraction.prependRearrangement(rearrangementSteps, currentStatement, Seq(lonePartDeconstruction.additionalPremise))
+  }
+
+  private def applyTypeStatementDeconstructionToPart(
+    currentStatement: Statement,
+    inference: Inference,
+    target: Statement,
+    currentTypeStatementOption: Option[TypeStatement],
+    variableTracker: VariableTracker,
+    innerExtractionDefinition: ExtractionDefinition,
+    mainSubstitutions: Substitutions,
+    intendedPremisesOption: Option[Seq[Statement]],
+    intendedConclusion: Option[Statement])(
+    implicit provingContext: ProvingContext,
+    substitutionContext: SubstitutionContext
+  ): Try[PartiallyAppliedExtraction] = {
+    val conjunctionDefinitionOption = provingContext.availableEntries.conjunctionDefinitionOption
     for {
       innerExtraction <- applySimpleExtraction(target, inference, variableTracker, innerExtractionDefinition, _.prependExtractionStep(_), mainSubstitutions, intendedPremisesOption, intendedConclusion)
       result <- if (target == currentStatement) {
@@ -230,6 +325,15 @@ object ExtractionApplier {
     substitutionContext: SubstitutionContext
   ): Try[PartiallyAppliedExtraction] = {
     extractionDefinition.extractionInferences match {
+      case inference +: tailInferences if provingContext.sidePremiseDeconstructionIds.contains(inference.id) =>
+        applySidePremiseDeconstruction(
+          currentStatement,
+          inference,
+          variableTracker,
+          extractionDefinition.copy(extractionInferences = tailInferences),
+          substitutions,
+          intendedPremises,
+          intendedConclusion)
       case inference +: tailInferences if provingContext.typeStatementDeconstructionsByInferenceId.contains(inference.id) =>
         applyTypeStatementDeconstruction(
           currentStatement,

@@ -1,5 +1,6 @@
 package net.prover.controllers
 
+import net.prover.proving.extraction.Extraction
 import net.prover.controllers.models.{PathData, PossibleConclusionWithPremises, PossibleInferenceWithConclusions, StepDefinition}
 import net.prover.model._
 import net.prover.model.definitions.NamingInference
@@ -30,11 +31,11 @@ class StepNamingController @Autowired() (val bookService: BookService) {
         .iterator
         .mapCollect { inference =>
           val conclusions = for {
-            inferenceExtraction <- stepWithContext.provingContext.inferenceExtractionsByInferenceId(inference.id)
+            (inferenceExtraction, isBareDuplicate) <- Extraction.markBareDuplicates(stepWithContext.provingContext.inferenceExtractionsByInferenceId(inference.id))(using stepWithContext.provingContext)
             if ProofHelper.findNamingInferences.exists { case NamingInference(_, initialPremises, _, _, _) =>
               initialPremises.single.exists(_.calculateSubstitutions(inferenceExtraction.conclusion)(SubstitutionContext.outsideProof).nonEmpty)
             }
-          } yield PossibleConclusionWithPremises.fromExtraction(inferenceExtraction, None)
+          } yield PossibleConclusionWithPremises.fromExtraction(inferenceExtraction, None).copy(isBareDuplicate = isBareDuplicate)
           if (conclusions.nonEmpty) {
             Some(PossibleInferenceWithConclusions(inference.summary, conclusions))
           } else {

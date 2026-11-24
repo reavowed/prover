@@ -47,17 +47,27 @@ case class PartiallyAppliedExtraction(
   }
   /**
     * Adds a rearrangement of the source statement, where the next step applies to part of the source rather than the
-    * whole of it (in which case there may be no steps).
+    * whole of it (in which case there may be no steps). The rearrangement may also combine the source with other
+    * statements, which become premises of the extraction - e.g. "∘ is a binary operation on A", to apply
+    * "Definition of Commutative on A" to "∘ is commutative".
     */
-  def prependRearrangement(steps: Seq[Step.AssertionStep], sourceStatement: Statement): PartiallyAppliedExtraction = {
+  def prependRearrangement(steps: Seq[Step.AssertionStep], sourceStatement: Statement, additionalPremises: Seq[Statement] = Nil): PartiallyAppliedExtraction = {
     copy(
       mainPremise = sourceStatement,
+      extractionPremises = additionalPremises ++ extractionPremises,
       extractionSteps = ConjunctionRearrangement.ifNecessary(steps).toSeq ++ extractionSteps)
   }
-  def appendRearrangement(steps: Seq[Step.AssertionStep], targetStatement: Statement): PartiallyAppliedExtraction = {
+  def appendRearrangement(
+    steps: Seq[Step.AssertionStep],
+    targetStatement: Statement,
+    additionalPremises: Seq[Statement] = Nil,
+    newVariableTracker: Option[VariableTracker] = None
+  ): PartiallyAppliedExtraction = {
     copy(
+      extractionPremises = extractionPremises ++ additionalPremises,
       conclusion = targetStatement,
-      extractionSteps = extractionSteps ++ ConjunctionRearrangement.ifNecessary(steps).toSeq)
+      extractionSteps = extractionSteps ++ ConjunctionRearrangement.ifNecessary(steps).toSeq,
+      variableTracker = newVariableTracker.getOrElse(variableTracker))
   }
   def prependReversal(newReversalStep: Step.AssertionStep): PartiallyAppliedExtraction = {
     prependStepPremises(newReversalStep)

@@ -8,7 +8,7 @@ import net.prover.model.expressions.{Expression, Statement, Term}
 import net.prover.model.proof.*
 import net.prover.model.*
 import net.prover.proving.FindInference
-import net.prover.proving.extraction.{ExtractionApplier, ExtractionCalculator}
+import net.prover.proving.extraction.{Extraction, ExtractionApplier, ExtractionCalculator}
 import net.prover.proving.structure.inferences.RelationExpansion
 import net.prover.proving.structure.statements.{BinaryConnective, BinaryJoiner, BinaryRelation}
 import net.prover.proving.suggestions.SuggestInferences
@@ -48,8 +48,8 @@ class StepChainingController @Autowired() (val bookService: BookService) extends
         } yield substitutions
       }
       def getPossibleInference(inference: Inference): Option[PossibleInferenceWithTargets] = {
-        val possibleConclusions = stepWithContext.provingContext.inferenceExtractionsByInferenceId(inference.id)
-          .mapCollect(PossibleConclusionWithPremises.fromExtractionWithSubstitutions(_, getSubstitutions))
+        val possibleConclusions = Extraction.markBareDuplicates(stepWithContext.provingContext.inferenceExtractionsByInferenceId(inference.id))(using stepWithContext.provingContext)
+          .mapCollect { case (e, isBareDuplicate) => PossibleConclusionWithPremises.fromExtractionWithSubstitutions(e, getSubstitutions).map(_.copy(isBareDuplicate = isBareDuplicate)) }
         if (possibleConclusions.nonEmpty) {
           Some(PossibleInferenceWithTargets(inference.summary, Seq(PossibleTarget(targetSource, Nil, Nil, possibleConclusions))))
         } else {
@@ -103,11 +103,11 @@ class StepChainingController @Autowired() (val bookService: BookService) extends
     direction: Direction
   ): ResponseEntity[_] = {
     def getPremises[T <: Expression](joiner: BinaryJoiner[T], lhs: T, rhs: T, premise: Statement, baseSubstitutions: Substitutions.Possible)(implicit stepWithContext: StepWithContext): Try[Seq[PossibleConclusionWithPremises]] = {
-      Success(ExtractionCalculator.getPremiseExtractions(premise)
-        .flatMap(PossibleConclusionWithPremises.fromExtractionWithSubstitutions(_, conclusion => for {
+      Success(Extraction.markBareDuplicates(ExtractionCalculator.getPremiseExtractions(premise))(using stepWithContext.provingContext)
+        .flatMap { case (extraction, isBareDuplicate) => PossibleConclusionWithPremises.fromExtractionWithSubstitutions(extraction, conclusion => for {
           (conclusionLhs, conclusionRhs) <- joiner.unapply(conclusion)
           substitutions <- getSubstitutionsWithTermOrSubterm(direction.getSource(conclusionLhs, conclusionRhs), direction.getSource(lhs, rhs), baseSubstitutions)
-        } yield substitutions)))
+        } yield substitutions).map(_.copy(isBareDuplicate = isBareDuplicate)) })
     }
     bookService.findStep[Step.TargetStep](bookKey, chapterKey, theoremKey, proofIndex, stepPath).flatMap(implicit stepWithContext =>
       for {

@@ -156,10 +156,63 @@ class QualifiedDefinitionDeconstructionSpec extends Specification with StepBuild
         (Seq(ElementOf(newA, A), ElementOf(newB, A)), Nil)))
     }
 
-    "not offer a qualified extraction from the property on its own" in {
-      given stepContext: StepContext = createBaseStepContext(Seq(binaryOperationOnA, Commutative(f)))
+    "offer a qualified extraction from the property on its own, taking the qualifier statement as a premise" in {
+      given stepContext: StepContext = createBaseStepContext(Seq(Commutative(f)))
+      // A new variable for the qualifier's A, named A_1 as A is taken, followed by the variables from specification
+      val newSet = TermVariable(4, Nil)
+      val (first, second) = (TermVariable(5, Nil), TermVariable(6, Nil))
+      val operationOnNewSet = Conjunction(BinaryOperation(f), BinaryOperationOn(f, newSet))
 
-      qualifiedExtractions(Commutative(f)) must beEmpty
+      qualifiedExtractions(Commutative(f))
+        .filter(_.conclusion == Equals(Apply(f, Pair(first, second)), Apply(f, Pair(second, first))))
+        .map(e => (e.premises, rearrangements(e), e.variableDefinitions.terms.drop(4).map(_.name))) must beEqualTo(Seq(
+          (Seq(operationOnNewSet, ElementOf(first, newSet), ElementOf(second, newSet)), Seq(Conjunction(operationOnNewSet, Commutative(f))), Seq("A_1", "a", "b"))))
+    }
+
+    "apply the extraction from the property on its own" in {
+      val premises = Seq(Commutative(f), binaryOperationOnA, ElementOf(x, A), ElementOf(y, A))
+      given stepContext: StepContext = createBaseStepContext(premises)
+      val (first, second) = (TermVariable(5, Nil), TermVariable(6, Nil))
+      val extraction = qualifiedExtractions(Commutative(f)).find(_.conclusion == Equals(Apply(f, Pair(first, second)), Apply(f, Pair(second, first)))).get
+      val (conclusion, step, targets) = ExtractionApplier.getPremiseExtractionStepWithPremises(
+        stepContext.premises.head,
+        extraction,
+        Substitutions(Nil, Seq(f, A, x, y, A, x, y)),
+        None,
+        None
+      ).get
+
+      (conclusion must beEqualTo(Equals(Apply(f, Pair(x, y)), Apply(f, Pair(y, x))))) and
+        (targets.map(_.statement) must beEmpty) and
+        (step.get must beStepThatMakesValidAndCompleteTheorem(premises, conclusion))
+    }
+
+    "offer a qualified extraction from a theorem's conclusion, taking the qualifier statement as a premise" in {
+      val theorem = createInference("Commutativity", Nil, Commutative(f))
+      // The theorem's only variable is f, so the qualifier's A is t1, followed by the variables from specification
+      val (newSet, first, second) = (TermVariable(1, Nil), TermVariable(2, Nil), TermVariable(3, Nil))
+      val qualifiedInference = Commutative.qualifiedVersions.head.deconstructionInference
+
+      ExtractionCalculator.getInferenceExtractions(theorem)
+        .filter(_.extractionDefinition.extractionInferences.headOption.contains(qualifiedInference))
+        .filter(_.conclusion == Equals(Apply(f, Pair(first, second)), Apply(f, Pair(second, first))))
+        .map(_.premises) must beEqualTo(Seq(
+          Seq(Conjunction(BinaryOperation(f), BinaryOperationOn(f, newSet)), ElementOf(first, newSet), ElementOf(second, newSet))))
+    }
+
+    "mark the bare one of two extractions from a theorem that look the same" in {
+      val theorem = createInference("Commutativity", Nil, Commutative(f))
+      val qualifiedInference = Commutative.qualifiedVersions.head.deconstructionInference
+      // `a ∘ b = b ∘ a`, where a and b are t1 and t2 via the bare definition, and t2 and t3 via the qualified one
+      def isCommutativityConclusion(extraction: InferenceExtraction): Boolean = {
+        extraction.conclusion == Equals(Apply(f, Pair(TermVariable(1, Nil), TermVariable(2, Nil))), Apply(f, Pair(TermVariable(2, Nil), TermVariable(1, Nil)))) ||
+          extraction.conclusion == Equals(Apply(f, Pair(TermVariable(2, Nil), TermVariable(3, Nil))), Apply(f, Pair(TermVariable(3, Nil), TermVariable(2, Nil))))
+      }
+      val marked = Extraction.markBareDuplicates(ExtractionCalculator.getInferenceExtractions(theorem).filter(isCommutativityConclusion))
+
+      marked.map { case (e, isBareDuplicate) => (e.extractionDefinition.extractionInferences.head.name, isBareDuplicate) } must contain(exactly(
+        qualifiedInference.name -> false,
+        Commutative.deconstructionInference.name -> true))
     }
 
     "apply the extraction" in {
@@ -330,6 +383,36 @@ class QualifiedDefinitionDeconstructionSpec extends Specification with StepBuild
     "not deconstruct the conclusion of the qualified construction again" in {
       val construction = Distributive.qualifiedVersions.head.constructionInference
       ExtractionCalculator.getInferenceExtractions(construction).map(_.extractionDefinition.extractionInferences) must beEqualTo(Seq(Nil))
+    }
+
+    // In the spec's own variables, ∘ is f (t0) and ∗ is A (t1), which `a` and `b` stand for in the conditions above
+    "extract from the relation, taking the qualifier statements as premises" in {
+      given stepContext: StepContext = createBaseStepContext(Seq(Distributive.statementDefinition(f, A)))
+      val newSet = TermVariable(4, Nil)
+      val deconstruction = Distributive.qualifiedVersions.head.deconstructionInference
+
+      extractionsStartingWith(Distributive.statementDefinition(f, A), deconstruction)
+        .filter(_.conclusion == distributivityCondition(newSet))
+        .map(_.premises) must beEqualTo(Seq(
+          Seq(Conjunction(BinaryOperation(f), BinaryOperationOn(f, newSet)), Conjunction(BinaryOperation(A), BinaryOperationOn(A, newSet)))))
+    }
+
+    "apply the extraction from the relation" in {
+      val premises = Seq(Distributive.statementDefinition(f, A), Conjunction(BinaryOperation(f), BinaryOperationOn(f, y)), Conjunction(BinaryOperation(A), BinaryOperationOn(A, y)))
+      given stepContext: StepContext = createBaseStepContext(premises)
+      val extraction = extractionsStartingWith(premises.head, Distributive.qualifiedVersions.head.deconstructionInference)
+        .find(_.conclusion == distributivityCondition(TermVariable(4, Nil))).get
+      val (conclusion, step, targets) = ExtractionApplier.getPremiseExtractionStepWithPremises(
+        stepContext.premises.head,
+        extraction,
+        Substitutions(Nil, Seq(f, A, x, y, y)),
+        None,
+        None
+      ).get
+
+      (conclusion must beEqualTo(distributivityCondition(y))) and
+        (targets.map(_.statement) must beEmpty) and
+        (step.get must beStepThatMakesValidAndCompleteTheorem(premises, conclusion))
     }
   }
 

@@ -116,6 +116,53 @@ object ExtractionCalculator {
     } yield extractionSoFar.appendRearrangement(rearrangementSteps, target).appendExtractionStep(assertionStep)
   }
 
+  /**
+    * Deconstructions whose premise is a type statement with a qualifier and a single property or object, applied to that
+    * property or object on its own - e.g. "Definition of Commutative on A" applied to "∘ is commutative", giving
+    * `∀ a ∈ A' ∀ b ∈ A' ...` with the premise "∘ is a binary operation on A'". See [[LonePartDeconstruction]].
+    */
+  private def getLonePartDeconstructionExtractions(
+    extractionSoFar: PartiallyAppliedExtraction)(
+    implicit substitutionContext: SubstitutionContext,
+    provingContext: ProvingContext
+  ): Seq[PartiallyAppliedExtraction] = {
+    for {
+      conjunctionDefinition <- provingContext.availableEntries.conjunctionDefinitionOption.toSeq
+      conjunctionIntroduction <- provingContext.conjunctionIntroductionInferenceOption.toSeq
+      (inference, premiseTypeStatement) <- provingContext.typeStatementDeconstructions
+      deconstruction <- LonePartDeconstruction(extractionSoFar.conclusion, inference, premiseTypeStatement, extractionSoFar.variableTracker, i => Some(TermVariable(i, Nil))).toSeq
+      deconstructedStatement <- inference.conclusion.applySubstitutions(deconstruction.substitutions).toSeq
+      rearrangementSteps <- ExpressionUtils.conjunctionBuildingSteps(extractionSoFar.conclusion, Seq(deconstruction.additionalPremise), deconstruction.premise, conjunctionDefinition, conjunctionIntroduction).toSeq
+      assertionStep = Step.AssertionStep(deconstructedStatement, inference.summary, Seq(Premise.Pending(deconstruction.premise)), deconstruction.substitutions)
+    } yield extractionSoFar
+      .appendRearrangement(rearrangementSteps, deconstruction.premise, Seq(deconstruction.additionalPremise), Some(deconstruction.variableTracker))
+      .appendExtractionStep(assertionStep)
+  }
+
+  /**
+    * Qualified deconstructions that take the qualifier statements as separate premises after the main one, e.g.
+    * "Definition of Left Distributivity on A" applied to "∘ left-distributes over ∗". The qualifier statements become
+    * premises of the extraction, with a new variable for each qualifier variable - e.g. `∀ a, b, c ∈ A' ...`, with the
+    * premises "∘ is a binary operation on A'" and "∗ is a binary operation on A'".
+    */
+  private def getSidePremiseDeconstructionExtractions(
+    extractionSoFar: PartiallyAppliedExtraction)(
+    implicit substitutionContext: SubstitutionContext,
+    provingContext: ProvingContext
+  ): Seq[PartiallyAppliedExtraction] = {
+    for {
+      inference <- provingContext.sidePremiseDeconstructions
+      mainPremise <- inference.premises.headOption.toSeq
+      fixedSubstitutions <- mainPremise.calculateSubstitutions(extractionSoFar.conclusion).toSeq
+      (newVariables, newVariableTracker) = extractionSoFar.variableTracker.addVariablesNotIn(inference, fixedSubstitutions.terms.keySet)
+      newVariableTerms = newVariables.map { case (index, newIndex) => index -> TermVariable(newIndex, Nil) }
+      substitutions <- fixedSubstitutions.copy(terms = fixedSubstitutions.terms ++ newVariableTerms).confirmTotality(inference.variableDefinitions).toSeq
+      premises <- inference.premises.map(_.applySubstitutions(substitutions)).traverseOption.toSeq
+      conclusion <- inference.conclusion.applySubstitutions(substitutions).toSeq
+      assertionStep = Step.AssertionStep(conclusion, inference.summary, premises.map(Premise.Pending), substitutions)
+    } yield extractionSoFar.appendExtractionStep(assertionStep, Some(newVariableTracker))
+  }
+
   private def getNextSimplificationExtractions(
     extractionSoFar: PartiallyAppliedExtraction)(
     implicit substitutionContext: SubstitutionContext,
@@ -136,7 +183,9 @@ object ExtractionCalculator {
         getSingleStatementExtractions(extractionSoFar) ++
           getDoubleStatementExtractions(extractionSoFar) ++
           getPredicateExtraction(extractionSoFar).toSeq ++
-          getDefinitionDeconstructionExtractions(extractionSoFar)
+          getDefinitionDeconstructionExtractions(extractionSoFar) ++
+          getLonePartDeconstructionExtractions(extractionSoFar) ++
+          getSidePremiseDeconstructionExtractions(extractionSoFar)
     }
     nextExtractions.filter(e => !e.extractionPremises.contains(e.conclusion)) // Filter out spurious extractions
   }

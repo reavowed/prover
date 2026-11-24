@@ -18,12 +18,15 @@ sealed trait PossibleConclusion {
   def conclusion: Statement
   def extractionDefinition: ExtractionDefinition.Serialized
   def additionalVariableNames: Seq[String]
+  /** Whether this reaches the same conclusion as another option via a qualified deconstruction - see [[net.prover.proving.extraction.Extraction.markBareDuplicates]]. */
+  def isBareDuplicate: Boolean
 }
 
 case class PossibleConclusionWithoutPremises(
   conclusion: Statement,
   extractionDefinition: ExtractionDefinition.Serialized,
-  additionalVariableNames: Seq[String]
+  additionalVariableNames: Seq[String],
+  isBareDuplicate: Boolean = false
 ) extends PossibleConclusion
 
 case class PossibleConclusionWithPremises(
@@ -32,7 +35,8 @@ case class PossibleConclusionWithPremises(
   substitutions: Option[SuggestedSubstitutions],
   variableDefinitions: VariableDefinitions,
   extractionDefinition: ExtractionDefinition.Serialized,
-  additionalVariableNames: Seq[String]
+  additionalVariableNames: Seq[String],
+  isBareDuplicate: Boolean = false
 ) extends PossibleConclusion
 
 object PossibleConclusionWithPremises {

@@ -1,5 +1,6 @@
 package net.prover.proving.suggestions
 
+import net.prover.proving.extraction.Extraction
 import net.prover.controllers.BookService
 import net.prover.controllers.models.*
 import net.prover.model.*
@@ -24,9 +25,9 @@ object SuggestInferencesForExistingTarget {
       def findPossibleInference(inference: Inference): Option[PossibleInferenceWithTargets] = {
         val possibleTargets = for {
           possibleUnwrappedTargetStatement <- possibleUnwrappedTargetStatements
-          possibleConclusions = stepWithContext.provingContext.inferenceExtractionsByInferenceId(inference.id)
-            .filter(_.conclusion.calculateSubstitutions(possibleUnwrappedTargetStatement.statement).nonEmpty)
-            .map(e => PossibleConclusionWithoutPremises(e.conclusion, e.extractionDefinition.serialized, e.additionalVariableNames))
+          possibleConclusions = Extraction.markBareDuplicates(stepWithContext.provingContext.inferenceExtractionsByInferenceId(inference.id))(using stepWithContext.provingContext)
+            .filter(_._1.conclusion.calculateSubstitutions(possibleUnwrappedTargetStatement.statement).nonEmpty)
+            .map { case (e, isBareDuplicate) => PossibleConclusionWithoutPremises(e.conclusion, e.extractionDefinition.serialized, e.additionalVariableNames, isBareDuplicate) }
           if possibleConclusions.nonEmpty
         } yield PossibleTarget(
           possibleUnwrappedTargetStatement.statement,

@@ -694,5 +694,34 @@ class StepRewriteSpec extends ControllerSpec {
           target(Equals(F(addZ(b, a), addZ(d, c)), e)) :+
           assertion(equalityIsTransitive, Nil, Seq(F(addZ(a, b), addZ(c, d)), F(addZ(b, a), addZ(d, c)), e)))
     }
+
+    "rewrite using an inference extraction with a variable that only its premises fix" in {
+      // Via "Definition of Commutative on A", the extraction has a variable for A, which is only fixed by its premise
+      // "+ℤ is a binary operation on A" - found here from the definition of +ℤ
+      val e = TermVariablePlaceholder("e", 4)
+      val F = TermVariablePlaceholder("F", 5)
+      given variableDefinitions: VariableDefinitions = getVariableDefinitions(Nil, Seq(a -> 0, b -> 0, c -> 0, d -> 0, e -> 0, F -> 2))
+
+      given service: BookService = mock[BookService]
+      mockReplaceStepsForInsertionAndMultipleReplacement(service)
+      val controller = new StepRewriteController
+
+      val statement = Equals(F(addZ(a, b), addZ(c, d)), e)
+      controller.rewriteLeft(
+        bookKey,
+        chapterKey,
+        theoremKey,
+        proofIndex,
+        PathData(stepPath),
+        Seq(Seq(
+          rewrite(integerAdditionIsCommutative, Seq(0), simpleExtraction(Commutative.qualifiedVersions.head.deconstructionInference, specification, modusPonens, specification, modusPonens)))))
+
+      checkModifyStepsWithoutPropsWithMatcher(
+        service,
+        fillerSteps(stepIndex - 4) :+ target(ElementOf(a, Integers)) :+ target(ElementOf(b, Integers)) :+ target(ElementOf(c, Integers)) :+ target(ElementOf(d, Integers)) :+ target(statement),
+        beLike[Seq[Step]] { case steps =>
+          steps.map(_.statement) must contain(Equals(F(addZ(b, a), addZ(c, d)), e))
+        })
+    }
   }
 }

@@ -4,7 +4,7 @@ import net.prover.controllers.models._
 import net.prover.model._
 import net.prover.model.proof._
 import net.prover.model.unwrapping.{GeneralizationUnwrapper, UnwrappedStatement}
-import net.prover.proving.extraction.ExtractionDefinition
+import net.prover.proving.extraction.{Extraction, ExtractionDefinition}
 import net.prover.proving.fromExistingStatement.{SuggestExistingStatementsForCurrentTarget, SuggestExistingStatementsForNewTarget}
 import net.prover.proving.suggestions.{InferenceFilter, SuggestInferencesForExistingTarget}
 import net.prover.proving.{FindInference, ProveCurrentTarget, ProveNewTarget}
@@ -61,8 +61,8 @@ class StepProvingController @Autowired() (implicit val bookService: BookService)
         .reverse
         .take(10)
         .map { inference =>
-          val possibleConclusions = stepWithContext.provingContext.inferenceExtractionsByInferenceId(inference.id)
-            .map(PossibleConclusionWithPremises.fromExtraction(_, None))
+          val possibleConclusions = Extraction.markBareDuplicates(stepWithContext.provingContext.inferenceExtractionsByInferenceId(inference.id))(using stepWithContext.provingContext)
+            .map { case (e, isBareDuplicate) => PossibleConclusionWithPremises.fromExtraction(e, None).copy(isBareDuplicate = isBareDuplicate) }
           PossibleInferenceWithConclusions(inference.summary, possibleConclusions)
         }
     ).toResponseEntity

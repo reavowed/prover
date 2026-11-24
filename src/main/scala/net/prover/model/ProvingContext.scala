@@ -26,11 +26,12 @@ case class ProvingContext(availableEntries: AvailableEntries, private val defini
   }
   case class Filterable[T](replace: T => T)
   // In a parent of the Allowable object so that its givens take precedence - otherwise the extraction step union would
-  // be ambiguous with the given for steps whenever an assertion step is checked
+  // be ambiguous with the given for steps whenever an assertion step is checked. The instances for each case are
+  // referred to explicitly, as this given itself also matches them, and would otherwise be found first.
   trait LowPriorityAllowable {
     implicit val allowableExtractionStep: Allowable[PartiallyAppliedExtraction.ExtractionStep] = {
-      case step: Step.AssertionStep => isAllowed(step: Step)
-      case rearrangement: ConjunctionRearrangement => isAllowed(rearrangement)
+      case step: Step.AssertionStep => Allowable.allowableStep.isAllowed(step)
+      case rearrangement: ConjunctionRearrangement => Allowable.allowableConjunctionRearrangement.isAllowed(rearrangement)
     }
   }
   object Allowable extends LowPriorityAllowable {
@@ -276,11 +277,20 @@ case class ProvingContext(availableEntries: AvailableEntries, private val defini
       case _ => Nil
     }
   }
-  /**
-    * The qualified deconstructions of properties, related objects and type relations. Only those with a single premise
-    * (i.e. not the type relations, which also need the qualifier statements) can be used in extractions so far.
-    */
+  /** The qualified deconstructions of properties, related objects and type relations. */
   lazy val qualifiedDefinitionDeconstructionInferences: Seq[Inference] = qualifiedDefinitionVersions.map(_._1.deconstructionInference)
+
+  /**
+    * The qualified deconstructions that take the qualifier statements as separate premises after the main one - e.g.
+    * "Definition of Left Distributivity on A", `∘ left-distributes over ∗, ∘ is a binary operation on A, ∗ is a binary
+    * operation on A ⊢ ...`. These are applied to the main premise, with the qualifier statements as premises of the
+    * extraction, and a new variable for each qualifier variable that the main premise doesn't fix.
+    */
+  lazy val sidePremiseDeconstructions: Seq[Inference] = qualifiedDefinitionDeconstructionInferences.filter(_.premises.length > 1)
+  lazy val sidePremiseDeconstructionIds: Set[String] = sidePremiseDeconstructions.map(_.id).toSet
+
+  /** The ids of every qualified deconstruction - of properties, related objects, type relations and types. */
+  lazy val qualifiedDeconstructionInferenceIds: Set[String] = (qualifiedDefinitionDeconstructionInferences ++ qualifiedTypeDeconstructionInferences).map(_.id).toSet
 
   /**
     * The deconstructions whose single premise is a type statement with a qualifier, e.g. "Definition of Function from
@@ -323,9 +333,13 @@ case class ProvingContext(availableEntries: AvailableEntries, private val defini
     * in extractions from it.
     */
   lazy val inverseDeconstructionIdsByQualifiedConstructionId: Map[String, Set[String]] = {
+    // Any deconstruction of the same definition, bare or qualified, as qualified ones can now be applied to the
+    // construction's conclusion on its own
     val forPropertiesAndObjects = for {
       (version, statementDefinition) <- qualifiedDefinitionVersions
-    } yield version.constructionInference.id -> statementDefinition.deconstructionInference.map(_.id).toSet
+    } yield version.constructionInference.id -> (
+      statementDefinition.deconstructionInference.map(_.id).toSet ++
+        qualifiedDefinitionVersions.filter(_._2 == statementDefinition).map(_._1.deconstructionInference.id))
     val forTypes = for {
       (qualifier, qualifiedTypeDefinition) <- qualifiedTypeDefinitions
     } yield qualifiedTypeDefinition.constructionInference.id -> (

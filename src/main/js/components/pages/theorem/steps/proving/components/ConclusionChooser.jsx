@@ -45,14 +45,33 @@ function getAllRequiredPaths(variableDefinitions) {
   ];
 }
 
+let nextChooserId = 0;
+
 export default class ConclusionChooser extends React.Component {
   constructor(props) {
     super(props);
     this.ref = React.createRef();
+    this.includeBareDuplicatesId = `conclusion-chooser-include-bare-duplicates-${nextChooserId++}`;
     this.state = {
-      selectedConclusion: null
+      selectedConclusion: null,
+      // Bare duplicates reach the same conclusion as another option via a qualified definition (e.g. "Definition of
+      // Commutative on A"), so look identical to it - they're hidden unless asked for
+      includeBareDuplicates: false
     };
   }
+
+  getVisibleConclusions = (includeBareDuplicates = this.state.includeBareDuplicates) => {
+    const {possibleConclusions} = this.props;
+    return includeBareDuplicates ? possibleConclusions : _.filter(possibleConclusions, c => !c.isBareDuplicate);
+  };
+
+  toggleIncludeBareDuplicates = () => {
+    return this.setStatePromise({includeBareDuplicates: !this.state.includeBareDuplicates}).then(() => {
+      if (this.state.selectedConclusion && !_.includes(this.getVisibleConclusions(), this.state.selectedConclusion)) {
+        return this.setSelectedConclusion(null, null);
+      }
+    });
+  };
 
   componentDidMount() {
     this.onUpdate();
@@ -60,13 +79,14 @@ export default class ConclusionChooser extends React.Component {
 
   componentDidUpdate(prevProps, prevState, snapshot) {
     if (prevProps.possibleConclusions !== this.props.possibleConclusions) {
-      this.onUpdate();
+      this.setStatePromise({includeBareDuplicates: false}).then(() => this.onUpdate());
     }
   }
 
   onUpdate() {
     this.ref.current.scrollIntoView();
-    const {possibleConclusions, defaultConclusionStatement} = this.props;
+    const {defaultConclusionStatement} = this.props;
+    const possibleConclusions = this.getVisibleConclusions();
     const conclusionIndexToSelect = (possibleConclusions.length > 0 && _.every(possibleConclusions.slice(1), c => _.startsWith(c.extractionDefinition.extractionInferenceIds, possibleConclusions[0].extractionDefinition.extractionInferenceIds))) ?
       0 :
       _.findIndex(possibleConclusions, c => c.conclusion.serialize() === defaultConclusionStatement.serialize());
@@ -187,7 +207,9 @@ export default class ConclusionChooser extends React.Component {
 
   render() {
     const {possibleConclusions, hideSummary, disabled, boundVariableListsForPremises, boundVariableListsForSubstitutions, conclusionVariableDefinitions} = this.props;
-    const {selectedConclusion, selectedConclusionIndex, premiseStatements, conclusionStatement} = this.state;
+    const {selectedConclusion, premiseStatements, conclusionStatement, includeBareDuplicates} = this.state;
+    const visibleConclusions = this.getVisibleConclusions();
+    const hasBareDuplicates = _.some(possibleConclusions, c => c.isBareDuplicate);
 
     const wrapPremiseBoundVariable = (premiseIndex) => (name, index, boundVariablePath) => {
       const callback = (newName) => {
@@ -276,18 +298,27 @@ export default class ConclusionChooser extends React.Component {
         };
 
         return <div ref={this.ref}>
-          {possibleConclusions.length > 1 && <Form.Group>
+          {visibleConclusions.length > 1 && <Form.Group>
             <Form.Label><strong>Choose conclusion</strong></Form.Label>
             <Form.Control as="select"
-                          value={selectedConclusion ? selectedConclusionIndex : ""}
-                          onChange={e => this.setSelectedConclusion(possibleConclusions[e.target.value], e.target.value)} readOnly={disabled}>
+                          value={selectedConclusion && _.includes(visibleConclusions, selectedConclusion) ? _.indexOf(visibleConclusions, selectedConclusion) : ""}
+                          onChange={e => this.setSelectedConclusion(visibleConclusions[e.target.value], e.target.value)} readOnly={disabled}>
               <option value="" />
-              {possibleConclusions.map(({conclusion, additionalVariableNames}, index) => {
-                return <option key={index} value={index} dangerouslySetInnerHTML={{__html: renderToString(
+              {visibleConclusions.map(({conclusion, additionalVariableNames, isBareDuplicate}, index) => {
+                return <option key={index} value={index} dangerouslySetInnerHTML={{__html: renderToString(<>
                     <ExpressionComponent expression={conclusion} boundVariableLists={boundVariableListsForPremises} availableEntries={availableEntries} displaySettings={conclusionDisplaySettings.addTermVariables(additionalVariableNames)}/>
-                  )}}/>
+                    {isBareDuplicate && " (bare)"}
+                  </>)}}/>
               })}
             </Form.Control>
+          </Form.Group>}
+          {hasBareDuplicates && <Form.Group>
+            <Form.Check type="checkbox"
+                        id={this.includeBareDuplicatesId}
+                        label="Include bare duplicates"
+                        checked={includeBareDuplicates}
+                        onChange={this.toggleIncludeBareDuplicates}
+                        disabled={disabled}/>
           </Form.Group>}
           {selectedConclusion && <>
             {!hideSummary && <DisplaySettingsContext.Provider value={conclusionDisplaySettings.addTermVariables(selectedConclusion.additionalVariableNames)}>

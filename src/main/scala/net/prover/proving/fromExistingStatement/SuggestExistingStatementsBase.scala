@@ -5,7 +5,7 @@ import net.prover.controllers.models.{PathData, PossibleConclusionWithPremises}
 import net.prover.model.*
 import net.prover.model.expressions.{FunctionParameter, Statement, StatementVariable, TermVariable}
 import net.prover.model.proof.{Step, StepContext, StepProvingContext}
-import net.prover.proving.extraction.{ExtractionCalculator, PremiseExtraction}
+import net.prover.proving.extraction.{Extraction, ExtractionCalculator, PremiseExtraction}
 
 import scala.util.Try
 
@@ -26,7 +26,9 @@ trait SuggestExistingStatementsBase {
         // First of all, initialise the substitutions with all the existing variables in the theorem
         baseSubstitutions = SuggestExistingStatementsBase.getBaseSubstitutions(stepWithContext.stepContext)
         // Then add any premise-specific variables that might be missing
-      } yield ExtractionCalculator.getPremiseExtractions(premise.statement).flatMap(getPossibleConclusionWithPremises(_, stepWithContext.step, baseSubstitutions))
+      } yield Extraction.markBareDuplicates(ExtractionCalculator.getPremiseExtractions(premise.statement))(using stepWithContext.provingContext).flatMap { case (extraction, isBareDuplicate) =>
+        getPossibleConclusionWithPremises(extraction, stepWithContext.step, baseSubstitutions).map(_.copy(isBareDuplicate = isBareDuplicate))
+      }
     )
   }
 
