@@ -100,13 +100,12 @@ class ReproveSpec extends Specification with StepBuilderHelper {
       val x = TermVariablePlaceholder("x", 2)
       given variableDefinitions: VariableDefinitions = getVariableDefinitions(Nil, Seq(f -> 0, A -> 0, x -> 0))
       given outerStepContext: StepContext = createOuterStepContext(Nil)
-      val qualifiedCommutativeDeconstruction = Commutative.qualifiedVersions.head.deconstruction.inference
+      val qualifiedCommutativeDeconstruction = Commutative.qualifiedVersions.head.deconstructionInference
       val forAllB = ForAllIn("b", A)(Equals(Apply(f, Pair(x, $)), Apply(f, Pair($, x))))
 
-      // Both of the qualified deconstruction's premises are known, so the extraction needs no derived premises
+      // The qualified deconstruction's premise is known, so the extraction needs no derived premises
       val initialSteps = recalculateReferences(Seq(
-        target(Commutative(f)),
-        target(Conjunction(BinaryOperation(f), BinaryOperationOn(f, A))),
+        target(Conjunction(Conjunction(BinaryOperation(f), BinaryOperationOn(f, A)), Commutative(f))),
         target(ElementOf(x, A)),
         groupedExistingStatementExtraction(Seq(
           assertion(qualifiedCommutativeDeconstruction, Nil, Seq(f, A)),
@@ -114,8 +113,7 @@ class ReproveSpec extends Specification with StepBuilderHelper {
           assertion(modusPonens, Seq(ElementOf(x, A), forAllB), Nil)))
       )(outerStepContext))
       val expectedSteps = recalculateReferences(Seq(
-        target(Commutative(f)),
-        target(Conjunction(BinaryOperation(f), BinaryOperationOn(f, A))),
+        target(Conjunction(Conjunction(BinaryOperation(f), BinaryOperationOn(f, A)), Commutative(f))),
         target(ElementOf(x, A)),
         inferenceExtraction(
           assertion(qualifiedCommutativeDeconstruction, Nil, Seq(f, A)),

@@ -30,7 +30,7 @@ case class PropertyDefinitionOnType(
   override def withSymbol(newSymbol: String): PropertyDefinitionOnType = copy(symbol = newSymbol)(determiningQualifiers)
   override def withName(newName: Option[String]): PropertyDefinitionOnType = copy(explicitName = newName)(determiningQualifiers)
 
-  override def generatedInferences: Seq[Inference.FromEntry] = qualifiedVersions.flatMap(v => Seq(v.constructionInference, v.deconstruction.inference))
+  override def generatedInferences: Seq[Inference.FromEntry] = qualifiedVersions.flatMap(v => Seq(v.constructionInference, v.deconstructionInference))
 
   override def refreshDerivedContext(availableEntries: AvailableEntries): PropertyDefinitionOnType = {
     val newDeterminingQualifiers = DeterminingQualifier.forType(parentType)(availableEntries)
@@ -93,21 +93,20 @@ case class PropertyDefinitionOnType(
         qualifiedDefiningStatement,
         // `∘ is a binary operation on A, ∀ a ∈ A ∀ b ∈ A ... ⊢ ∘ is commutative`
         qualifiedInference(Seq(parentTypeAndQualifierStatement(determiningQualifier), qualifiedDefiningStatement), propertyStatement),
-        // `∘ is commutative, ∘ is a binary operation on A ⊢ ∀ a ∈ A ∀ b ∈ A ...`
-        QualifiedDefinitionDeconstruction(
-          statementDefinition,
-          qualifiedInference(Seq(propertyStatement, parentTypeAndQualifierStatement(determiningQualifier)), qualifiedDefiningStatement),
-          qualifierStatement(determiningQualifier)))
+        // `∘ is a commutative binary operation on A ⊢ ∀ a ∈ A ∀ b ∈ A ...`
+        qualifiedInference(
+          Seq(parentTypeConditions.conjunctionDefinition(parentTypeAndQualifierStatement(determiningQualifier), propertyStatement)),
+          qualifiedDefiningStatement))
     }
   }
 
   override val inferences: Seq[Inference.FromEntry] = statementDefinition.inferences ++
-    qualifiedVersions.flatMap(v => Seq(v.constructionInference, v.deconstruction.inference))
+    qualifiedVersions.flatMap(v => Seq(v.constructionInference, v.deconstructionInference))
 
   /** For the entry page, to show usages of each qualified version - e.g. "on A" */
   @JsonSerialize
   def qualifiedInferences: Seq[QualifiedInferenceIds] = qualifiedVersions.map { v =>
-    QualifiedInferenceIds(v.qualifier.qualifier.format.originalValue, v.constructionInference.id, v.deconstruction.inference.id)
+    QualifiedInferenceIds(v.qualifier.qualifier.format.originalValue, v.constructionInference.id, v.deconstructionInference.id)
   }
 
   override def serializedLines: Seq[String] = Seq("property", symbol, "on", parentType.symbol).mkString(" ") +:
@@ -143,12 +142,16 @@ object PropertyDefinitionOnType extends ChapterEntryParser {
   }
 }
 
-/** A property definition restated in terms of a qualifier's variable, with its construction and deconstruction. */
+/**
+  * A property definition restated in terms of a qualifier's variable, with its construction
+  * (`∘ is a binary operation on A, qualified definition ⊢ ∘ is commutative`) and deconstruction
+  * (`∘ is a commutative binary operation on A ⊢ qualified definition`).
+  */
 case class QualifiedPropertyDefinition(
   qualifier: TypeQualifierDefinition,
   definingStatement: Statement,
   constructionInference: Inference.QualifiedStatementDefinition,
-  deconstruction: QualifiedDefinitionDeconstruction)
+  deconstructionInference: Inference.QualifiedStatementDefinition)
 
 /**
   * The inferences generated for a definition restated in terms of a qualifier, as sent to the entry page.

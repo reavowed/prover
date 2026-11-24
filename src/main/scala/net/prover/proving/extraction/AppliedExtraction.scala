@@ -26,6 +26,7 @@ case class AppliedExtraction(
   private def extractionAssertions: Seq[Step.AssertionStep] = extractionSteps flatMap {
     case step: Step.AssertionStep => Seq(step)
     case step: DefinitionDeconstruction => step.substeps
+    case step: ConjunctionRearrangement => step.steps
   }
   def inferences: Seq[Inference] = (extractionAssertions ++ chainedRewriteSteps).map(_.inference)
   def reversalStep: Option[Step.AssertionStep] = if (endsInReversal) extractionAssertions.lastOption else None
@@ -59,6 +60,7 @@ object AppliedExtraction {
     val lastAssertion = extractionSteps.lastOption.map {
       case step: Step.AssertionStep => step
       case step: DefinitionDeconstruction => step.substeps.last
+      case step: ConjunctionRearrangement => step.steps.last
     }
     lastAssertion.exists(step => provingContext.reversals.exists(_.inference.id == step.inference.id))
   }
@@ -84,7 +86,7 @@ object AppliedExtraction {
   }
 }
 
-type AppliedExtractionStep = Step.AssertionStep | DefinitionDeconstruction
+type AppliedExtractionStep = Step.AssertionStep | DefinitionDeconstruction | ConjunctionRearrangement
 
 object AppliedExtractionStep {
   def apply(step: Step.AssertionOrExtraction): AppliedExtractionStep = step match {
@@ -107,6 +109,6 @@ object AppliedExtractionStep {
         )(stepContextAfterDeconstructionStep).map(_._1)
       } yield DefinitionDeconstruction(deconstructionStep, additionalSteps, AppliedExtraction.endsInReversal(additionalSteps))).inBraces
     }
-    KnownWordParser.select(Seq(assertionParser, definitionParser))
+    KnownWordParser.select(Seq(assertionParser, definitionParser, ConjunctionRearrangement.parser))
   }
 }

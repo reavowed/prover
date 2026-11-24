@@ -3,13 +3,14 @@ package net.prover.proving.extraction
 import net.prover.controllers.OptionWithResponseExceptionOps
 import net.prover.exceptions.BadRequestException
 import net.prover.model.*
-import net.prover.model.definitions.QualifiedDefinitionDeconstruction
 import net.prover.model.expressions.{DefinedStatement, Statement, TermVariable}
 import net.prover.model.proof.Step.InferenceWithPremiseDerivationsStep
 import net.prover.model.proof.*
 import net.prover.model.unwrapping.Unwrapper
 import net.prover.proving.derivation.DefinitionDeconstruction
 import net.prover.proving.premiseFinding.DerivationOrTargetFinder
+import net.prover.model.utils.ExpressionUtils
+import net.prover.model.utils.ExpressionUtils.TypeStatement
 import net.prover.proving.structure.inferences.SpecificationInference
 import net.prover.proving.structure.statements.BinaryConnectiveStatement
 
@@ -105,9 +106,14 @@ object ExtractionApplier {
     } yield updateExtraction(innerExtraction, assertionStep)
   }
 
-  private def applyQualifiedDefinitionDeconstruction(
+  /**
+    * Applies a deconstruction whose premise is a type statement, e.g. "Definition of Injective from A → B", to the part of
+    * the current type statement that it matches, rearranging the statement first if necessary.
+    */
+  private def applyTypeStatementDeconstruction(
     currentStatement: Statement,
-    deconstruction: QualifiedDefinitionDeconstruction,
+    inference: Inference,
+    premiseTypeStatement: TypeStatement,
     variableTracker: VariableTracker,
     innerExtractionDefinition: ExtractionDefinition,
     mainSubstitutions: Substitutions,
@@ -116,21 +122,27 @@ object ExtractionApplier {
     implicit provingContext: ProvingContext,
     substitutionContext: SubstitutionContext
   ): Try[PartiallyAppliedExtraction] = {
+    val conjunctionDefinitionOption = provingContext.availableEntries.conjunctionDefinitionOption
+    val currentTypeStatementOption = ExpressionUtils.getTypeStatement(currentStatement)(provingContext.availableEntries)
+    val target = (for {
+      conjunctionDefinition <- conjunctionDefinitionOption
+      currentTypeStatement <- currentTypeStatementOption
+      matchingPart <- currentTypeStatement.matchingPart(premiseTypeStatement, conjunctionDefinition)
+    } yield matchingPart).getOrElse(currentStatement)
     for {
-      // The qualifier statement is the first extraction premise of this step: take it from the intended premises if
-      // given, and otherwise look it up again in the same way as when the extraction was calculated
-      (candidateQualifierStatements, innerIntendedPremises) <- intendedPremisesOption match {
-        case Some(intendedPremises) =>
-          intendedPremises.takeAndRemainingIfValid(1)
-            .orBadRequest("Not enough target statements provided")
-            .map { case (qualifierStatements, remainingPremises) => (qualifierStatements, Some(remainingPremises)) }
-        case None =>
-          Success((QualifiedDefinitionDeconstruction.knownStatements, None))
+      innerExtraction <- applySimpleExtraction(target, inference, variableTracker, innerExtractionDefinition, _.prependExtractionStep(_), mainSubstitutions, intendedPremisesOption, intendedConclusion)
+      result <- if (target == currentStatement) {
+        Success(innerExtraction)
+      } else {
+        for {
+          currentTypeStatement <- currentTypeStatementOption.orBadRequest(s"Statement $currentStatement is not a type statement")
+          conjunctionDefinition <- conjunctionDefinitionOption.orBadRequest("No conjunction definition")
+          conjunctionIntroduction <- provingContext.conjunctionIntroductionInferenceOption.orBadRequest("No conjunction introduction inference")
+          rearrangementSteps <- currentTypeStatement.rearrangementSteps(innerExtraction.mainPremise, conjunctionDefinition, conjunctionIntroduction)
+            .orBadRequest(s"Could not rearrange $currentStatement into ${innerExtraction.mainPremise}")
+        } yield innerExtraction.prependRearrangement(rearrangementSteps, currentStatement)
       }
-      assertionStep <- deconstruction.applyToStatement(currentStatement, candidateQualifierStatements).headOption
-        .orBadRequest(s"Could not find qualifier statement for qualified deconstruction of $currentStatement")
-      innerExtraction <- applyExtraction(assertionStep.statement, innerExtractionDefinition, mainSubstitutions, innerIntendedPremises, intendedConclusion, variableTracker)
-    } yield innerExtraction.prependExtractionStep(assertionStep.copy(statement = innerExtraction.mainPremise))
+    } yield result
   }
 
   private def applyLeftRewrite(
@@ -218,10 +230,11 @@ object ExtractionApplier {
     substitutionContext: SubstitutionContext
   ): Try[PartiallyAppliedExtraction] = {
     extractionDefinition.extractionInferences match {
-      case inference +: tailInferences if provingContext.qualifiedDefinitionDeconstructionsByInferenceId.contains(inference.id) =>
-        applyQualifiedDefinitionDeconstruction(
+      case inference +: tailInferences if provingContext.typeStatementDeconstructionsByInferenceId.contains(inference.id) =>
+        applyTypeStatementDeconstruction(
           currentStatement,
-          provingContext.qualifiedDefinitionDeconstructionsByInferenceId(inference.id),
+          inference,
+          provingContext.typeStatementDeconstructionsByInferenceId(inference.id),
           variableTracker,
           extractionDefinition.copy(extractionInferences = tailInferences),
           substitutions,
@@ -392,7 +405,7 @@ object ExtractionApplier {
     *
     * @param endsInReversal Whether the last step is a reversal of the extracted statement.
     */
-  def groupStepsByDefinition(steps: Seq[Step.AssertionStep], endsInReversal: Boolean)(implicit provingContext: ProvingContext): Seq[AppliedExtractionStep] = {
+  def groupStepsByDefinition(steps: Seq[PartiallyAppliedExtraction.ExtractionStep], endsInReversal: Boolean)(implicit provingContext: ProvingContext): Seq[AppliedExtractionStep] = {
     val deconstructionInferenceIds = provingContext.definitionDeconstructionInferenceIds
     val structuralSimplificationIds = provingContext.structuralSimplificationInferences.map(_._1.id).toSet
 
@@ -433,12 +446,18 @@ object ExtractionApplier {
 
     for (currentStep <- steps) {
       currentStep match {
+        case rearrangement: ConjunctionRearrangement =>
+          // A rearrangement is always followed by a deconstruction, so ends the current group
+          groupSteps(currentUngroupedSteps.result(), false)
+          currentMainStep = None
+          currentUngroupedSteps.clear()
+          stepsToReturn += rearrangement
         case deconstructionStep@Step.AssertionStep(_, inference, _, _) if deconstructionInferenceIds.contains(inference.id) =>
           groupSteps(currentUngroupedSteps.result(), false)
           currentMainStep = Some(deconstructionStep)
           currentUngroupedSteps.clear()
-        case _ =>
-          currentUngroupedSteps += currentStep
+        case step: Step.AssertionStep =>
+          currentUngroupedSteps += step
       }
     }
     groupSteps(currentUngroupedSteps.result(), true)

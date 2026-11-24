@@ -363,9 +363,9 @@ object Step {
     def ifNecessary(premises: Seq[DerivedStatement], extraction: AppliedExtraction): Option[Step.PremiseDerivation] = {
       val nonemptyPremises = premises.filter(_.nonEmpty)
       val hasPremiseSteps = nonemptyPremises.nonEmpty
-      extraction.extractionSteps match {
+      extraction.extractionSteps.map(_.toProofStep) match {
         case Nil if !hasPremiseSteps => None
-        case Seq(step) if !hasPremiseSteps => Some(step.toProofStep)
+        case Seq(step: Step.PremiseDerivation) if !hasPremiseSteps => Some(step)
         case _ => Some(ExistingStatementExtractionStep(nonemptyPremises, extraction))
       }
     }

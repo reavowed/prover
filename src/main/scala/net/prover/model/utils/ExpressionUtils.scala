@@ -4,6 +4,8 @@ import net.prover.model._
 import net.prover.model.definitions.TermDefinition
 import net.prover.model.entries.{PropertyDefinitionOnType, TypeDefinition, TypeQualifierDefinition}
 import net.prover.model.expressions._
+import net.prover.model.proof.{Step, SubstitutionContext}
+import net.prover.proving.structure.definitions.ConjunctionDefinition
 
 import scala.reflect.ClassTag
 
@@ -20,7 +22,107 @@ object ExpressionUtils {
       matchesBase(other) && qualifierTerms == other.qualifierTerms
     }
   }
-  case class TypeStatement(typeDefinition: TypeDefinition, mainTerm: Term, qualifierTerms: Seq[Term], explicitQualifier: Option[TypeQualifierDefinition], properties: Seq[PropertyDefinitionOnType], baseStatement: Statement) extends TypeLikeStatement
+  /**
+    * A statement that a term is of a type, possibly with a qualifier and properties - e.g. "∘ is an associative
+    * commutative binary operation on A", i.e.
+    * `(((∘ is a binary operation) ∧ (∘ is on A)) ∧ (∘ is associative)) ∧ (∘ is commutative)`.
+    *
+    * @param typeAndQualifierStatement The type statement, along with its qualifier if there is one - e.g.
+    *                                  `(∘ is a binary operation) ∧ (∘ is on A)`.
+    * @param properties Each property, in the order they're conjoined onto the type and qualifier.
+    * @param baseStatement The whole statement.
+    */
+  case class TypeStatement(
+    typeDefinition: TypeDefinition,
+    mainTerm: Term,
+    qualifierTerms: Seq[Term],
+    explicitQualifier: Option[TypeQualifierDefinition],
+    properties: Seq[TypePropertyStatement],
+    typeAndQualifierStatement: Statement,
+    baseStatement: Statement
+  ) extends TypeLikeStatement {
+    /** Whether there's more than just the type itself, i.e. whether the statement is a conjunction of parts. */
+    def isCompound: Boolean = explicitQualifier.nonEmpty || properties.nonEmpty
+
+    /**
+      * The parts that the statement can be split into directly: the type and qualifier and each property if there are
+      * properties, and otherwise the type and the qualifier. Each part is paired with the steps that extract it, by
+      * taking conjuncts.
+      */
+    def partExtractions(
+      conjunctionDefinition: ConjunctionDefinition,
+      conjunctStep: (Statement, Boolean) => Option[Step.AssertionStep]
+    ): Seq[Seq[Step.AssertionStep]] = {
+      def extract(path: Seq[Boolean]): Option[Seq[Step.AssertionStep]] = {
+        path.foldLeft(Option((baseStatement, Seq.empty[Step.AssertionStep]))) { case (soFar, takeLeft) =>
+          for {
+            (current, steps) <- soFar
+            step <- conjunctStep(current, takeLeft)
+          } yield (step.statement, steps :+ step)
+        }.map(_._2)
+      }
+      val numberOfProperties = properties.length
+      val paths = if (numberOfProperties > 0) {
+        Seq.fill(numberOfProperties)(true) +: properties.indices.map(i => Seq.fill(numberOfProperties - 1 - i)(true) :+ false)
+      } else {
+        Seq(Seq(true), Seq(false))
+      }
+      paths.flatMap(extract)
+    }
+
+    /**
+      * The part of this statement that a statement with the given parts would match, rearranged into the same order -
+      * e.g. `(∘ is a binary operation ∧ ∘ is on A) ∧ ∘ is commutative` from "∘ is an associative commutative binary
+      * operation on A". The pattern must have the same type and qualifier, and some of the same properties if this
+      * statement has any. A pattern without properties is only matched if this statement doesn't have any either: it
+      * applies instead to the type and qualifier, once they have been extracted.
+      */
+    def matchingPart(pattern: TypeStatement, conjunctionDefinition: ConjunctionDefinition): Option[Statement] = {
+      if (pattern.typeDefinition == typeDefinition &&
+        pattern.explicitQualifier == explicitQualifier &&
+        pattern.properties.nonEmpty == properties.nonEmpty
+      ) {
+        pattern.properties.foldLeft(Option(typeAndQualifierStatement)) { case (soFar, patternProperty) =>
+          for {
+            current <- soFar
+            property <- properties.find(_.propertyDefinitionOnType == patternProperty.propertyDefinitionOnType)
+          } yield conjunctionDefinition(current, property.baseStatement)
+        }
+      } else None
+    }
+
+    /**
+      * The steps that build the given statement from the conjuncts of this one, combining them with the given
+      * conjunction introduction - e.g. `(∘ is a binary operation ∧ ∘ is on A) ∧ ∘ is commutative` from "∘ is an
+      * associative commutative binary operation on A". Extracting the conjuncts needs no steps, as they're
+      * simplifications of this statement.
+      */
+    def rearrangementSteps(
+      target: Statement,
+      conjunctionDefinition: ConjunctionDefinition,
+      conjunctionIntroduction: Inference)(
+      using SubstitutionContext
+    ): Option[Seq[Step.AssertionStep]] = {
+      def subconjunctions(statement: Statement): Seq[Statement] = {
+        statement +: conjunctionDefinition.unapply(statement).toSeq.flatMap { case (first, second) => subconjunctions(first) ++ subconjunctions(second) }
+      }
+      val known = subconjunctions(baseStatement).toSet
+      def build(target: Statement): Option[Seq[Step.AssertionStep]] = {
+        if (known.contains(target)) {
+          Some(Nil)
+        } else {
+          for {
+            (first, second) <- conjunctionDefinition.unapply(target)
+            firstSteps <- build(first)
+            secondSteps <- build(second)
+            substitutions <- conjunctionIntroduction.conclusion.calculateSubstitutions(target).flatMap(_.confirmTotality(conjunctionIntroduction.variableDefinitions))
+            step <- Step.AssertionStep.forInference(conjunctionIntroduction, substitutions)
+          } yield firstSteps ++ secondSteps :+ step
+        }
+      }
+      build(target).map(_.distinctBy(_.statement))
+    }
+  }
   case class TypeQualifierStatement(typeQualifierDefinition: TypeQualifierDefinition, mainTerm: Term, qualifierTerms: Seq[Term], baseStatement: Statement) extends TypeLikeStatement {
     override def typeDefinition: TypeDefinition = typeQualifierDefinition.parentType
   }
@@ -33,7 +135,7 @@ object ExpressionUtils {
       definedStatement <- statement.asOptionalInstanceOf[DefinedStatement]
       typeDefinition <- availableEntries.typeDefinitions.values.find(_.statementDefinition == definedStatement.definition)
       case mainTerm +: qualifierTerms <- definedStatement.components.map(_.asOptionalInstanceOf[Term]).traverseOption
-    } yield TypeStatement(typeDefinition, mainTerm, qualifierTerms, None, Nil, statement)
+    } yield TypeStatement(typeDefinition, mainTerm, qualifierTerms, None, Nil, statement, statement)
   }
   def getTypeQualifierStatement(statement: Statement)(implicit availableEntries: AvailableEntries): Option[TypeQualifierStatement] = {
     for {
@@ -53,10 +155,10 @@ object ExpressionUtils {
     getBaseTypeStatement(statement) orElse (for {
       conjunctionDefinition <- availableEntries.conjunctionDefinitionOption
       (first, second) <- conjunctionDefinition.unapply(statement)
-      baseTypeStatement <- getTypeStatement(first)
+      baseTypeStatement <- getBaseTypeStatement(first)
       typeQualifierStatement <- getTypeQualifierStatement(second)
-      if baseTypeStatement.matchesBase(typeQualifierStatement) && baseTypeStatement.qualifierTerms.isEmpty && baseTypeStatement.explicitQualifier.isEmpty
-    } yield TypeStatement(baseTypeStatement.typeDefinition, baseTypeStatement.mainTerm, typeQualifierStatement.qualifierTerms, Some(typeQualifierStatement.typeQualifierDefinition), baseTypeStatement.properties, statement))
+      if baseTypeStatement.matchesBase(typeQualifierStatement) && baseTypeStatement.qualifierTerms.isEmpty
+    } yield TypeStatement(baseTypeStatement.typeDefinition, baseTypeStatement.mainTerm, typeQualifierStatement.qualifierTerms, Some(typeQualifierStatement.typeQualifierDefinition), Nil, statement, statement))
   }
   private def getTypeStatementWithProperties(statement: Statement)(implicit availableEntries: AvailableEntries): Option[TypeStatement] = {
     getTypeStatementWithOptionalQualifier(statement) orElse (for {
@@ -64,10 +166,23 @@ object ExpressionUtils {
       (first, second) <- conjunctionDefinition.unapply(statement)
       baseTypeStatement <- getTypeStatementWithProperties(first)
       typePropertyStatement <- getTypePropertyStatement(second)
-      if baseTypeStatement.matchesWithQualifierTerms(typePropertyStatement)
+      if baseTypeStatement.matchesBase(typePropertyStatement)
       if typePropertyStatement.propertyDefinitionOnType.parentTypeConditions.requiredParentQualifier.forall(baseTypeStatement.explicitQualifier.contains)
-      if !baseTypeStatement.properties.contains(typePropertyStatement.propertyDefinitionOnType)
-    } yield TypeStatement(baseTypeStatement.typeDefinition, baseTypeStatement.mainTerm, typePropertyStatement.qualifierTerms, baseTypeStatement.explicitQualifier, baseTypeStatement.properties :+ typePropertyStatement.propertyDefinitionOnType, statement))
+      if expectedPropertyQualifierTerms(baseTypeStatement, typePropertyStatement.propertyDefinitionOnType).contains(typePropertyStatement.qualifierTerms)
+      if !baseTypeStatement.properties.exists(_.propertyDefinitionOnType == typePropertyStatement.propertyDefinitionOnType)
+    } yield baseTypeStatement.copy(properties = baseTypeStatement.properties :+ typePropertyStatement, baseStatement = statement))
+  }
+  /**
+    * The terms that a property on a type statement must be applied to: the qualifier's terms if the property requires a
+    * qualifier (e.g. A and B for "surjective", which requires "from A → B"), the type's own terms if it has a default
+    * qualifier, and otherwise none (e.g. for "commutative", even on a binary operation on A). Properties with a term list
+    * adapter aren't matched, as their terms are only related to the type's by the adapter's templates.
+    */
+  private def expectedPropertyQualifierTerms(typeStatement: TypeStatement, property: PropertyDefinitionOnType): Option[Seq[Term]] = {
+    val conditions = property.parentTypeConditions
+    if (conditions.termListAdapter.nonEmpty) None
+    else if (conditions.requiredParentQualifier.nonEmpty || typeStatement.explicitQualifier.isEmpty) Some(typeStatement.qualifierTerms)
+    else Some(Nil)
   }
 
   def getTypeStatement(statement: Statement)(implicit availableEntries: AvailableEntries): Option[TypeStatement] = {

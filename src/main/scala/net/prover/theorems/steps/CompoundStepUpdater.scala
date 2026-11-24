@@ -7,7 +7,7 @@ import net.prover.model.{Inference, Substitutions}
 import net.prover.proving.derivation.SimpleDerivationStep.toProofStep
 import net.prover.proving.derivation.DerivedStatement.DerivationContext
 import net.prover.proving.derivation.{DefinitionDeconstruction, DerivedStatement, SimpleDerivationStep}
-import net.prover.proving.extraction.{AppliedExtraction, AppliedExtractionStep, AppliedInferenceExtraction}
+import net.prover.proving.extraction.{AppliedExtraction, AppliedExtractionStep, AppliedInferenceExtraction, ConjunctionRearrangement}
 import net.prover.proving.rewrite.RewritePremise
 import net.prover.proving.structure.definitions.{DeductionDefinition, GeneralizationDefinition}
 import net.prover.model.unwrapping.{DeductionUnwrapper, GeneralizationUnwrapper, Unwrapper}
@@ -162,6 +162,8 @@ abstract class CompoundStepUpdater[F[+_] : Monad] {
           newDeconstructionStep <- updateAssertion(deconstructionStep, innerContext, proofWithContext)
           newAdditionalSteps <- updateAssertions(additionalSteps, innerContext.addStep(deconstructionStep), proofWithContext)
         } yield DefinitionDeconstruction(newDeconstructionStep, newAdditionalSteps, endsInReversal)
+      case ConjunctionRearrangement(steps) =>
+        updateAssertions(steps, stepContext.forChild(), proofWithContext).map(ConjunctionRearrangement(_))
     }
   }
   def updateAppliedExtraction(appliedExtraction: AppliedExtraction, stepContext: StepContext, proofWithContext: ProofWithContext): F[AppliedExtraction] = {
@@ -211,12 +213,12 @@ abstract class CompoundStepUpdater[F[+_] : Monad] {
         node(derivedStatement, context).map { case (updated, newContext) => (updatedSoFar :+ updated, newContext) }
       }
     }
-    def steps[T <: SimpleDerivationStep](steps: Seq[T], context: DerivationContext)(update: (T, StepContext) => F[T]): F[(Seq[T], DerivationContext)] = {
+    def steps[T <: DerivedStatement.DerivationElement](steps: Seq[T], context: DerivationContext)(update: (T, StepContext) => F[T]): F[(Seq[T], DerivationContext)] = {
       steps.toList.foldLeftM((List.empty[T], context)) { case ((updatedSoFar, context), step) =>
         update(step, context.stepContext).map(updated => (updatedSoFar :+ updated, context.add(updated)))
       }
     }
-    def step[T <: SimpleDerivationStep](step: T, context: DerivationContext)(update: (T, StepContext) => F[T]): F[(T, DerivationContext)] = {
+    def step[T <: DerivedStatement.DerivationElement](step: T, context: DerivationContext)(update: (T, StepContext) => F[T]): F[(T, DerivationContext)] = {
       update(step, context.stepContext).map(updated => (updated, context.add(updated)))
     }
     def assertion(assertionStep: Step.AssertionStep, context: DerivationContext) = step(assertionStep, context)(updateAssertion(_, _, proofWithContext))

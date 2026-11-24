@@ -5,7 +5,8 @@ import net.prover.model.definitions.*
 import net.prover.model.entries.{PropertyDefinitionOnType, QualifiedTypeDefinition, TypeQualifierDefinition}
 import net.prover.model.expressions.{Expression, Statement, Term}
 import net.prover.model.proof.*
-import net.prover.model.utils.ExpressionUtils.TypeLikeStatement
+import net.prover.model.utils.ExpressionUtils
+import net.prover.model.utils.ExpressionUtils.{TypeLikeStatement, TypeStatement}
 import net.prover.proving.extraction.*
 import net.prover.proving.structure.definitions.{DeductionDefinition, GeneralizationDefinition}
 import net.prover.proving.structure.inferences.*
@@ -24,7 +25,15 @@ case class ProvingContext(availableEntries: AvailableEntries, private val defini
     def isAllowed(t: T): Boolean = true
   }
   case class Filterable[T](replace: T => T)
-  object Allowable {
+  // In a parent of the Allowable object so that its givens take precedence - otherwise the extraction step union would
+  // be ambiguous with the given for steps whenever an assertion step is checked
+  trait LowPriorityAllowable {
+    implicit val allowableExtractionStep: Allowable[PartiallyAppliedExtraction.ExtractionStep] = {
+      case step: Step.AssertionStep => isAllowed(step: Step)
+      case rearrangement: ConjunctionRearrangement => isAllowed(rearrangement)
+    }
+  }
+  object Allowable extends LowPriorityAllowable {
     private val alwaysAllowable = new AlwaysAllowable[Any] {}
     private def allowable[T](f: T => Boolean) = new Allowable[T] {
       def isAllowed(t: T): Boolean = f(t)
@@ -77,6 +86,7 @@ case class ProvingContext(availableEntries: AvailableEntries, private val defini
 
     implicit val allowableExtractionDefinition: Allowable[ExtractionDefinition] = allowableProduct[ExtractionDefinition]
     implicit val allowableChainedRewriteStep: Allowable[PartiallyAppliedExtraction.ChainedRewriteStep] = allowableProduct[PartiallyAppliedExtraction.ChainedRewriteStep]
+    implicit val allowableConjunctionRearrangement: Allowable[ConjunctionRearrangement] = allowableProduct[ConjunctionRearrangement]
     implicit val allowablePartiallyAppliedExtraction: Allowable[PartiallyAppliedExtraction] = allowableProduct[PartiallyAppliedExtraction]
     implicit val allowableInferenceExtraction: Allowable[InferenceExtraction] = allowableProduct[InferenceExtraction]
     implicit val allowableFact: Allowable[Fact] = allowableProduct[Fact]
@@ -253,19 +263,39 @@ case class ProvingContext(availableEntries: AvailableEntries, private val defini
   lazy val statementDefinitionDeconstructions: Seq[Inference] = {
     filter(definitions.statementDefinitionDeconstructions)
   }
-  lazy val qualifiedDefinitionDeconstructions: Seq[QualifiedDefinitionDeconstruction] = {
-    availableEntries.allEntries.ofType[PropertyDefinitionOnType].flatMap(_.qualifiedVersions.map(_.deconstruction))
-  }
-  lazy val qualifiedDefinitionDeconstructionsByDefinition: Map[StatementDefinition, Seq[QualifiedDefinitionDeconstruction]] = {
-    qualifiedDefinitionDeconstructions.groupBy(_.definition)
-  }
-  lazy val qualifiedDefinitionDeconstructionsByInferenceId: Map[String, QualifiedDefinitionDeconstruction] = {
-    qualifiedDefinitionDeconstructions.map(d => d.inference.id -> d).toMap
-  }
   lazy val qualifiedTypeDefinitions: Seq[(TypeQualifierDefinition, QualifiedTypeDefinition)] = {
     availableEntries.allEntries.ofType[TypeQualifierDefinition].flatMap(q => q.qualifiedTypeDefinition.map(q -> _))
   }
   lazy val qualifiedTypeDeconstructionInferences: Seq[Inference] = qualifiedTypeDefinitions.map(_._2.deconstructionInference)
+  lazy val qualifiedPropertyDeconstructionInferences: Seq[Inference] = {
+    availableEntries.allEntries.ofType[PropertyDefinitionOnType].flatMap(_.qualifiedVersions.map(_.deconstructionInference))
+  }
+
+  /**
+    * The deconstructions whose single premise is a type statement with a qualifier, e.g. "Definition of Function from
+    * A → B" or "Definition of Injective from A → B", along with the parts of that premise. These are applied to any type
+    * statement that contains the premise's parts, by rearranging the statement first if necessary.
+    */
+  lazy val typeStatementDeconstructions: Seq[(Inference, TypeStatement)] = {
+    for {
+      inference <- qualifiedTypeDeconstructionInferences ++ qualifiedPropertyDeconstructionInferences
+      premise <- inference.premises.single
+      typeStatement <- ExpressionUtils.getTypeStatement(premise)(availableEntries)
+    } yield inference -> typeStatement
+  }
+  lazy val typeStatementDeconstructionsByInferenceId: Map[String, TypeStatement] = {
+    typeStatementDeconstructions.map { case (inference, typeStatement) => inference.id -> typeStatement }.toMap
+  }
+
+  /** `φ, ψ ⊢ φ ∧ ψ` */
+  lazy val conjunctionIntroductionInferenceOption: Option[Inference] = {
+    for {
+      conjunction <- availableEntries.conjunctionDefinitionOption
+      inference <- statementDefinitionDeconstructions.find { inference =>
+        conjunction.unapply(inference.conclusion).exists { case (first, second) => inference.premises == Seq(first, second) }
+      }
+    } yield inference
+  }
 
   /**
     * The ids of every inference that deconstructs a definition: the bare deconstructions of statement definitions, and
@@ -273,7 +303,7 @@ case class ProvingContext(availableEntries: AvailableEntries, private val defini
     */
   lazy val definitionDeconstructionInferenceIds: Set[String] = {
     availableEntries.statementDefinitions.flatMap(_.deconstructionInference).map(_.id).toSet ++
-      qualifiedDefinitionDeconstructionsByInferenceId.keySet ++
+      qualifiedPropertyDeconstructionInferences.map(_.id) ++
       qualifiedTypeDeconstructionInferences.map(_.id)
   }
 

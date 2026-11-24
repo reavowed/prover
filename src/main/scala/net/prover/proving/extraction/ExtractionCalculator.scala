@@ -1,9 +1,11 @@
 package net.prover.proving.extraction
 
 import net.prover.model._
-import net.prover.model.definitions.QualifiedDefinitionDeconstruction
 import net.prover.model.expressions._
 import net.prover.model.proof._
+import net.prover.model.utils.ExpressionUtils
+import net.prover.model.utils.ExpressionUtils.TypeStatement
+import net.prover.proving.structure.definitions.ConjunctionDefinition
 import net.prover.proving.structure.inferences.SpecificationInference
 import net.prover.proving.structure.statements.BinaryConnectiveStatement
 
@@ -67,31 +69,51 @@ object ExtractionCalculator {
     } yield extractionSoFar.appendExtractionStep(assertionStep)
   }
 
-  private def getQualifiedDefinitionDeconstructionExtractions(
-    extractionSoFar: PartiallyAppliedExtraction)(
+  /**
+    * Extractions of the parts of a type statement with a qualifier or properties, e.g. "∘ is an associative commutative
+    * binary operation on A": the base "∘ is a binary operation on A", and each property. Intermediate parts (e.g.
+    * "∘ is an associative binary operation on A") are not extracted - anything that applies to them is applied directly
+    * to the whole statement instead (see [[getTypeStatementDeconstructionExtractions]]).
+    */
+  private def getTypeStatementPartExtractions(
+    extractionSoFar: PartiallyAppliedExtraction,
+    typeStatement: TypeStatement,
+    conjunctionDefinition: ConjunctionDefinition)(
     implicit substitutionContext: SubstitutionContext,
     provingContext: ProvingContext
   ): Seq[PartiallyAppliedExtraction] = {
-    for {
-      definedStatement <- extractionSoFar.conclusion.asOptionalInstanceOf[DefinedStatement].toSeq
-      deconstruction <- provingContext.qualifiedDefinitionDeconstructionsByDefinition.getOrElse(definedStatement.definition, Nil)
-      assertionStep <- deconstruction.applyToStatement(extractionSoFar.conclusion, QualifiedDefinitionDeconstruction.knownStatements)
-    } yield extractionSoFar.appendExtractionStep(assertionStep)
+    def conjunctStep(statement: Statement, takeLeft: Boolean): Option[Step.AssertionStep] = {
+      for {
+        (first, second) <- conjunctionDefinition.unapply(statement)
+        conjunct = if (takeLeft) first else second
+        step <- provingContext.singleStatementExtractionInferences.iterator.flatMap(_.applyToStatement(statement)).find(_.statement == conjunct)
+      } yield step
+    }
+    typeStatement.partExtractions(conjunctionDefinition, conjunctStep).map(_.foldLeft(extractionSoFar)(_.appendExtractionStep(_)))
   }
 
-  /** e.g. `(f is a function) ∧ (f is from A → B) ⊢ pairSet(f) ∧ ∀ x ∈ A ∃! y (x, y) ∈ f` */
-  private def getQualifiedTypeDeconstructionExtractions(
-    extractionSoFar: PartiallyAppliedExtraction)(
+  /**
+    * Deconstructions whose premise is a type statement, applied to the part of a type statement that matches it - e.g.
+    * "Definition of Commutative on A" applied to "∘ is an associative commutative binary operation on A", by first
+    * rearranging it to "∘ is a commutative binary operation on A".
+    */
+  private def getTypeStatementDeconstructionExtractions(
+    extractionSoFar: PartiallyAppliedExtraction,
+    typeStatement: TypeStatement,
+    conjunctionDefinition: ConjunctionDefinition)(
     implicit substitutionContext: SubstitutionContext,
     provingContext: ProvingContext
   ): Seq[PartiallyAppliedExtraction] = {
     for {
-      inference <- provingContext.qualifiedTypeDeconstructionInferences
+      conjunctionIntroduction <- provingContext.conjunctionIntroductionInferenceOption.toSeq
+      (inference, premiseTypeStatement) <- provingContext.typeStatementDeconstructions
+      target <- typeStatement.matchingPart(premiseTypeStatement, conjunctionDefinition).toSeq
       premise <- inference.premises.single.toSeq
-      substitutions <- premise.calculateSubstitutions(extractionSoFar.conclusion).flatMap(_.confirmTotality(inference.variableDefinitions)).toSeq
+      substitutions <- premise.calculateSubstitutions(target).flatMap(_.confirmTotality(inference.variableDefinitions)).toSeq
       deconstructedStatement <- inference.conclusion.applySubstitutions(substitutions).toSeq
-      assertionStep = Step.AssertionStep(deconstructedStatement, inference.summary, Seq(Premise.Pending(extractionSoFar.conclusion)), substitutions)
-    } yield extractionSoFar.appendExtractionStep(assertionStep)
+      rearrangementSteps <- typeStatement.rearrangementSteps(target, conjunctionDefinition, conjunctionIntroduction).toSeq
+      assertionStep = Step.AssertionStep(deconstructedStatement, inference.summary, Seq(Premise.Pending(target)), substitutions)
+    } yield extractionSoFar.appendRearrangement(rearrangementSteps, target).appendExtractionStep(assertionStep)
   }
 
   private def getNextSimplificationExtractions(
@@ -99,14 +121,24 @@ object ExtractionCalculator {
     implicit substitutionContext: SubstitutionContext,
     provingContext: ProvingContext
   ): Seq[PartiallyAppliedExtraction] = {
-    (
-      getSingleStatementExtractions(extractionSoFar) ++
-      getDoubleStatementExtractions(extractionSoFar) ++
-      getPredicateExtraction(extractionSoFar).toSeq ++
-      getDefinitionDeconstructionExtractions(extractionSoFar) ++
-      getQualifiedDefinitionDeconstructionExtractions(extractionSoFar) ++
-      getQualifiedTypeDeconstructionExtractions(extractionSoFar)
-    ).filter(e => !e.extractionPremises.contains(e.conclusion)) // Filter out spurious extractions
+    // A type statement with a qualifier or properties is split into its parts as a whole, rather than one conjunct at a
+    // time
+    val compoundTypeStatement = for {
+      conjunctionDefinition <- provingContext.availableEntries.conjunctionDefinitionOption
+      typeStatement <- ExpressionUtils.getTypeStatement(extractionSoFar.conclusion)(provingContext.availableEntries)
+      if typeStatement.isCompound
+    } yield (typeStatement, conjunctionDefinition)
+    val nextExtractions = compoundTypeStatement match {
+      case Some((typeStatement, conjunctionDefinition)) =>
+        getTypeStatementPartExtractions(extractionSoFar, typeStatement, conjunctionDefinition) ++
+          getTypeStatementDeconstructionExtractions(extractionSoFar, typeStatement, conjunctionDefinition)
+      case None =>
+        getSingleStatementExtractions(extractionSoFar) ++
+          getDoubleStatementExtractions(extractionSoFar) ++
+          getPredicateExtraction(extractionSoFar).toSeq ++
+          getDefinitionDeconstructionExtractions(extractionSoFar)
+    }
+    nextExtractions.filter(e => !e.extractionPremises.contains(e.conclusion)) // Filter out spurious extractions
   }
 
   private def getSimplificationExtractions(

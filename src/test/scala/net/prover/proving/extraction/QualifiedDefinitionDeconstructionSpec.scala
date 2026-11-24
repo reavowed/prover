@@ -4,7 +4,7 @@ import net.prover.StepBuilderHelper
 import net.prover.model.TestDefinitions.*
 import net.prover.model.expressions.{Statement, TermVariable}
 import net.prover.model.entries.{DeterminingQualifier, ParentTypeConditions, PropertyDefinitionOnType}
-import net.prover.model.proof.StepContext
+import net.prover.model.proof.{Step, StepContext}
 import net.prover.model.{AvailableEntries, Substitutions, TermVariablePlaceholder, VariableDefinitions}
 import org.specs2.mutable.Specification
 
@@ -22,19 +22,35 @@ class QualifiedDefinitionDeconstructionSpec extends Specification with StepBuild
   private val newA = TermVariable(4, Nil)
   private val newB = TermVariable(5, Nil)
 
-  private def qualifiedExtractions(premise: Statement)(using StepContext): Seq[PremiseExtraction] = {
-    val qualifiedInference = Commutative.qualifiedVersions.head.deconstruction.inference
+  private val commutativeOnA = ForAllIn("a", A)(ForAllIn("b", A)(Equals(Apply(f, Pair($.^, $)), Apply(f, Pair($, $.^)))))
+  private val binaryOperationOnA = Conjunction(BinaryOperation(f), BinaryOperationOn(f, A))
+  private val commutativeBinaryOperationOnA = Conjunction(binaryOperationOnA, Commutative(f))
+  private val commutativityConclusion = Equals(Apply(f, Pair(newA, newB)), Apply(f, Pair(newB, newA)))
+
+  // A second property of binary operations, for statements with several properties
+  private val Idempotent = PropertyDefinitionOnType(
+    "idempotent",
+    ParentTypeConditions(BinaryOperation, None, None, None, ConjunctionDefinition),
+    None,
+    ForAllIn("a", BaseSet(f))(Equals(Apply(f, Pair($, $)), $)))(Seq(DeterminingQualifier(BinaryOperationOn, Equals)))
+  private val entriesWithIdempotent = defaultAvailableEntriesPlus(Idempotent)
+  // "∘ is an idempotent commutative binary operation on A"
+  private val idempotentCommutativeBinaryOperationOnA = Conjunction(Conjunction(binaryOperationOnA, Idempotent(f)), Commutative(f))
+
+  private def qualifiedExtractions(premise: Statement, property: PropertyDefinitionOnType = Commutative)(using StepContext, AvailableEntries): Seq[PremiseExtraction] = {
+    val qualifiedInference = property.qualifiedVersions.head.deconstructionInference
     ExtractionCalculator.getPremiseExtractions(premise)
       .filter(_.extractionDefinition.extractionInferences.headOption.contains(qualifiedInference))
   }
+  private def rearrangements(extraction: PremiseExtraction): Seq[Statement] = {
+    extraction.extractionDetails.extractionSteps.collect { case rearrangement: ConjunctionRearrangement => rearrangement.statement }
+  }
 
-  /** Applies the qualified extraction of `x ∘ y = y ∘ x` from "∘ is commutative", returning the conclusion, whether a
-    * step was produced, and any remaining targets. */
-  private def applyCommutativity(using stepContext: StepContext): (Statement, Boolean, Seq[Statement]) = {
-    val extraction = qualifiedExtractions(Commutative(f))
-      .find(_.conclusion == Equals(Apply(f, Pair(newA, newB)), Apply(f, Pair(newB, newA))))
-      .get
-    val premise = stepContext.premises.find(_.statement == Commutative(f).asInstanceOf[Statement]).get
+  /** Applies the qualified extraction of `x ∘ y = y ∘ x` from the given premise, returning the conclusion, the step
+    * produced, and any remaining targets. */
+  private def applyCommutativity(premiseStatement: Statement)(using stepContext: StepContext, availableEntries: AvailableEntries): (Statement, Option[Step], Seq[Statement]) = {
+    val extraction = qualifiedExtractions(premiseStatement).find(_.conclusion == commutativityConclusion).get
+    val premise = stepContext.premises.find(_.statement == premiseStatement).get
     val (conclusion, step, targets) = ExtractionApplier.getPremiseExtractionStepWithPremises(
       premise,
       extraction,
@@ -42,13 +58,12 @@ class QualifiedDefinitionDeconstructionSpec extends Specification with StepBuild
       None,
       None
     ).get
-    (conclusion, step.nonEmpty, targets.map(_.statement))
+    (conclusion, step, targets.map(_.statement))
   }
 
   "a property mentioning a term fixed by a qualifier" should {
     "be restated in terms of the qualifier's variable" in {
-      Commutative.qualifiedVersions.map(v => (v.qualifier, v.definingStatement)) must beEqualTo(Seq(
-        (BinaryOperationOn, ForAllIn("a", A)(ForAllIn("b", A)(Equals(Apply(f, Pair($.^, $)), Apply(f, Pair($, $.^))))))))
+      Commutative.qualifiedVersions.map(v => (v.qualifier, v.definingStatement)) must beEqualTo(Seq((BinaryOperationOn, commutativeOnA)))
     }
 
     "not be restated if it doesn't mention the fixed term" in {
@@ -71,9 +86,10 @@ class QualifiedDefinitionDeconstructionSpec extends Specification with StepBuild
       val qualifiedDefinition = ForAllIn("x", A)(ForAllIn("y", A)(Implication(Equals(Apply(f, $.^), Apply(f, $)), Equals($.^, $))))
       val Seq(version) = injective.qualifiedVersions
 
-      version.deconstruction.inference.name must beEqualTo("Definition of Injective from A to B")
-      version.deconstruction.inference.premises must beEqualTo(Seq(injective.statementDefinition(f), Conjunction(Function(f), FunctionFrom(f, A, B))))
-      version.deconstruction.inference.conclusion must beEqualTo(qualifiedDefinition)
+      version.deconstructionInference.name must beEqualTo("Definition of Injective from A to B")
+      // "f is an injective function from A to B"
+      version.deconstructionInference.premises must beEqualTo(Seq(Conjunction(Conjunction(Function(f), FunctionFrom(f, A, B)), injective.statementDefinition(f))))
+      version.deconstructionInference.conclusion must beEqualTo(qualifiedDefinition)
       version.constructionInference.premises must beEqualTo(Seq(Conjunction(Function(f), FunctionFrom(f, A, B)), qualifiedDefinition))
     }
 
@@ -83,15 +99,13 @@ class QualifiedDefinitionDeconstructionSpec extends Specification with StepBuild
     }
 
     "name the qualified deconstruction after the qualifier" in {
-      Commutative.qualifiedVersions.head.deconstruction.inference.name must beEqualTo("Definition of Commutative on A")
+      Commutative.qualifiedVersions.head.deconstructionInference.name must beEqualTo("Definition of Commutative on A")
     }
 
     "have a qualified construction" in {
       val construction = Commutative.qualifiedVersions.head.constructionInference
       construction.name must beEqualTo("Definition of Commutative on A")
-      construction.premises must beEqualTo(Seq(
-        Conjunction(BinaryOperation(f), BinaryOperationOn(f, A)),
-        ForAllIn("a", A)(ForAllIn("b", A)(Equals(Apply(f, Pair($.^, $)), Apply(f, Pair($, $.^)))))))
+      construction.premises must beEqualTo(Seq(binaryOperationOnA, commutativeOnA))
       construction.conclusion must beEqualTo(Commutative(f))
     }
 
@@ -100,48 +114,80 @@ class QualifiedDefinitionDeconstructionSpec extends Specification with StepBuild
       ExtractionCalculator.getInferenceExtractions(construction).map(_.extractionDefinition.extractionInferences) must beEqualTo(Seq(Nil))
     }
 
-    "have a qualified deconstruction taking the usual form of the qualifier" in {
-      Commutative.qualifiedVersions.head.deconstruction.inference.premises must beEqualTo(Seq(
-        Commutative(f),
-        Conjunction(BinaryOperation(f), BinaryOperationOn(f, A))))
+    "have a qualified deconstruction taking the property together with the usual form of the qualifier" in {
+      Commutative.qualifiedVersions.head.deconstructionInference.premises must beEqualTo(Seq(commutativeBinaryOperationOnA))
     }
 
-    "find an extraction from the property with premises stated in terms of the qualifier" in {
-      given stepContext: StepContext = createBaseStepContext(Seq(Conjunction(BinaryOperation(f), BinaryOperationOn(f, A)), Commutative(f)))
+    "find an extraction with premises stated in terms of the qualifier" in {
+      given stepContext: StepContext = createBaseStepContext(Seq(commutativeBinaryOperationOnA))
 
-      qualifiedExtractions(Commutative(f)).map(e => (e.conclusion, e.premises)) must contain(
-        (Equals(Apply(f, Pair(newA, newB)), Apply(f, Pair(newB, newA))), Seq(Conjunction(BinaryOperation(f), BinaryOperationOn(f, A)), ElementOf(newA, A), ElementOf(newB, A))))
+      qualifiedExtractions(commutativeBinaryOperationOnA).filter(_.conclusion == commutativityConclusion).map(e => (e.premises, rearrangements(e))) must beEqualTo(Seq(
+        (Seq(ElementOf(newA, A), ElementOf(newB, A)), Nil)))
     }
 
-    "find the qualifier inside a compound premise" in {
-      given stepContext: StepContext = createBaseStepContext(Seq(Conjunction(Conjunction(BinaryOperation(f), BinaryOperationOn(f, A)), Commutative(f))))
-
-      // Both the conjunction and its "∘ is on A" conjunct are known, but they should only give one extraction
-      qualifiedExtractions(Commutative(f)).map(e => (e.conclusion, e.premises)).count(_ == (
-        Equals(Apply(f, Pair(newA, newB)), Apply(f, Pair(newB, newA))),
-        Seq(Conjunction(BinaryOperation(f), BinaryOperationOn(f, A)), ElementOf(newA, A), ElementOf(newB, A)))) must beEqualTo(1)
-    }
-
-    "find the qualifier when its parts are known separately" in {
-      given stepContext: StepContext = createBaseStepContext(Seq(BinaryOperation(f), BinaryOperationOn(f, A), Commutative(f)))
-
-      qualifiedExtractions(Commutative(f)).map(_.premises) must contain(Seq(Conjunction(BinaryOperation(f), BinaryOperationOn(f, A)), ElementOf(newA, A), ElementOf(newB, A)))
-    }
-
-    "not offer a qualified extraction if the qualifier is not known" in {
-      given stepContext: StepContext = createBaseStepContext(Seq(Commutative(f)))
+    "not offer a qualified extraction from the property on its own" in {
+      given stepContext: StepContext = createBaseStepContext(Seq(binaryOperationOnA, Commutative(f)))
 
       qualifiedExtractions(Commutative(f)) must beEmpty
     }
 
-    "apply the extraction with every premise found directly" in {
-      given stepContext: StepContext = createBaseStepContext(Seq(Conjunction(BinaryOperation(f), BinaryOperationOn(f, A)), Commutative(f), ElementOf(x, A), ElementOf(y, A)))
-      applyCommutativity must beEqualTo((Equals(Apply(f, Pair(x, y)), Apply(f, Pair(y, x))), true, Nil))
+    "apply the extraction" in {
+      given stepContext: StepContext = createBaseStepContext(Seq(commutativeBinaryOperationOnA, ElementOf(x, A), ElementOf(y, A)))
+      val (conclusion, step, targets) = applyCommutativity(commutativeBinaryOperationOnA)
+      ((conclusion, targets) must beEqualTo((Equals(Apply(f, Pair(x, y)), Apply(f, Pair(y, x))), Nil))) and
+        (step.get must beStepThatMakesValidAndCompleteTheorem(Seq(commutativeBinaryOperationOnA, ElementOf(x, A), ElementOf(y, A)), conclusion))
+    }
+  }
+
+  "a statement with several properties" should {
+    "extract its base and each property, but not the parts in between" in {
+      given AvailableEntries = entriesWithIdempotent
+      given stepContext: StepContext = createBaseStepContext(Seq(idempotentCommutativeBinaryOperationOnA))
+      val conclusions = ExtractionCalculator.getPremiseExtractions(idempotentCommutativeBinaryOperationOnA).map(_.conclusion)
+
+      (conclusions must contain(allOf[Statement](binaryOperationOnA, Idempotent(f), Commutative(f), BinaryOperation(f), BinaryOperationOn(f, A)))) and
+        (conclusions must not(contain[Statement](Conjunction(binaryOperationOnA, Idempotent(f)))))
     }
 
-    "apply the extraction with the qualifier assembled from its parts" in {
-      given stepContext: StepContext = createBaseStepContext(Seq(BinaryOperation(f), BinaryOperationOn(f, A), Commutative(f), ElementOf(x, A), ElementOf(y, A)))
-      applyCommutativity must beEqualTo((Equals(Apply(f, Pair(x, y)), Apply(f, Pair(y, x))), true, Nil))
+    "apply a property's qualified deconstruction to a property next to the qualifier without rearranging" in {
+      given AvailableEntries = entriesWithIdempotent
+      given stepContext: StepContext = createBaseStepContext(Seq(idempotentCommutativeBinaryOperationOnA))
+
+      qualifiedExtractions(idempotentCommutativeBinaryOperationOnA, Idempotent).filter(_.conclusion == Equals(Apply(f, Pair(newA, newA)), newA)).map(e => (e.premises, rearrangements(e))) must beEqualTo(Seq(
+        (Seq(ElementOf(newA, A)), Nil)))
+    }
+
+    "apply a property's qualified deconstruction to a later property by rearranging the statement" in {
+      given AvailableEntries = entriesWithIdempotent
+      given stepContext: StepContext = createBaseStepContext(Seq(idempotentCommutativeBinaryOperationOnA))
+
+      qualifiedExtractions(idempotentCommutativeBinaryOperationOnA).filter(_.conclusion == commutativityConclusion).map(e => (e.premises, rearrangements(e))) must beEqualTo(Seq(
+        (Seq(ElementOf(newA, A), ElementOf(newB, A)), Seq(commutativeBinaryOperationOnA))))
+    }
+
+    "apply the extraction with a rearrangement" in {
+      given AvailableEntries = entriesWithIdempotent
+      given stepContext: StepContext = createBaseStepContext(Seq(idempotentCommutativeBinaryOperationOnA, ElementOf(x, A), ElementOf(y, A)))
+      val (conclusion, step, targets) = applyCommutativity(idempotentCommutativeBinaryOperationOnA)
+
+      (conclusion must beEqualTo(Equals(Apply(f, Pair(x, y)), Apply(f, Pair(y, x))))) and
+        (targets must beEmpty) and
+        (step.get.serializedLines.map(_.trim) must contain(startWith(ConjunctionRearrangement.label))) and
+        (step.get must beStepThatMakesValidAndCompleteTheorem(Seq(idempotentCommutativeBinaryOperationOnA, ElementOf(x, A), ElementOf(y, A)), conclusion))
+    }
+
+    "apply the qualified type deconstruction to the base" in {
+      given AvailableEntries = entriesWithIdempotent
+      given stepContext: StepContext = createBaseStepContext(Seq(idempotentCommutativeBinaryOperationOnA))
+      val deconstruction = BinaryOperationOn.qualifiedTypeDefinition.get.deconstructionInference
+
+      ExtractionCalculator.getPremiseExtractions(idempotentCommutativeBinaryOperationOnA)
+        .filter(_.extractionDefinition.extractionInferences.lastOption.contains(deconstruction))
+        .map(e => (e.conclusion, e.premises)) must beEqualTo(Seq((Conjunction(Function(f), FunctionFrom(f, Product(A, A), A)), Nil)))
+    }
+
+    "find the conjunction introduction inference" in {
+      summon[net.prover.model.ProvingContext].conjunctionIntroductionInferenceOption must beSome(combineConjunction: net.prover.model.Inference)
     }
   }
 
@@ -212,7 +258,7 @@ class QualifiedDefinitionDeconstructionSpec extends Specification with StepBuild
       val json = toJson(Commutative)
       val version = Commutative.qualifiedVersions.head
       json.get("qualifiedInferences").toString must beEqualTo(
-        s"""[{"description":"on A","constructionInferenceId":"${version.constructionInference.id}","deconstructionInferenceId":"${version.deconstruction.inference.id}"}]""")
+        s"""[{"description":"on A","constructionInferenceId":"${version.constructionInference.id}","deconstructionInferenceId":"${version.deconstructionInference.id}"}]""")
       json.has("determiningQualifiers") must beFalse
       json.has("qualifiedVersions") must beFalse
     }

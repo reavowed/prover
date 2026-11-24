@@ -8,7 +8,7 @@ import net.prover.model.unwrapping.Unwrapper.Unwrappers
 import net.prover.parsing.{KnownWordParser, Parser}
 import net.prover.proving.derivation.DerivedStatement.{DerivationElement, Tier}
 import net.prover.proving.derivation.SimpleDerivationStep.{inference, toProofStep}
-import net.prover.proving.extraction.{AppliedExtraction, AppliedExtractionStep, AppliedInferenceExtraction, PremiseExtraction}
+import net.prover.proving.extraction.{AppliedExtraction, AppliedExtractionStep, AppliedInferenceExtraction, ConjunctionRearrangement, PremiseExtraction}
 
 /**
   * A statement available at a point in a proof, along with the structure of how it was derived from statements that
@@ -320,25 +320,28 @@ object DerivedStatement {
     * An element of a flattened derivation, which becomes a single proof step. Wrapped derivations are kept whole,
     * because their steps are in a different context from the rest of the derivation.
     */
-  type DerivationElement = SimpleDerivationStep | Wrapped
+  type DerivationElement = SimpleDerivationStep | ConjunctionRearrangement | Wrapped
 
   def elementStatement(element: DerivationElement): Statement = element match {
     case wrapped: Wrapped => wrapped.statement
     case step: Step.AssertionStep => step.statement
     case step: DefinitionDeconstruction => step.statement
     case step: AppliedInferenceExtraction => step.statement
+    case step: ConjunctionRearrangement => step.statement
   }
   def elementProofStep(element: DerivationElement): Step = element match {
     case wrapped: Wrapped => wrapped.toProofStep
     case step: Step.AssertionStep => step
     case step: DefinitionDeconstruction => step.toProofStep
     case step: AppliedInferenceExtraction => step.toProofStep
+    case step: ConjunctionRearrangement => step.toProofStep
   }
   private def elementInferences(element: DerivationElement): Set[Inference] = element match {
     case wrapped: Wrapped => wrapped.inner.inferences
     case step: Step.AssertionStep => Set(step.inference)
     case step: DefinitionDeconstruction => Set(step.inference)
     case step: AppliedInferenceExtraction => Set(step.inference)
+    case step: ConjunctionRearrangement => step.inferences.toSet
   }
 
   private val GeneralizationLabel = "take"
@@ -412,7 +415,7 @@ object DerivedStatement {
 
   private def parserInContext(context: DerivationContext)(implicit provingContext: ProvingContext): KnownWordParser[(DerivedStatement, DerivationContext)] = {
     def statementParser = Statement.parser(ExpressionParsingContext.atStep(context.stepContext, provingContext))
-    def stepParser[T <: SimpleDerivationStep](getParser: StepContext => Parser[T])(context: DerivationContext): Parser[(T, DerivationContext)] = {
+    def stepParser[T <: DerivationElement](getParser: StepContext => Parser[T])(context: DerivationContext): Parser[(T, DerivationContext)] = {
       getParser(context.stepContext).map(step => (step, context.add(step)))
     }
     def assertionParser(context: DerivationContext) = stepParser(Step.AssertionStep.parser(_, provingContext))(context)

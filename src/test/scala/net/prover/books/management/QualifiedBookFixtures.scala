@@ -22,7 +22,7 @@ trait QualifiedBookFixtures extends StepBuilderHelper {
   // Commutative as it would be created without its qualifiers being worked out, e.g. by the "add property" endpoint
   protected val staleCommutative: PropertyDefinitionOnType = Commutative.copy()(Nil)
 
-  private val qualifiedDeconstruction = Commutative.qualifiedVersions.head.deconstruction.inference
+  private val qualifiedDeconstruction = Commutative.qualifiedVersions.head.deconstructionInference
   protected val citingTheorem: Theorem = {
     given VariableDefinitions = getVariableDefinitions(Nil, Seq(f -> 0, A -> 0))
     Theorem(

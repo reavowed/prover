@@ -6,7 +6,7 @@ import net.prover.model.{Inference, Substitutions}
 import net.prover.model.expressions.Statement
 import net.prover.model.proof.{Premise, Step}
 import net.prover.proving.derivation.{DefinitionDeconstruction, DerivedStatement, SimpleDerivationStep}
-import net.prover.proving.extraction.{AppliedExtraction, AppliedExtractionStep, AppliedInferenceExtraction}
+import net.prover.proving.extraction.{AppliedExtraction, AppliedExtractionStep, AppliedInferenceExtraction, ConjunctionRearrangement}
 import net.prover.proving.rewrite.RewritePremise
 import net.prover.proving.structure.definitions.{DeductionDefinition, GeneralizationDefinition}
 import scalaz.Monoid
@@ -87,6 +87,8 @@ abstract class RecursiveStepFinder[T : Monoid] {
         apply(step)
       case DefinitionDeconstruction(deconstructionStep, additionalSteps, _) =>
         apply(deconstructionStep) |+| additionalSteps.toList.foldMap(apply)
+      case ConjunctionRearrangement(steps) =>
+        steps.toList.foldMap(apply)
     } |+| apply(extraction.chainedRewriteSteps)
   }
   def apply(premise: RewritePremise): T = {
@@ -111,6 +113,8 @@ abstract class RecursiveStepFinder[T : Monoid] {
         apply(assertion)
       case DefinitionDeconstruction(deconstructionStep, additionalSteps, _) =>
         apply(deconstructionStep) |+| additionalSteps.toList.foldMap(apply)
+      case ConjunctionRearrangement(steps) =>
+        steps.toList.foldMap(apply)
       case extraction: AppliedInferenceExtraction =>
         apply(extraction)
     }
