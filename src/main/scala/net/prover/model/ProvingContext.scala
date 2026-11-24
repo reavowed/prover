@@ -268,6 +268,16 @@ case class ProvingContext(availableEntries: AvailableEntries, private val defini
   lazy val qualifiedTypeDeconstructionInferences: Seq[Inference] = qualifiedTypeDefinitions.map(_._2.deconstructionInference)
 
   /**
+    * The ids of every inference that deconstructs a definition: the bare deconstructions of statement definitions, and
+    * the qualified deconstructions of properties and types.
+    */
+  lazy val definitionDeconstructionInferenceIds: Set[String] = {
+    availableEntries.statementDefinitions.flatMap(_.deconstructionInference).map(_.id).toSet ++
+      qualifiedDefinitionDeconstructionsByInferenceId.keySet ++
+      qualifiedTypeDeconstructionInferences.map(_.id)
+  }
+
+  /**
     * For each qualified construction inference, the deconstructions that would just undo it, and so shouldn't be used
     * in extractions from it.
     */

@@ -393,9 +393,7 @@ object ExtractionApplier {
     * @param endsInReversal Whether the last step is a reversal of the extracted statement.
     */
   def groupStepsByDefinition(steps: Seq[Step.AssertionStep], endsInReversal: Boolean)(implicit provingContext: ProvingContext): Seq[AppliedExtractionStep] = {
-    val deconstructionInferenceIds = provingContext.availableEntries.statementDefinitions.mapCollect(_.deconstructionInference).map(_.id).toSet ++
-      provingContext.qualifiedDefinitionDeconstructionsByInferenceId.keySet ++
-      provingContext.qualifiedTypeDeconstructionInferences.map(_.id)
+    val deconstructionInferenceIds = provingContext.definitionDeconstructionInferenceIds
     val structuralSimplificationIds = provingContext.structuralSimplificationInferences.map(_._1.id).toSet
 
     var currentMainStep: Option[Step.AssertionStep] = None

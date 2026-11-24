@@ -6,6 +6,7 @@ import net.prover.model._
 import net.prover.model.expressions.Statement
 import net.prover.model.proof.{Premise, Step, StepProvingContext}
 import net.prover.model.unwrapping.{DeductionUnwrapper, GeneralizationUnwrapper, Unwrapper}
+import net.prover.proving.derivation.DefinitionDeconstruction
 import net.prover.proving.extraction._
 import net.prover.proving.fromExistingStatement.SuggestExistingStatementsBase
 import net.prover.proving.rewrite.RewritePremise
@@ -23,12 +24,24 @@ object Reprove extends CompoundTheoremUpdater[Id] {
     step: Step.ExistingStatementExtractionStep,
     stepWithContext: StepWithContext
   ): Step = {
-    step.extraction.extractionSteps.head match {
-      case assertionStep: Step.AssertionStep
-        if stepWithContext.stepProvingContext.provingContext.availableEntries.statementDefinitions.exists(_.deconstructionInference.contains(assertionStep.inference)) &&
-          step.premises.isEmpty
-      =>
-        Step.InferenceExtractionStep(AppliedInferenceExtraction(assertionStep, AppliedExtraction(step.extraction.extractionSteps.tail, step.extraction.chainedRewrites, step.extraction.endsInReversal)))
+    // An extraction that starts by deconstructing a definition, and needs no derived premises, is better expressed as an
+    // application of that definition's deconstruction. The deconstruction is normally grouped with the steps after it
+    // into a DefinitionDeconstruction, but may also be a plain assertion.
+    def isDefinitionDeconstruction(assertionStep: Step.AssertionStep): Boolean = {
+      stepWithContext.provingContext.definitionDeconstructionInferenceIds.contains(assertionStep.inference.id)
+    }
+    def asInferenceExtraction(deconstructionStep: Step.AssertionStep, followingSteps: Seq[AppliedExtractionStep]): Step = {
+      val replacement = Step.InferenceExtractionStep(AppliedInferenceExtraction(
+        deconstructionStep,
+        AppliedExtraction(followingSteps, step.extraction.chainedRewrites, step.extraction.endsInReversal)))
+      RecalculateReferences(stepWithContext.withStep(replacement)).map(_._1).getOrElse(step)
+    }
+    step.extraction.extractionSteps match {
+      case (assertionStep: Step.AssertionStep) +: otherSteps if isDefinitionDeconstruction(assertionStep) && step.premises.isEmpty =>
+        asInferenceExtraction(assertionStep, otherSteps)
+
+      case DefinitionDeconstruction(deconstructionStep, additionalSteps, _) +: otherSteps if isDefinitionDeconstruction(deconstructionStep) && step.premises.isEmpty =>
+        asInferenceExtraction(deconstructionStep, additionalSteps ++ otherSteps)
 
       case _ =>
         reproveExistingStatementExtraction(
