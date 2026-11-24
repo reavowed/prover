@@ -5,14 +5,15 @@ import net.prover.model._
 import net.prover.model.definitions.ExpressionDefinition.ComponentType
 import net.prover.model.definitions.ExpressionDefinition.ComponentType.TermComponent
 import net.prover.model.definitions._
-import net.prover.model.expressions.Statement
+import net.prover.model.expressions.{Statement, TermVariable}
 import net.prover.parsing.Parser
 
 case class PropertyDefinitionOnType(
     symbol: String,
     parentTypeConditions: ParentTypeConditions,
     explicitName: Option[String],
-    definingStatement: Statement)
+    definingStatement: Statement,
+    determiningQualifiers: Seq[DeterminingQualifier] = Nil)
   extends ChapterEntry.Standalone with ChapterEntry.HasOptionalExplicitName with ChapterEntry.HasStatementDefinition
 {
   def parentType = parentTypeConditions.parentType
@@ -40,7 +41,56 @@ case class PropertyDefinitionOnType(
     Some(parentTypeConditions.parentConditionConstructor(definingStatement, 0)),
     this)
 
-  override val inferences: Seq[Inference.FromEntry] = statementDefinition.inferences
+  private def propertyStatement: Statement = statementDefinition(allVariableDefinitions.indices.map(TermVariable(_, Nil)): _*)
+
+  /** The qualifier on its own, e.g. "∘ is on A". */
+  private def qualifierStatement(determiningQualifier: DeterminingQualifier): Statement = {
+    val offset = allVariableDefinitions.length
+    determiningQualifier.qualifier.statementDefinition((TermVariable(0, Nil) +: determiningQualifier.variableDefinitions.indices.map(i => TermVariable(offset + i, Nil))): _*)
+  }
+
+  /**
+    * The usual form of the qualifier in proofs, e.g. "∘ is a binary operation on A", i.e.
+    * `(∘ is a binary operation) ∧ (∘ is on A)`. Qualified versions are only generated when there are no other parent
+    * conditions, so this covers the whole parent condition of the bare definition.
+    */
+  private def parentTypeAndQualifierStatement(determiningQualifier: DeterminingQualifier): Statement = {
+    parentTypeConditions.conjunctionDefinition(parentType.statementDefinition(TermVariable(0, Nil)), qualifierStatement(determiningQualifier))
+  }
+
+  /**
+    * For each qualifier on the parent type that fixes a term appearing in the definition, the definition restated with
+    * that term replaced by the qualifier's variable - e.g. `∀ a ∈ A ∀ b ∈ A ...` for commutativity, rather than
+    * `∀ a ∈ baseSet(∘) ∀ b ∈ baseSet(∘) ...`. Not yet supported for properties with other parent conditions.
+    */
+  val qualifiedVersions: Seq[QualifiedPropertyDefinition] = {
+    val hasOtherParentConditions = parentTypeConditions.requiredParentQualifier.nonEmpty ||
+      parentTypeConditions.requiredParentObjects.nonEmpty ||
+      parentTypeConditions.qualifierVariableDefinitions.nonEmpty
+    if (hasOtherParentConditions) Nil else for {
+      determiningQualifier <- determiningQualifiers
+      qualifiedDefiningStatement <- determiningQualifier.replaceDeterminedTermsWithVariables(definingStatement, allVariableDefinitions.length)
+    } yield {
+      def qualifiedInference(premises: Seq[Statement], conclusion: Statement): Inference.QualifiedStatementDefinition = {
+        val variableDefinitions = VariableDefinitions.empty.addSimpleTermVariables(allVariableDefinitions ++ determiningQualifier.variableDefinitions)
+        // e.g. "Definition of Commutative on A"
+        Inference.QualifiedStatementDefinition(name, determiningQualifier.qualifier.qualifier.format.originalValue, variableDefinitions, premises, conclusion)
+      }
+      QualifiedPropertyDefinition(
+        determiningQualifier.qualifier,
+        qualifiedDefiningStatement,
+        // `∘ is a binary operation on A, ∀ a ∈ A ∀ b ∈ A ... ⊢ ∘ is commutative`
+        qualifiedInference(Seq(parentTypeAndQualifierStatement(determiningQualifier), qualifiedDefiningStatement), propertyStatement),
+        // `∘ is commutative, ∘ is a binary operation on A ⊢ ∀ a ∈ A ∀ b ∈ A ...`
+        QualifiedDefinitionDeconstruction(
+          statementDefinition,
+          qualifiedInference(Seq(propertyStatement, parentTypeAndQualifierStatement(determiningQualifier)), qualifiedDefiningStatement),
+          qualifierStatement(determiningQualifier)))
+    }
+  }
+
+  override val inferences: Seq[Inference.FromEntry] = statementDefinition.inferences ++
+    qualifiedVersions.flatMap(v => Seq(v.constructionInference, v.deconstruction.inference))
 
   override def serializedLines: Seq[String] = Seq("property", symbol, "on", parentType.symbol).mkString(" ") +:
     (parentTypeConditions.serializedFollowingLines ++
@@ -57,7 +107,8 @@ case class PropertyDefinitionOnType(
       symbol,
       parentTypeConditions.replaceDefinitions(entryReplacements, expressionDefinitionReplacements, entryWithContext.availableEntries),
       explicitName,
-      definingStatement.replaceDefinitions(expressionDefinitionReplacements))
+      definingStatement.replaceDefinitions(expressionDefinitionReplacements),
+      DeterminingQualifier.forType(entryReplacements(parentType).asInstanceOf[TypeDefinition])(entryWithContext.availableEntries))
   }
 }
 
@@ -70,6 +121,13 @@ object PropertyDefinitionOnType extends ChapterEntryParser {
       explicitName <- Parser.optional("name", Parser.allInParens)
       expressionParsingContext = parentTypeConditions.requiredParentObjects.addParametersToParsingContext(ExpressionParsingContext.forTypeDefinition(parentTypeConditions.allVariableDefinitions))
       definingStatement <- Parser.required("definition", Statement.parser(expressionParsingContext).inParens)
-    } yield PropertyDefinitionOnType(symbol, parentTypeConditions, explicitName, definingStatement)
+    } yield PropertyDefinitionOnType(symbol, parentTypeConditions, explicitName, definingStatement, DeterminingQualifier.forType(parentTypeConditions.parentType))
   }
 }
+
+/** A property definition restated in terms of a qualifier's variable, with its construction and deconstruction. */
+case class QualifiedPropertyDefinition(
+  qualifier: TypeQualifierDefinition,
+  definingStatement: Statement,
+  constructionInference: Inference.QualifiedStatementDefinition,
+  deconstruction: QualifiedDefinitionDeconstruction)

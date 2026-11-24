@@ -373,28 +373,15 @@ class DerivationFinderSpec extends Specification with StepBuilderHelper {
       given variableDefinitions: VariableDefinitions = getVariableDefinitions(Nil, Seq(∗ -> 0, A -> 0, a -> 0, b -> 0))
 
       // a ∈ A / b ∈ A
-      // a ∈ baseSet(∗) / b ∈ baseSet(∗)
-      // (a, b) ∈ baseSet(∗) × baseSet(∗)
-      // a ∗ b ∈ baseSet(∗)                 (via ∗ is a function from baseSet(∗) × baseSet(∗) → baseSet(∗), using Function Application Is Element of Explicit Range)
-      // a ∗ b ∈ A                          (via BinaryOperationOn(∗, A) -> baseSet(∗) = A)
+      // (a, b) ∈ A × A
+      // a ∗ b ∈ A          (via ∗ is a function from A × A → A (Definition of Binary Operation on A), using Function Application Is Element of Explicit Range)
       checkFindPremiseSteps(
         ElementOf(Apply(∗, Pair(a , b)), A),
         Seq(Conjunction(BinaryOperation(∗), BinaryOperationOn(∗, A)), ElementOf(a, A), ElementOf(b, A)),
         Seq(
-          assertion(BinaryOperation.deconstructionInference, Nil, Seq(∗)),                                                          // ∗ is a function from baseSet(∗) × baseSet(∗) → baseSet(∗)
-          inferenceExtraction(
-            assertion(BinaryOperationOn.deconstructionInference, Nil, Seq(∗, A)),
-            Seq(
-              assertion(reverseEquality, Nil, Seq(BaseSet(∗), A)))),                                                                  // A = BaseSet(∗)
-          assertion(substitutionOfEquals, Seq(ElementOf(a, $)), Seq(A, BaseSet(∗))),                                                // a ∈ baseSet(∗)
-          assertion(substitutionOfEquals, Seq(ElementOf(b, $)), Seq(A, BaseSet(∗))),                                                // b ∈ baseSet(∗)
-          assertion(orderedPairIsElementOfCartesianProduct, Nil, Seq(a, BaseSet(∗), b, BaseSet(∗))),                                // (a, b) ∈ baseSet(∗) × baseSet(∗)
-          assertion(functionApplicationIsElementOfExplicitRange, Nil, Seq(∗, Product(BaseSet(∗), BaseSet(∗)), BaseSet(∗), Pair(a, b))), // (a ∗ b) ∈ baseSet(∗)
-          inferenceExtraction(
-            assertion(BinaryOperationOn.deconstructionInference, Nil, Seq(∗, A)),
-            Seq(
-              assertion(extractRightConjunct, Seq(BinaryOperation(∗), Equals(BaseSet(∗), A)), Nil))),                                  // BaseSet(∗) = A
-          assertion(substitutionOfEquals, Seq(ElementOf(Apply(∗, Pair(a, b)), $)), Seq(BaseSet(∗), A))))
+          assertion(BinaryOperationOn.qualifiedTypeDefinition.get.deconstructionInference, Nil, Seq(∗, A)),           // ∗ is a function from A × A → A
+          assertion(orderedPairIsElementOfCartesianProduct, Nil, Seq(a, A, b, A)),                                     // (a, b) ∈ A × A
+          assertion(functionApplicationIsElementOfExplicitRange, Nil, Seq(∗, Product(A, A), A, Pair(a, b)))))         // (a ∗ b) ∈ A
     }
 
     "group type relation statements appropriately" in {

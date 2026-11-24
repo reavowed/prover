@@ -10,8 +10,8 @@ export default function PropertyOnTypeDefinitionDescription({propertyDefinition}
   const availableEntries = useContext(AvailableEntriesContext);
 
   const typeDefinition = propertyDefinition.parentTypeConditions.parentType;
-  const qualifier = propertyDefinition.parentTypeConditions.requiredParentQualifier ?
-    propertyDefinition.parentTypeConditions.requiredParentQualifier.qualifier :
+  const qualifier = propertyDefinition.parentTypeConditions.requiredParentQualifier?.qualifier ??
+    propertyDefinition.usedQualifier?.qualifier.qualifier ??
     typeDefinition.defaultQualifier;
   const requiredObjects = propertyDefinition.parentTypeConditions.requiredParentObjects?.objectDefinitions ?? [];
   const requiredObjectsText = requiredObjects.length ?

@@ -221,16 +221,21 @@ trait TestExpressionDefinitions extends TestVariableDefinitions {
   val Range = simpleTermDefinition("range", Seq(a), Format.Explicit("%0(%1)", "range(a)", 2, false, false), Nil, Equals($, Comprehension.bind("x")(Union(Union(a)), Exists("a")(ElementOf(Pair($, $.^), a)))))
   val Relation = TypeDefinition("relation", "R", Some(Qualifier(Seq("A"), Format.Explicit("on A", Seq("A"), true, true))), None, Subset(R, Product(A, A)))
   val Function = TypeDefinition("function", "f", None, None, Conjunction(PairSet(f), ForAllIn("a", Domain(f))(ExistsUnique("b")(ElementOf(Pair($.^, $), f)))))
-  val FunctionFrom = TypeQualifierDefinition("from", Function, Qualifier(Seq("A", "B"), Format.Explicit("from A to B", Seq("A", "B"), true, true)), None, Conjunction(Equals(Domain(f), A), Subset(Range(f), B)), ConjunctionDefinition)
+  val FunctionFrom = TypeQualifierDefinition("from", Function, Qualifier(Seq("A", "B"), Format.Explicit("from A to B", Seq("A", "B"), true, true)), None, Conjunction(Equals(Domain(f), A), Subset(Range(f), B)), ConjunctionDefinition, Some(Equals))
   val Apply = simpleTermDefinition("apply", Seq(a, b), Format.Explicit("%1(%2)", "a(b)", 3, requiresBrackets = false, requiresComponentBrackets = true))
   def Apply2(f: Term, a: Term, b: Term): Term = Apply(f, Pair(a, b))
 
   val UnaryOperation = TypeDefinition("unaryOperation", "f", None, None, Conjunction(Function(f), FunctionFrom(f, Domain(f), Domain(f))))
-  val UnaryOperationOn = TypeQualifierDefinition("on", UnaryOperation, Qualifier(Seq("A"), Format.Explicit("on A", Seq("A"), true, true)), None, Equals(Domain(f), A), ConjunctionDefinition)
+  val UnaryOperationOn = TypeQualifierDefinition("on", UnaryOperation, Qualifier(Seq("A"), Format.Explicit("on A", Seq("A"), true, true)), None, Equals(Domain(f), A), ConjunctionDefinition, Some(Equals))
   val BaseSet = simpleTermDefinition("baseSet", Seq(a), Format.Explicit("%0(%1)", "baseSet(a)", 2, false, false), Nil, Equals($, Domain(Domain(a))))
   val BinaryOperation = TypeDefinition("binaryOperation", SimpleVariableDefinition("f", Seq("infix-function")), None, None, Conjunction(Function(f), FunctionFrom(f, Product(BaseSet(f), BaseSet(f)), BaseSet(f))))
-  val BinaryOperationOn = TypeQualifierDefinition("on", BinaryOperation, Qualifier(Seq("A"), Format.Explicit("on A", Seq("A"), true, true)), None, Equals(BaseSet(f), A), ConjunctionDefinition)
-  val Commutative = PropertyDefinitionOnType("commutative", ParentTypeConditions(BinaryOperation, None, None, None, ConjunctionDefinition), None, ForAllIn("a", BaseSet(f))(ForAllIn("b", BaseSet(f))(Equals(Apply(f, Pair($.^, $)), Apply(f, Pair($, $.^))))))
+  val BinaryOperationOn = TypeQualifierDefinition("on", BinaryOperation, Qualifier(Seq("A"), Format.Explicit("on A", Seq("A"), true, true)), None, Equals(BaseSet(f), A), ConjunctionDefinition, Some(Equals))
+  val Commutative = PropertyDefinitionOnType(
+    "commutative",
+    ParentTypeConditions(BinaryOperation, None, None, None, ConjunctionDefinition),
+    None,
+    ForAllIn("a", BaseSet(f))(ForAllIn("b", BaseSet(f))(Equals(Apply(f, Pair($.^, $)), Apply(f, Pair($, $.^))))),
+    Seq(DeterminingQualifier(BinaryOperationOn, Equals)))
   val Distributive = TypeRelationDefinition(
     "distributes",
     BinaryOperation,

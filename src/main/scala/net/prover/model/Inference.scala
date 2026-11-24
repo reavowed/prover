@@ -137,6 +137,22 @@ object Inference {
     override def premises: Seq[Statement] = Seq(premise)
   }
 
+  /**
+    * A deconstruction of a property definition that states it in terms of a qualifier's variables rather than the
+    * terms they are determined by - e.g. `∘ is commutative, ∘ is a binary operation on A ⊢ ∀ a ∈ A ∀ b ∈ A ...`.
+    * Follows from the bare deconstruction by substituting equals, using the equality in the qualifier's definition.
+    */
+  case class QualifiedStatementDefinition(
+      nameOfDefinition: String,
+      qualifierText: String,
+      variableDefinitions: VariableDefinitions,
+      premises: Seq[Statement],
+      conclusion: Statement)
+    extends Inference.Definition
+  {
+    override def name: String = s"Definition of ${nameOfDefinition.capitalizeWords} $qualifierText"
+  }
+
   case class TermDefinition(
       nameOfDefinition: String,
       variableDefinitions: VariableDefinitions,

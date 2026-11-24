@@ -41,6 +41,9 @@ case class AvailableEntries(entriesWithContexts: Seq[EntryWithContext])
   lazy val conjunctionDefinitionOption: Option[ConjunctionDefinition] = {
     statementDefinitions.find(_.attributes.contains("conjunction")).map(ConjunctionDefinition)
   }
+  lazy val equalityDefinitionOption: Option[StatementDefinition] = {
+    statementDefinitions.find(_.attributes.contains("equality"))
+  }
   lazy val uniquenessDefinitionOption: Option[UniqueExistenceDefinition] = {
     statementDefinitions.find(_.attributes.contains("uniqueness")).map(UniqueExistenceDefinition)
   }

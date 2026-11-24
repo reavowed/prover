@@ -1,6 +1,7 @@
 package net.prover.proving.extraction
 
 import net.prover.model._
+import net.prover.model.definitions.QualifiedDefinitionDeconstruction
 import net.prover.model.expressions._
 import net.prover.model.proof._
 import net.prover.proving.structure.inferences.SpecificationInference
@@ -66,6 +67,33 @@ object ExtractionCalculator {
     } yield extractionSoFar.appendExtractionStep(assertionStep)
   }
 
+  private def getQualifiedDefinitionDeconstructionExtractions(
+    extractionSoFar: PartiallyAppliedExtraction)(
+    implicit substitutionContext: SubstitutionContext,
+    provingContext: ProvingContext
+  ): Seq[PartiallyAppliedExtraction] = {
+    for {
+      definedStatement <- extractionSoFar.conclusion.asOptionalInstanceOf[DefinedStatement].toSeq
+      deconstruction <- provingContext.qualifiedDefinitionDeconstructionsByDefinition.getOrElse(definedStatement.definition, Nil)
+      assertionStep <- deconstruction.applyToStatement(extractionSoFar.conclusion, QualifiedDefinitionDeconstruction.knownStatements)
+    } yield extractionSoFar.appendExtractionStep(assertionStep)
+  }
+
+  /** e.g. `(f is a function) ∧ (f is from A → B) ⊢ pairSet(f) ∧ ∀ x ∈ A ∃! y (x, y) ∈ f` */
+  private def getQualifiedTypeDeconstructionExtractions(
+    extractionSoFar: PartiallyAppliedExtraction)(
+    implicit substitutionContext: SubstitutionContext,
+    provingContext: ProvingContext
+  ): Seq[PartiallyAppliedExtraction] = {
+    for {
+      inference <- provingContext.qualifiedTypeDeconstructionInferences
+      premise <- inference.premises.single.toSeq
+      substitutions <- premise.calculateSubstitutions(extractionSoFar.conclusion).flatMap(_.confirmTotality(inference.variableDefinitions)).toSeq
+      deconstructedStatement <- inference.conclusion.applySubstitutions(substitutions).toSeq
+      assertionStep = Step.AssertionStep(deconstructedStatement, inference.summary, Seq(Premise.Pending(extractionSoFar.conclusion)), substitutions)
+    } yield extractionSoFar.appendExtractionStep(assertionStep)
+  }
+
   private def getNextSimplificationExtractions(
     extractionSoFar: PartiallyAppliedExtraction)(
     implicit substitutionContext: SubstitutionContext,
@@ -75,7 +103,9 @@ object ExtractionCalculator {
       getSingleStatementExtractions(extractionSoFar) ++
       getDoubleStatementExtractions(extractionSoFar) ++
       getPredicateExtraction(extractionSoFar).toSeq ++
-      getDefinitionDeconstructionExtractions(extractionSoFar)
+      getDefinitionDeconstructionExtractions(extractionSoFar) ++
+      getQualifiedDefinitionDeconstructionExtractions(extractionSoFar) ++
+      getQualifiedTypeDeconstructionExtractions(extractionSoFar)
     ).filter(e => !e.extractionPremises.contains(e.conclusion)) // Filter out spurious extractions
   }
 
@@ -172,10 +202,13 @@ object ExtractionCalculator {
 
   def getInferenceExtractions(inference: Inference)(implicit provingContext: ProvingContext): Seq[InferenceExtraction] = {
     implicit val substitutionContext = SubstitutionContext.outsideProof
-    val statementDefinition = provingContext.availableEntries.statementDefinitions.find(_.constructionInference.contains(inference))
+    // Don't extract from a construction inference by immediately deconstructing it again
+    val inverseDeconstructionIds = provingContext.availableEntries.statementDefinitions.find(_.constructionInference.contains(inference))
+      .flatMap(_.deconstructionInference).map(_.id).toSet ++
+      provingContext.inverseDeconstructionIdsByQualifiedConstructionId.getOrElse(inference.id, Set.empty)
     getExtractions(inference.conclusion, VariableTracker.fromInference(inference))
       .filter(extraction => !inference.premises.contains(extraction.conclusion))
-      .filter(extraction => !statementDefinition.exists(_.deconstructionInference.exists(extraction.getDefinition.extractionInferences.contains)))
+      .filter(extraction => !extraction.getDefinition.extractionInferences.exists(i => inverseDeconstructionIds.contains(i.id)))
       .map(innerExtraction => InferenceExtraction(inference.summary, innerExtraction))
   }
 

@@ -1,0 +1,193 @@
+package net.prover.proving.extraction
+
+import net.prover.StepBuilderHelper
+import net.prover.model.TestDefinitions.*
+import net.prover.model.expressions.{Statement, TermVariable}
+import net.prover.model.entries.{DeterminingQualifier, ParentTypeConditions, PropertyDefinitionOnType}
+import net.prover.model.proof.StepContext
+import net.prover.model.{AvailableEntries, Substitutions, TermVariablePlaceholder, VariableDefinitions}
+import org.specs2.mutable.Specification
+
+class QualifiedDefinitionDeconstructionSpec extends Specification with StepBuilderHelper {
+
+  given availableEntries: AvailableEntries = defaultAvailableEntries
+
+  private val f = TermVariablePlaceholder("f", 0)
+  private val A = TermVariablePlaceholder("A", 1)
+  private val x = TermVariablePlaceholder("x", 2)
+  private val y = TermVariablePlaceholder("y", 3)
+  given variableDefinitions: VariableDefinitions = getVariableDefinitions(Nil, Seq(f -> 0, A -> 0, x -> 0, y -> 0))
+
+  // The variables introduced by specifying the two quantifiers in the definition
+  private val newA = TermVariable(4, Nil)
+  private val newB = TermVariable(5, Nil)
+
+  private def qualifiedExtractions(premise: Statement)(using StepContext): Seq[PremiseExtraction] = {
+    val qualifiedInference = Commutative.qualifiedVersions.head.deconstruction.inference
+    ExtractionCalculator.getPremiseExtractions(premise)
+      .filter(_.extractionDefinition.extractionInferences.headOption.contains(qualifiedInference))
+  }
+
+  /** Applies the qualified extraction of `x ∘ y = y ∘ x` from "∘ is commutative", returning the conclusion, whether a
+    * step was produced, and any remaining targets. */
+  private def applyCommutativity(using stepContext: StepContext): (Statement, Boolean, Seq[Statement]) = {
+    val extraction = qualifiedExtractions(Commutative(f))
+      .find(_.conclusion == Equals(Apply(f, Pair(newA, newB)), Apply(f, Pair(newB, newA))))
+      .get
+    val premise = stepContext.premises.find(_.statement == Commutative(f).asInstanceOf[Statement]).get
+    val (conclusion, step, targets) = ExtractionApplier.getPremiseExtractionStepWithPremises(
+      premise,
+      extraction,
+      Substitutions(Nil, Seq(f, A, x, y, x, y)),
+      None,
+      None
+    ).get
+    (conclusion, step.nonEmpty, targets.map(_.statement))
+  }
+
+  "a property mentioning a term fixed by a qualifier" should {
+    "be restated in terms of the qualifier's variable" in {
+      Commutative.qualifiedVersions.map(v => (v.qualifier, v.definingStatement)) must beEqualTo(Seq(
+        (BinaryOperationOn, ForAllIn("a", A)(ForAllIn("b", A)(Equals(Apply(f, Pair($.^, $)), Apply(f, Pair($, $.^))))))))
+    }
+
+    "not be restated if it doesn't mention the fixed term" in {
+      val definition = PropertyDefinitionOnType(
+        "idempotentAtSelf",
+        ParentTypeConditions(BinaryOperation, None, None, None, ConjunctionDefinition),
+        None,
+        Equals(Apply(f, Pair(f, f)), f),
+        Seq(DeterminingQualifier(BinaryOperationOn, Equals)))
+      definition.qualifiedVersions must beEmpty
+    }
+
+    "be restated using a qualifier that leaves other variables undetermined" in {
+      // `from A to B` fixes A as domain(f), but leaves B free - it only appears in the qualifier premise
+      val B = TermVariablePlaceholder("B", 2)
+      val injective = PropertyDefinitionOnType(
+        "injective",
+        ParentTypeConditions(Function, None, None, None, ConjunctionDefinition),
+        None,
+        ForAllIn("x", Domain(f))(ForAllIn("y", Domain(f))(Implication(Equals(Apply(f, $.^), Apply(f, $)), Equals($.^, $)))),
+        Seq(DeterminingQualifier(FunctionFrom, Equals)))
+      val qualifiedDefinition = ForAllIn("x", A)(ForAllIn("y", A)(Implication(Equals(Apply(f, $.^), Apply(f, $)), Equals($.^, $))))
+      val Seq(version) = injective.qualifiedVersions
+
+      version.deconstruction.inference.name must beEqualTo("Definition of Injective from A to B")
+      version.deconstruction.inference.premises must beEqualTo(Seq(injective.statementDefinition(f), Conjunction(Function(f), FunctionFrom(f, A, B))))
+      version.deconstruction.inference.conclusion must beEqualTo(qualifiedDefinition)
+      version.constructionInference.premises must beEqualTo(Seq(Conjunction(Function(f), FunctionFrom(f, A, B)), qualifiedDefinition))
+    }
+
+    "not change the bare definition's inferences" in {
+      Commutative.statementDefinition.deconstructionInference.get.conclusion must beEqualTo(
+        Conjunction(BinaryOperation(f), ForAllIn("a", BaseSet(f))(ForAllIn("b", BaseSet(f))(Equals(Apply(f, Pair($.^, $)), Apply(f, Pair($, $.^)))))))
+    }
+
+    "name the qualified deconstruction after the qualifier" in {
+      Commutative.qualifiedVersions.head.deconstruction.inference.name must beEqualTo("Definition of Commutative on A")
+    }
+
+    "have a qualified construction" in {
+      val construction = Commutative.qualifiedVersions.head.constructionInference
+      construction.name must beEqualTo("Definition of Commutative on A")
+      construction.premises must beEqualTo(Seq(
+        Conjunction(BinaryOperation(f), BinaryOperationOn(f, A)),
+        ForAllIn("a", A)(ForAllIn("b", A)(Equals(Apply(f, Pair($.^, $)), Apply(f, Pair($, $.^)))))))
+      construction.conclusion must beEqualTo(Commutative(f))
+    }
+
+    "not deconstruct the conclusion of the qualified construction again" in {
+      val construction = Commutative.qualifiedVersions.head.constructionInference
+      ExtractionCalculator.getInferenceExtractions(construction).map(_.extractionDefinition.extractionInferences) must beEqualTo(Seq(Nil))
+    }
+
+    "have a qualified deconstruction taking the usual form of the qualifier" in {
+      Commutative.qualifiedVersions.head.deconstruction.inference.premises must beEqualTo(Seq(
+        Commutative(f),
+        Conjunction(BinaryOperation(f), BinaryOperationOn(f, A))))
+    }
+
+    "find an extraction from the property with premises stated in terms of the qualifier" in {
+      given stepContext: StepContext = createBaseStepContext(Seq(Conjunction(BinaryOperation(f), BinaryOperationOn(f, A)), Commutative(f)))
+
+      qualifiedExtractions(Commutative(f)).map(e => (e.conclusion, e.premises)) must contain(
+        (Equals(Apply(f, Pair(newA, newB)), Apply(f, Pair(newB, newA))), Seq(Conjunction(BinaryOperation(f), BinaryOperationOn(f, A)), ElementOf(newA, A), ElementOf(newB, A))))
+    }
+
+    "find the qualifier inside a compound premise" in {
+      given stepContext: StepContext = createBaseStepContext(Seq(Conjunction(Conjunction(BinaryOperation(f), BinaryOperationOn(f, A)), Commutative(f))))
+
+      // Both the conjunction and its "∘ is on A" conjunct are known, but they should only give one extraction
+      qualifiedExtractions(Commutative(f)).map(e => (e.conclusion, e.premises)).count(_ == (
+        Equals(Apply(f, Pair(newA, newB)), Apply(f, Pair(newB, newA))),
+        Seq(Conjunction(BinaryOperation(f), BinaryOperationOn(f, A)), ElementOf(newA, A), ElementOf(newB, A)))) must beEqualTo(1)
+    }
+
+    "find the qualifier when its parts are known separately" in {
+      given stepContext: StepContext = createBaseStepContext(Seq(BinaryOperation(f), BinaryOperationOn(f, A), Commutative(f)))
+
+      qualifiedExtractions(Commutative(f)).map(_.premises) must contain(Seq(Conjunction(BinaryOperation(f), BinaryOperationOn(f, A)), ElementOf(newA, A), ElementOf(newB, A)))
+    }
+
+    "not offer a qualified extraction if the qualifier is not known" in {
+      given stepContext: StepContext = createBaseStepContext(Seq(Commutative(f)))
+
+      qualifiedExtractions(Commutative(f)) must beEmpty
+    }
+
+    "apply the extraction with every premise found directly" in {
+      given stepContext: StepContext = createBaseStepContext(Seq(Conjunction(BinaryOperation(f), BinaryOperationOn(f, A)), Commutative(f), ElementOf(x, A), ElementOf(y, A)))
+      applyCommutativity must beEqualTo((Equals(Apply(f, Pair(x, y)), Apply(f, Pair(y, x))), true, Nil))
+    }
+
+    "apply the extraction with the qualifier assembled from its parts" in {
+      given stepContext: StepContext = createBaseStepContext(Seq(BinaryOperation(f), BinaryOperationOn(f, A), Commutative(f), ElementOf(x, A), ElementOf(y, A)))
+      applyCommutativity must beEqualTo((Equals(Apply(f, Pair(x, y)), Apply(f, Pair(y, x))), true, Nil))
+    }
+  }
+
+  "a qualifier fixing a term in its type's definition" should {
+    val B = TermVariablePlaceholder("B", 2)
+    val qualifiedFunctionDefinition = Conjunction(PairSet(f), ForAllIn("a", A)(ExistsUnique("b")(ElementOf(Pair($.^, $), f))))
+
+    "restate the type's definition in terms of the qualifier's variables" in {
+      val qualified = FunctionFrom.qualifiedTypeDefinition.get
+      qualified.definingStatement must beEqualTo(qualifiedFunctionDefinition)
+      qualified.deconstructionInference.name must beEqualTo("Definition of Function from A to B")
+      qualified.deconstructionInference.premises must beEqualTo(Seq(Conjunction(Function(f), FunctionFrom(f, A, B))))
+      qualified.deconstructionInference.conclusion must beEqualTo(qualifiedFunctionDefinition)
+    }
+
+    "need the qualifier's own definition to construct the type" in {
+      val construction = FunctionFrom.qualifiedTypeDefinition.get.constructionInference
+      construction.premises must beEqualTo(Seq(qualifiedFunctionDefinition, Conjunction(Equals(Domain(f), A), Subset(Range(f), B))))
+      construction.conclusion must beEqualTo(Conjunction(Function(f), FunctionFrom(f, A, B)))
+    }
+
+    "restate a type whose definition mentions the fixed term several times" in {
+      BinaryOperationOn.qualifiedTypeDefinition.get.definingStatement must beEqualTo(Conjunction(Function(f), FunctionFrom(f, Product(A, A), A)))
+    }
+
+    "not extract from the qualified construction by deconstructing it again" in {
+      val construction = FunctionFrom.qualifiedTypeDefinition.get.constructionInference
+      val deconstructionIds = Set(
+        FunctionFrom.qualifiedTypeDefinition.get.deconstructionInference.id,
+        Function.statementDefinition.deconstructionInference.get.id,
+        FunctionFrom.statementDefinition.deconstructionInference.get.id)
+      ExtractionCalculator.getInferenceExtractions(construction)
+        .flatMap(_.extractionDefinition.extractionInferences)
+        .filter(i => deconstructionIds.contains(i.id)) must beEmpty
+    }
+
+    "extract the qualified definition from the usual form of the qualifier" in {
+      given variableDefinitions: VariableDefinitions = getVariableDefinitions(Nil, Seq(f -> 0, A -> 0, B -> 0))
+      given stepContext: StepContext = createBaseStepContext(Seq(Conjunction(Function(f), FunctionFrom(f, A, B))))
+      val deconstruction = FunctionFrom.qualifiedTypeDefinition.get.deconstructionInference
+
+      ExtractionCalculator.getPremiseExtractions(Conjunction(Function(f), FunctionFrom(f, A, B)))
+        .filter(_.extractionDefinition.extractionInferences == Seq(deconstruction))
+        .map(e => (e.conclusion, e.premises)) must beEqualTo(Seq((qualifiedFunctionDefinition, Nil)))
+    }
+  }
+}

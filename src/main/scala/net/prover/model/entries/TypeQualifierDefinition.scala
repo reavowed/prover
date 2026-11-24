@@ -5,7 +5,7 @@ import net.prover.model._
 import net.prover.model.definitions.ExpressionDefinition.ComponentType
 import net.prover.model.definitions.ExpressionDefinition.ComponentType.TermComponent
 import net.prover.model.definitions.{ExpressionDefinition, Qualifier, StatementDefinition}
-import net.prover.model.expressions.{Statement, TermVariable}
+import net.prover.model.expressions.{Statement, Term, TermVariable}
 import net.prover.parsing.Parser
 import net.prover.proving.structure.definitions.ConjunctionDefinition
 
@@ -15,7 +15,8 @@ case class TypeQualifierDefinition(
     qualifier: Qualifier,
     explicitName: Option[String],
     definingStatement: Statement,
-    conjunctionDefinition: ConjunctionDefinition)
+    conjunctionDefinition: ConjunctionDefinition,
+    equalityDefinition: Option[StatementDefinition] = None)
   extends ChapterEntry.Standalone with ChapterEntry.HasOptionalExplicitName with ChapterEntry.HasStatementDefinition
 {
   override def title: String = s"Definition: ${parentType.name.capitalizeWords} ${name.capitalizeWords}"
@@ -38,7 +39,51 @@ case class TypeQualifierDefinition(
     Some(conjunctionDefinition(parentType.statementDefinition(parentType.allVariableNames.indices.map(TermVariable(_, Nil)): _*), definingStatement)),
     this)
 
-  override val inferences: Seq[Inference.FromEntry] = statementDefinition.inferences
+  /**
+    * The parent type's definition restated in terms of this qualifier's variables, if the qualifier fixes a term it
+    * mentions - e.g. "Definition of Function from A → B", which replaces `domain(f)` with `A`.
+    */
+  val qualifiedTypeDefinition: Option[QualifiedTypeDefinition] = for {
+    equality <- equalityDefinition
+    if parentType.defaultQualifier.isEmpty
+    qualifiedDefiningStatement <- DeterminingQualifier(this, equality).replaceDeterminedTermsWithVariables(parentType.definingStatement, 1)
+  } yield {
+    val variableDefinitions = VariableDefinitions.empty.addSimpleTermVariables(allVariableDefinitions)
+    // e.g. "f is a function from A → B", i.e. `(f is a function) ∧ (f is from A → B)`
+    val typeAndQualifierStatement = conjunctionDefinition(
+      parentType.statementDefinition(TermVariable(0, Nil)),
+      statementDefinition(allVariableDefinitions.indices.map(TermVariable(_, Nil)): _*))
+    def qualifiedInference(premises: Seq[Statement], conclusion: Statement) = {
+      Inference.QualifiedStatementDefinition(parentType.name, qualifier.format.originalValue, variableDefinitions, premises, conclusion)
+    }
+    QualifiedTypeDefinition(
+      qualifiedDefiningStatement,
+      // The qualifier's own definition is needed to make the qualifier's variables equal to the terms they replace
+      qualifiedInference(Seq(qualifiedDefiningStatement, definingStatement), typeAndQualifierStatement),
+      qualifiedInference(Seq(typeAndQualifierStatement), qualifiedDefiningStatement))
+  }
+
+  override val inferences: Seq[Inference.FromEntry] = statementDefinition.inferences ++
+    qualifiedTypeDefinition.toSeq.flatMap(d => Seq(d.constructionInference, d.deconstructionInference))
+
+  /**
+    * The qualifier variables whose values are fixed by the main variable, keyed by their index among the qualifier's
+    * own variables. A variable is determined if the definition has a top-level conjunct `X = term` or `term = X`,
+    * where `term` only refers to the main variable - e.g. `on A` for a binary operation, defined as `baseSet(∘) = A`,
+    * determines A as `baseSet(∘)`.
+    */
+  def determinedTerms(equalityDefinition: StatementDefinition): Map[Int, Term] = {
+    def conjuncts(statement: Statement): Seq[Statement] = conjunctionDefinition.unapply(statement) match {
+      case Some((first, second)) => conjuncts(first) ++ conjuncts(second)
+      case None => Seq(statement)
+    }
+    def isTermInMainVariable(term: Term): Boolean = term.usedVariables.statements.isEmpty && term.usedVariables.terms.forall(_.index == 0)
+    conjuncts(definingStatement).flatMap {
+      case equalityDefinition(TermVariable(index, Nil), term: Term) if index > 0 && isTermInMainVariable(term) => Some((index - 1) -> term)
+      case equalityDefinition(term: Term, TermVariable(index, Nil)) if index > 0 && isTermInMainVariable(term) => Some((index - 1) -> term)
+      case _ => None
+    }.toMapPreservingEarliest
+  }
 
   override def serializedLines: Seq[String] = Seq("qualifier", symbol, "on", parentType.symbol, qualifier.serialized).mkString(" ") +:
     (explicitName.map(n => Seq("name", n.inParens).mkString(" ")).toSeq ++
@@ -56,7 +101,8 @@ case class TypeQualifierDefinition(
       qualifier,
       explicitName,
       definingStatement.replaceDefinitions(expressionDefinitionReplacements),
-      entryWithContext.availableEntries.conjunctionDefinitionOption.get)
+      entryWithContext.availableEntries.conjunctionDefinitionOption.get,
+      entryWithContext.availableEntries.equalityDefinitionOption)
   }
 }
 
@@ -72,6 +118,16 @@ object TypeQualifierDefinition extends ChapterEntryParser {
       explicitName <- Parser.optional("name", Parser.allInParens)
       definingStatement <- Parser.required("definition", Statement.parser(expressionParsingContext).inParens)
       conjunctionDefinition = availableEntries.conjunctionDefinitionOption.getOrElse(throw new Exception("Cannot create type qualifier definition without conjunction"))
-    } yield TypeQualifierDefinition(symbol, parentType, qualifier, explicitName, definingStatement, conjunctionDefinition)
+    } yield TypeQualifierDefinition(symbol, parentType, qualifier, explicitName, definingStatement, conjunctionDefinition, availableEntries.equalityDefinitionOption)
   }
 }
+
+/**
+  * A type's definition restated in terms of a qualifier's variables, with its construction
+  * (`qualified definition, qualifier definition ⊢ type ∧ qualifier`) and deconstruction
+  * (`type ∧ qualifier ⊢ qualified definition`).
+  */
+case class QualifiedTypeDefinition(
+  definingStatement: Statement,
+  constructionInference: Inference.QualifiedStatementDefinition,
+  deconstructionInference: Inference.QualifiedStatementDefinition)

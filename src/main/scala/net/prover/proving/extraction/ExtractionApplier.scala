@@ -3,6 +3,7 @@ package net.prover.proving.extraction
 import net.prover.controllers.OptionWithResponseExceptionOps
 import net.prover.exceptions.BadRequestException
 import net.prover.model.*
+import net.prover.model.definitions.QualifiedDefinitionDeconstruction
 import net.prover.model.expressions.{DefinedStatement, Statement, TermVariable}
 import net.prover.model.proof.Step.InferenceWithPremiseDerivationsStep
 import net.prover.model.proof.*
@@ -104,6 +105,34 @@ object ExtractionApplier {
     } yield updateExtraction(innerExtraction, assertionStep)
   }
 
+  private def applyQualifiedDefinitionDeconstruction(
+    currentStatement: Statement,
+    deconstruction: QualifiedDefinitionDeconstruction,
+    variableTracker: VariableTracker,
+    innerExtractionDefinition: ExtractionDefinition,
+    mainSubstitutions: Substitutions,
+    intendedPremisesOption: Option[Seq[Statement]],
+    intendedConclusion: Option[Statement])(
+    implicit provingContext: ProvingContext,
+    substitutionContext: SubstitutionContext
+  ): Try[PartiallyAppliedExtraction] = {
+    for {
+      // The qualifier statement is the first extraction premise of this step: take it from the intended premises if
+      // given, and otherwise look it up again in the same way as when the extraction was calculated
+      (candidateQualifierStatements, innerIntendedPremises) <- intendedPremisesOption match {
+        case Some(intendedPremises) =>
+          intendedPremises.takeAndRemainingIfValid(1)
+            .orBadRequest("Not enough target statements provided")
+            .map { case (qualifierStatements, remainingPremises) => (qualifierStatements, Some(remainingPremises)) }
+        case None =>
+          Success((QualifiedDefinitionDeconstruction.knownStatements, None))
+      }
+      assertionStep <- deconstruction.applyToStatement(currentStatement, candidateQualifierStatements).headOption
+        .orBadRequest(s"Could not find qualifier statement for qualified deconstruction of $currentStatement")
+      innerExtraction <- applyExtraction(assertionStep.statement, innerExtractionDefinition, mainSubstitutions, innerIntendedPremises, intendedConclusion, variableTracker)
+    } yield innerExtraction.prependExtractionStep(assertionStep.copy(statement = innerExtraction.mainPremise))
+  }
+
   private def applyLeftRewrite(
     currentStatement: Statement,
     inference: Inference,
@@ -189,6 +218,15 @@ object ExtractionApplier {
     substitutionContext: SubstitutionContext
   ): Try[PartiallyAppliedExtraction] = {
     extractionDefinition.extractionInferences match {
+      case inference +: tailInferences if provingContext.qualifiedDefinitionDeconstructionsByInferenceId.contains(inference.id) =>
+        applyQualifiedDefinitionDeconstruction(
+          currentStatement,
+          provingContext.qualifiedDefinitionDeconstructionsByInferenceId(inference.id),
+          variableTracker,
+          extractionDefinition.copy(extractionInferences = tailInferences),
+          substitutions,
+          intendedPremises,
+          intendedConclusion)
       case inference +: tailInferences =>
         provingContext.specificationInferenceOption match {
           case Some(specificationInference) if specificationInference.inference == inference =>
@@ -355,7 +393,9 @@ object ExtractionApplier {
     * @param endsInReversal Whether the last step is a reversal of the extracted statement.
     */
   def groupStepsByDefinition(steps: Seq[Step.AssertionStep], endsInReversal: Boolean)(implicit provingContext: ProvingContext): Seq[AppliedExtractionStep] = {
-    val deconstructionInferenceIds = provingContext.availableEntries.statementDefinitions.mapCollect(_.deconstructionInference).map(_.id).toSet
+    val deconstructionInferenceIds = provingContext.availableEntries.statementDefinitions.mapCollect(_.deconstructionInference).map(_.id).toSet ++
+      provingContext.qualifiedDefinitionDeconstructionsByInferenceId.keySet ++
+      provingContext.qualifiedTypeDeconstructionInferences.map(_.id)
     val structuralSimplificationIds = provingContext.structuralSimplificationInferences.map(_._1.id).toSet
 
     var currentMainStep: Option[Step.AssertionStep] = None

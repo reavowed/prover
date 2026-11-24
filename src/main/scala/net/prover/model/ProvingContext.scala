@@ -2,6 +2,7 @@ package net.prover.model
 
 import net.prover.entries.StepsWithContext
 import net.prover.model.definitions.*
+import net.prover.model.entries.{PropertyDefinitionOnType, QualifiedTypeDefinition, TypeQualifierDefinition}
 import net.prover.model.expressions.{Expression, Statement, Term}
 import net.prover.model.proof.*
 import net.prover.model.utils.ExpressionUtils.TypeLikeStatement
@@ -251,6 +252,37 @@ case class ProvingContext(availableEntries: AvailableEntries, private val defini
   }
   lazy val statementDefinitionDeconstructions: Seq[Inference] = {
     filter(definitions.statementDefinitionDeconstructions)
+  }
+  lazy val qualifiedDefinitionDeconstructions: Seq[QualifiedDefinitionDeconstruction] = {
+    availableEntries.allEntries.ofType[PropertyDefinitionOnType].flatMap(_.qualifiedVersions.map(_.deconstruction))
+  }
+  lazy val qualifiedDefinitionDeconstructionsByDefinition: Map[StatementDefinition, Seq[QualifiedDefinitionDeconstruction]] = {
+    qualifiedDefinitionDeconstructions.groupBy(_.definition)
+  }
+  lazy val qualifiedDefinitionDeconstructionsByInferenceId: Map[String, QualifiedDefinitionDeconstruction] = {
+    qualifiedDefinitionDeconstructions.map(d => d.inference.id -> d).toMap
+  }
+  lazy val qualifiedTypeDefinitions: Seq[(TypeQualifierDefinition, QualifiedTypeDefinition)] = {
+    availableEntries.allEntries.ofType[TypeQualifierDefinition].flatMap(q => q.qualifiedTypeDefinition.map(q -> _))
+  }
+  lazy val qualifiedTypeDeconstructionInferences: Seq[Inference] = qualifiedTypeDefinitions.map(_._2.deconstructionInference)
+
+  /**
+    * For each qualified construction inference, the deconstructions that would just undo it, and so shouldn't be used
+    * in extractions from it.
+    */
+  lazy val inverseDeconstructionIdsByQualifiedConstructionId: Map[String, Set[String]] = {
+    val forProperties = for {
+      property <- availableEntries.allEntries.ofType[PropertyDefinitionOnType]
+      version <- property.qualifiedVersions
+    } yield version.constructionInference.id -> property.statementDefinition.deconstructionInference.map(_.id).toSet
+    val forTypes = for {
+      (qualifier, qualifiedTypeDefinition) <- qualifiedTypeDefinitions
+    } yield qualifiedTypeDefinition.constructionInference.id -> (
+      Set(qualifiedTypeDefinition.deconstructionInference.id) ++
+        qualifier.parentType.statementDefinition.deconstructionInference.map(_.id) ++
+        qualifier.statementDefinition.deconstructionInference.map(_.id))
+    (forProperties ++ forTypes).toMap
   }
   lazy val structuralSimplificationInferences: Seq[(Inference, Statement)] = {
     filter(definitions.structuralSimplificationInferences)
