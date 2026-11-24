@@ -17,12 +17,12 @@ term apply (f a)
   (∈ orderedPair t1 $0 t0)
 
 theorem Function Application Is Element of Codomain
-termVariables(f 0, a 0)
-premise function t0
-premise ∈ t1 domain t0
-conclusion ∈ apply t0 t1 codomain t0
+termVariables(f 0, A 0, B 0, a 0)
+premise ∧ function t0 functionFrom t0 t1 t2
+premise ∈ t3 t1
+conclusion ∈ apply t0 t3 codomain t0
 
-theorem Function Application Is Element of Explicit Range
+theorem Function Application Is Element of Range
 termVariables(f 0, A 0, B 0, a 0)
 premise ∧ function t0 functionFrom t0 t1 t2
 premise ∈ t3 t1
