@@ -224,7 +224,7 @@ class EntryController @Autowired() (val bookService: BookService) extends UsageF
   ): ResponseEntity[_] = {
     modifyEntryWithReplacement(bookKey, chapterKey, entryKey) {
       case (entry: TypeRelationDefinition, _) =>
-        getSimpleVariableDefinition(newVariableDefinitionText, "main variable definition").map(d => entry.copy(firstVariable = d))
+        getSimpleVariableDefinition(newVariableDefinitionText, "main variable definition").map(d => entry.copy(firstVariable = d)(entry.firstDeterminingQualifiers, entry.secondDeterminingQualifiers))
       case (entry, _) =>
         Failure(BadRequestException(s"Cannot set main term variable of ${entry.getClass.getName}"))
     }
@@ -239,7 +239,7 @@ class EntryController @Autowired() (val bookService: BookService) extends UsageF
   ): ResponseEntity[_] = {
     modifyEntryWithReplacement(bookKey, chapterKey, entryKey) {
       case (entry: TypeRelationDefinition, _) =>
-        getSimpleVariableDefinition(newVariableDefinitionText, "main variable definition").map(d => entry.copy(secondVariable = d))
+        getSimpleVariableDefinition(newVariableDefinitionText, "main variable definition").map(d => entry.copy(secondVariable = d)(entry.firstDeterminingQualifiers, entry.secondDeterminingQualifiers))
       case (entry, _) =>
         Failure(BadRequestException(s"Cannot set main term variable of ${entry.getClass.getName}"))
     }

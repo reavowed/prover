@@ -2,7 +2,7 @@ package net.prover.model
 
 import net.prover.entries.StepsWithContext
 import net.prover.model.definitions.*
-import net.prover.model.entries.{PropertyDefinitionOnType, QualifiedDefinitionVersion, QualifiedTypeDefinition, RelatedObjectDefinition, TypeQualifierDefinition}
+import net.prover.model.entries.{PropertyDefinitionOnType, QualifiedDefinitionVersion, QualifiedTypeDefinition, RelatedObjectDefinition, TypeQualifierDefinition, TypeRelationDefinition}
 import net.prover.model.expressions.{Expression, Statement, Term}
 import net.prover.model.proof.*
 import net.prover.model.utils.ExpressionUtils
@@ -267,15 +267,20 @@ case class ProvingContext(availableEntries: AvailableEntries, private val defini
     availableEntries.allEntries.ofType[TypeQualifierDefinition].flatMap(q => q.qualifiedTypeDefinition.map(q -> _))
   }
   lazy val qualifiedTypeDeconstructionInferences: Seq[Inference] = qualifiedTypeDefinitions.map(_._2.deconstructionInference)
-  /** The qualified versions of property and related object definitions, with the bare definition they restate. */
+  /** The qualified versions of property, related object and type relation definitions, with the bare definition they restate. */
   private lazy val qualifiedDefinitionVersions: Seq[(QualifiedDefinitionVersion, StatementDefinition)] = {
     availableEntries.allEntries.flatMap {
       case property: PropertyDefinitionOnType => property.qualifiedVersions.map(_ -> property.statementDefinition)
       case relatedObject: RelatedObjectDefinition => relatedObject.qualifiedVersions.map(_ -> relatedObject.statementDefinition)
+      case typeRelation: TypeRelationDefinition => typeRelation.qualifiedVersions.map(_ -> typeRelation.statementDefinition)
       case _ => Nil
     }
   }
-  lazy val qualifiedPropertyAndObjectDeconstructionInferences: Seq[Inference] = qualifiedDefinitionVersions.map(_._1.deconstructionInference)
+  /**
+    * The qualified deconstructions of properties, related objects and type relations. Only those with a single premise
+    * (i.e. not the type relations, which also need the qualifier statements) can be used in extractions so far.
+    */
+  lazy val qualifiedDefinitionDeconstructionInferences: Seq[Inference] = qualifiedDefinitionVersions.map(_._1.deconstructionInference)
 
   /**
     * The deconstructions whose single premise is a type statement with a qualifier, e.g. "Definition of Function from
@@ -284,7 +289,7 @@ case class ProvingContext(availableEntries: AvailableEntries, private val defini
     */
   lazy val typeStatementDeconstructions: Seq[(Inference, TypeStatement)] = {
     for {
-      inference <- qualifiedTypeDeconstructionInferences ++ qualifiedPropertyAndObjectDeconstructionInferences
+      inference <- qualifiedTypeDeconstructionInferences ++ qualifiedDefinitionDeconstructionInferences
       premise <- inference.premises.single
       typeStatement <- ExpressionUtils.getTypeStatement(premise)(availableEntries)
     } yield inference -> typeStatement
@@ -305,11 +310,11 @@ case class ProvingContext(availableEntries: AvailableEntries, private val defini
 
   /**
     * The ids of every inference that deconstructs a definition: the bare deconstructions of statement definitions, and
-    * the qualified deconstructions of properties, related objects and types.
+    * the qualified deconstructions of properties, related objects, type relations and types.
     */
   lazy val definitionDeconstructionInferenceIds: Set[String] = {
     availableEntries.statementDefinitions.flatMap(_.deconstructionInference).map(_.id).toSet ++
-      qualifiedPropertyAndObjectDeconstructionInferences.map(_.id) ++
+      qualifiedDefinitionDeconstructionInferences.map(_.id) ++
       qualifiedTypeDeconstructionInferences.map(_.id)
   }
 

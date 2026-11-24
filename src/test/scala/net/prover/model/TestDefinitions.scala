@@ -249,7 +249,9 @@ trait TestExpressionDefinitions extends TestVariableDefinitions {
         Conjunction(
           Equals(Apply(a, Pair($.^^, Apply(b, Pair($.^, $)))), Apply(b, Pair(Apply(a, Pair($.^^, $.^)), Apply(a, Pair($.^^, $))))),
           Equals(Apply(a, Pair(Apply(b, Pair($.^^, $.^)), $)), Apply(b, Pair(Apply(a, Pair($.^^, $)), Apply(a, Pair($.^, $)))))))))),
-    ConjunctionDefinition)
+    ConjunctionDefinition)(
+    Seq(DeterminingQualifier(BinaryOperationOn, Equals)),
+    Seq(DeterminingQualifier(BinaryOperationOn, Equals)))
 
   val NaturalsDefinition = simpleTermDefinition("ℕ", Nil, Format.default(0))
   val Naturals = DefinedTerm(Nil, NaturalsDefinition)(Nil)

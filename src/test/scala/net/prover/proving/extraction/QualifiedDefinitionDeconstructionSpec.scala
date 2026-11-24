@@ -292,6 +292,47 @@ class QualifiedDefinitionDeconstructionSpec extends Specification with StepBuild
     }
   }
 
+  "a type relation mentioning terms fixed by qualifiers on both types" should {
+    // In the relation's definition, ∘ is t0 and ∗ is t1, so the shared qualifier variable is t2
+    val sharedSet = TermVariablePlaceholder("A", 2)
+    def distributivityCondition(set: Term): Statement = {
+      ForAllIn("a", set)(ForAllIn("b", set)(ForAllIn("c", set)(
+        Conjunction(
+          Equals(Apply(a, Pair($.^^, Apply(b, Pair($.^, $)))), Apply(b, Pair(Apply(a, Pair($.^^, $.^)), Apply(a, Pair($.^^, $))))),
+          Equals(Apply(a, Pair(Apply(b, Pair($.^^, $.^)), $)), Apply(b, Pair(Apply(a, Pair($.^^, $)), Apply(a, Pair($.^, $)))))))))
+    }
+    val firstOperationOnSet = Conjunction(BinaryOperation(a), BinaryOperationOn(a, sharedSet))
+    val secondOperationOnSet = Conjunction(BinaryOperation(b), BinaryOperationOn(b, sharedSet))
+
+    "restate the definition with a shared qualifier variable, dropping the equation between the fixed terms" in {
+      Distributive.definingStatement must beEqualTo(Conjunction(Equals(BaseSet(a), BaseSet(b)), distributivityCondition(BaseSet(a)))) and
+        (Distributive.qualifiedVersions.map(v => (v.qualifier, v.definingStatement)) must beEqualTo(Seq((BinaryOperationOn, distributivityCondition(sharedSet)))))
+    }
+
+    "have a construction taking both qualifiers, and a deconstruction taking the relation first" in {
+      val version = Distributive.qualifiedVersions.head
+      val relation = Distributive.statementDefinition(a, b)
+      (version.constructionInference.name must beEqualTo("Definition of Distributivity on A")) and
+        (version.constructionInference.premises must beEqualTo(Seq(firstOperationOnSet, secondOperationOnSet, distributivityCondition(sharedSet)))) and
+        (version.constructionInference.conclusion must beEqualTo(relation)) and
+        (version.deconstructionInference.premises must beEqualTo(Seq(relation, firstOperationOnSet, secondOperationOnSet))) and
+        (version.deconstructionInference.conclusion must beEqualTo(distributivityCondition(sharedSet))) and
+        (Distributive.inferences must contain(allOf[net.prover.model.Inference](version.constructionInference, version.deconstructionInference)))
+    }
+
+    "not be restated if the qualifiers' variables aren't equated by the definition" in {
+      val withoutEquation = Distributive.copy(definingStatement = distributivityCondition(BaseSet(a)))(
+        Distributive.firstDeterminingQualifiers,
+        Distributive.secondDeterminingQualifiers)
+      withoutEquation.qualifiedVersions must beEmpty
+    }
+
+    "not deconstruct the conclusion of the qualified construction again" in {
+      val construction = Distributive.qualifiedVersions.head.constructionInference
+      ExtractionCalculator.getInferenceExtractions(construction).map(_.extractionDefinition.extractionInferences) must beEqualTo(Seq(Nil))
+    }
+  }
+
   "a qualifier fixing a term in its type's definition" should {
     val B = TermVariablePlaceholder("B", 2)
     val qualifiedFunctionDefinition = Conjunction(PairSet(f), ForAllIn("a", A)(ExistsUnique("b")(ElementOf(Pair($.^, $), f))))

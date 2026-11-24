@@ -331,7 +331,9 @@ class ChapterController @Autowired() (val bookService: BookService) extends Usag
           linkingPhrase,
           name,
           definition,
-          conjunctionDefinition)
+          conjunctionDefinition)(
+          DeterminingQualifier.forType(firstType),
+          DeterminingQualifier.forType(secondType))
       } yield newPropertyDefinition
     }.map(getChapterProps).toResponseEntity
   }

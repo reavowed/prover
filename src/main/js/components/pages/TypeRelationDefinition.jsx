@@ -4,6 +4,7 @@ import AvailableEntriesContext, {createAvailableEntries} from "../AvailableEntri
 import {Breadcrumbs} from "./components/Breadcrumbs";
 import EditableProperties from "./components/EditableProperties";
 import {NavLinks} from "./components/NavLinks";
+import QualifiedDefinitionUsages from "./components/QualifiedDefinitionUsages";
 import StatementDefinitionUsages from "./components/StatementDefinitionUsages";
 import TypeQualifierDefinitionDescription from "./components/TypeQualifierDefinitionDescription";
 import TypeRelationDefinitionDescription from "./components/TypeRelationDefinitionDescription";
@@ -30,6 +31,7 @@ export function TypeRelationDefinition(props) {
       <TypeRelationDefinitionDescription typeRelationDefinition={definition} />
       <EditableProperties url={url} updateEntry={setDefinition} definitions={editableProperties} />
       <StatementDefinitionUsages usages={usages} statementDefinition={definition.statementDefinition} />
+      <QualifiedDefinitionUsages usages={usages} qualifiedInferences={definition.qualifiedInferences} />
     </Page>
   </AvailableEntriesContext.Provider>;
 }

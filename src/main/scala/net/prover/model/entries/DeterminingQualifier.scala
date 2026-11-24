@@ -18,7 +18,7 @@ case class DeterminingQualifier(qualifier: TypeQualifierDefinition, equalityDefi
     * The determined terms, stated for a main object at term variable `mainIndex` rather than `t0` - e.g. `domain(t0)`
     * for `from` becomes `domain(t2)` if the function in question is `t2`.
     */
-  private def determinedTermsFor(mainIndex: Int): Seq[(Int, Term)] = {
+  def determinedTermsFor(mainIndex: Int): Seq[(Int, Term)] = {
     determinedTerms.toSeq.sortBy(_._1).map { case (index, term) =>
       index -> term.applySubstitutions(Substitutions(Nil, Seq(TermVariable(mainIndex, Nil))))(SubstitutionContext.outsideProof)
         .getOrElse(throw new Exception(s"Could not restate determined term $term for t$mainIndex"))
@@ -41,19 +41,29 @@ case class DeterminingQualifier(qualifier: TypeQualifierDefinition, equalityDefi
     */
   def replaceDeterminedTermsWithVariables(statements: Seq[Statement], offset: Int, mainIndex: Int): Option[Seq[Statement]] = {
     val terms = determinedTermsFor(mainIndex)
-    def occursIn(statement: Statement, term: Term): Boolean = statement.getTerms(0, 0).exists(_._1 == term)
     if (!statements.exists(statement => terms.exists { case (_, term) => occursIn(statement, term) })) {
       None
     } else {
-      statements.map { statement =>
-        val replaced = terms.filter { case (_, term) => occursIn(statement, term) }.foldLeft(Option(statement)) { case (statementOption, (index, term)) =>
-          statementOption.flatMap(_.getPredicateForTerm(term, 0).specify(Seq(TermVariable(offset + index, Nil)), 0, 0))
-        }
-        // Only valid if substituting the determined terms back recovers the original statement exactly
-        replaced.filter(replaceVariablesWithDeterminedTerms(_, offset, mainIndex) == statement)
-      }.traverseOption
+      replaceAnyDeterminedTermsWithVariables(statements, offset, mainIndex)
     }
   }
+
+  /**
+    * As [[replaceDeterminedTermsWithVariables]], but leaves the statements as they are if no determined term occurs in
+    * them, rather than returning None - which it only does if the replacement isn't exactly reversible.
+    */
+  def replaceAnyDeterminedTermsWithVariables(statements: Seq[Statement], offset: Int, mainIndex: Int): Option[Seq[Statement]] = {
+    val terms = determinedTermsFor(mainIndex)
+    statements.map { statement =>
+      val replaced = terms.filter { case (_, term) => occursIn(statement, term) }.foldLeft(Option(statement)) { case (statementOption, (index, term)) =>
+        statementOption.flatMap(_.getPredicateForTerm(term, 0).specify(Seq(TermVariable(offset + index, Nil)), 0, 0))
+      }
+      // Only valid if substituting the determined terms back recovers the original statement exactly
+      replaced.filter(replaceVariablesWithDeterminedTerms(_, offset, mainIndex) == statement)
+    }.traverseOption
+  }
+
+  private def occursIn(statement: Statement, term: Term): Boolean = statement.getTerms(0, 0).exists(_._1 == term)
 
   /**
     * Replaces the qualifier's variables, which start at index `offset` in the given statement, with the terms they are
