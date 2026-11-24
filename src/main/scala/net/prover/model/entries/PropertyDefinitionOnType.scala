@@ -52,53 +52,18 @@ case class PropertyDefinitionOnType(
     Some(parentTypeConditions.parentConditionConstructor(definingStatement, 0)),
     this)
 
-  private def propertyStatement: Statement = statementDefinition(allVariableDefinitions.indices.map(TermVariable(_, Nil)): _*)
-
-  /** The qualifier on its own, e.g. "∘ is on A". */
-  private def qualifierStatement(determiningQualifier: DeterminingQualifier): Statement = {
-    val offset = allVariableDefinitions.length
-    determiningQualifier.qualifier.statementDefinition((TermVariable(0, Nil) +: determiningQualifier.variableDefinitions.indices.map(i => TermVariable(offset + i, Nil))): _*)
-  }
-
   /**
-    * The usual form of the qualifier in proofs, e.g. "∘ is a binary operation on A", i.e.
-    * `(∘ is a binary operation) ∧ (∘ is on A)`. Qualified versions are only generated when there are no other parent
-    * conditions, so this covers the whole parent condition of the bare definition.
-    */
-  private def parentTypeAndQualifierStatement(determiningQualifier: DeterminingQualifier): Statement = {
-    parentTypeConditions.conjunctionDefinition(parentType.statementDefinition(TermVariable(0, Nil)), qualifierStatement(determiningQualifier))
-  }
-
-  /**
-    * For each qualifier on the parent type that fixes a term appearing in the definition, the definition restated with
-    * that term replaced by the qualifier's variable - e.g. `∀ a ∈ A ∀ b ∈ A ...` for commutativity, rather than
-    * `∀ a ∈ baseSet(∘) ∀ b ∈ baseSet(∘) ...`. Not yet supported for properties with other parent conditions.
+    * The definition restated in terms of each qualifier on the parent type that fixes a term it mentions - e.g.
+    * "Definition of Commutative on A". See [[ParentTypeConditions.qualifiedVersions]].
     */
   @JsonIgnore
-  val qualifiedVersions: Seq[QualifiedPropertyDefinition] = {
-    val hasOtherParentConditions = parentTypeConditions.requiredParentQualifier.nonEmpty ||
-      parentTypeConditions.requiredParentObjects.nonEmpty ||
-      parentTypeConditions.qualifierVariableDefinitions.nonEmpty
-    if (hasOtherParentConditions) Nil else for {
-      determiningQualifier <- determiningQualifiers
-      qualifiedDefiningStatement <- determiningQualifier.replaceDeterminedTermsWithVariables(definingStatement, allVariableDefinitions.length)
-    } yield {
-      def qualifiedInference(premises: Seq[Statement], conclusion: Statement): Inference.QualifiedStatementDefinition = {
-        val variableDefinitions = VariableDefinitions.empty.addSimpleTermVariables(allVariableDefinitions ++ determiningQualifier.variableDefinitions)
-        // e.g. "Definition of Commutative on A"
-        Inference.QualifiedStatementDefinition(name, determiningQualifier.qualifier.qualifier.format.originalValue, variableDefinitions, premises, conclusion)
-      }
-      QualifiedPropertyDefinition(
-        determiningQualifier.qualifier,
-        qualifiedDefiningStatement,
-        // `∘ is a binary operation on A, ∀ a ∈ A ∀ b ∈ A ... ⊢ ∘ is commutative`
-        qualifiedInference(Seq(parentTypeAndQualifierStatement(determiningQualifier), qualifiedDefiningStatement), propertyStatement),
-        // `∘ is a commutative binary operation on A ⊢ ∀ a ∈ A ∀ b ∈ A ...`
-        qualifiedInference(
-          Seq(parentTypeConditions.conjunctionDefinition(parentTypeAndQualifierStatement(determiningQualifier), propertyStatement)),
-          qualifiedDefiningStatement))
-    }
-  }
+  val qualifiedVersions: Seq[QualifiedDefinitionVersion] = parentTypeConditions.qualifiedVersions(
+    name,
+    allVariableDefinitions,
+    0,
+    definingStatement,
+    statementDefinition(allVariableDefinitions.indices.map(TermVariable(_, Nil)): _*),
+    determiningQualifiers)
 
   override val inferences: Seq[Inference.FromEntry] = statementDefinition.inferences ++
     qualifiedVersions.flatMap(v => Seq(v.constructionInference, v.deconstructionInference))
@@ -141,17 +106,6 @@ object PropertyDefinitionOnType extends ChapterEntryParser {
     } yield PropertyDefinitionOnType(symbol, parentTypeConditions, explicitName, definingStatement)(DeterminingQualifier.forType(parentTypeConditions.parentType))
   }
 }
-
-/**
-  * A property definition restated in terms of a qualifier's variable, with its construction
-  * (`∘ is a binary operation on A, qualified definition ⊢ ∘ is commutative`) and deconstruction
-  * (`∘ is a commutative binary operation on A ⊢ qualified definition`).
-  */
-case class QualifiedPropertyDefinition(
-  qualifier: TypeQualifierDefinition,
-  definingStatement: Statement,
-  constructionInference: Inference.QualifiedStatementDefinition,
-  deconstructionInference: Inference.QualifiedStatementDefinition)
 
 /**
   * The inferences generated for a definition restated in terms of a qualifier, as sent to the entry page.

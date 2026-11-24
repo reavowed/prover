@@ -4,6 +4,7 @@ import AvailableEntriesContext, {createAvailableEntries} from "../AvailableEntri
 import {Breadcrumbs} from "./components/Breadcrumbs";
 import EditableProperties from "./components/EditableProperties";
 import {NavLinks} from "./components/NavLinks";
+import QualifiedDefinitionUsages from "./components/QualifiedDefinitionUsages";
 import RelatedObjectDefinitionDescription from "./components/RelatedObjectDefinitionDescription";
 import StatementDefinitionUsages from "./components/StatementDefinitionUsages";
 import {Page} from "./Page";
@@ -26,6 +27,7 @@ export function RelatedObjectDefinition(props) {
       <RelatedObjectDefinitionDescription relatedObjectDefinition={definition} />
       <EditableProperties url={url} updateEntry={setDefinition} definitions={editableProperties} />
       <StatementDefinitionUsages usages={usages} statementDefinition={definition.statementDefinition} />
+      <QualifiedDefinitionUsages usages={usages} qualifiedInferences={definition.qualifiedInferences} />
     </Page>
   </AvailableEntriesContext.Provider>;
 }

@@ -12,7 +12,7 @@ class PropertyDefinitionSpec extends Specification {
   val sequenceDefinition = TypeDefinition("sequence", "a", None, None, φ)
   val sequenceOnDefinition = TypeQualifierDefinition("on", sequenceDefinition, Qualifier(Seq("A"), Format.Explicit("on A", Seq("A"), true, true)), None, φ, ConjunctionDefinition)()
   val binaryOperationDefinition = TypeDefinition("binaryOperation", "f", Some(Qualifier(Seq("A"), Format.Explicit("on A", Seq("A"), true, true))), None, φ)
-  val identityDefinition = RelatedObjectDefinition("identity", "e", ParentTypeConditions(binaryOperationDefinition, None, None, None, ConjunctionDefinition), None, φ)
+  val identityDefinition = RelatedObjectDefinition("identity", "e", ParentTypeConditions(binaryOperationDefinition, None, None, None, ConjunctionDefinition), None, φ)()
   
   val f = TermVariablePlaceholder("f", 0)
   val A = TermVariablePlaceholder("A", 1)

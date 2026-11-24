@@ -36,7 +36,7 @@ class RelatedObjectDefinitionSpec extends Specification {
           None,
           ConjunctionDefinition),
         None,
-        ForAllIn("a", A)(Conjunction(Equals(Apply(f, Pair($, e)), $), Equals(Apply(f, Pair(e, $)), $))))
+        ForAllIn("a", A)(Conjunction(Equals(Apply(f, Pair($, e)), $), Equals(Apply(f, Pair(e, $)), $))))()
       testParsingAndSerialization(definition)(using defaultAvailableEntriesPlus(binaryOperationDefinition))
     }
   }

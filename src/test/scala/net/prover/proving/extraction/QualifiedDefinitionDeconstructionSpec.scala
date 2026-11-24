@@ -2,8 +2,9 @@ package net.prover.proving.extraction
 
 import net.prover.StepBuilderHelper
 import net.prover.model.TestDefinitions.*
-import net.prover.model.expressions.{Statement, TermVariable}
-import net.prover.model.entries.{DeterminingQualifier, ParentTypeConditions, PropertyDefinitionOnType}
+import net.prover.model.expressions.{Statement, Term, TermVariable}
+import net.prover.model.entries.{DeterminingQualifier, ParentTypeConditions, PropertyDefinitionOnType, RelatedObjectDefinition, RequiredParentObjects}
+import net.prover.model.utils.ExpressionUtils
 import net.prover.model.proof.{Step, StepContext}
 import net.prover.model.{AvailableEntries, Substitutions, TermVariablePlaceholder, VariableDefinitions}
 import org.specs2.mutable.Specification
@@ -37,10 +38,40 @@ class QualifiedDefinitionDeconstructionSpec extends Specification with StepBuild
   // "∘ is an idempotent commutative binary operation on A"
   private val idempotentCommutativeBinaryOperationOnA = Conjunction(Conjunction(binaryOperationOnA, Idempotent(f)), Commutative(f))
 
+  // A related object of binary operations, and a property that requires it, as for invertibility. In the object's
+  // definition, the object itself is t0 and the operation is t1, so the qualifier's variable is t2.
+  private val identityElement = TermVariablePlaceholder("e", 0)
+  private val identityOperation = TermVariablePlaceholder("f", 1)
+  private val identitySet = TermVariablePlaceholder("A", 2)
+  private def identityCondition(element: Term, operation: Term, set: Term): Statement = {
+    Conjunction(ElementOf(element, set), ForAllIn("a", set)(Conjunction(Equals(Apply(operation, Pair($, element)), $), Equals(Apply(operation, Pair(element, $)), $))))
+  }
+  private val Identity = RelatedObjectDefinition(
+    "identity",
+    "e",
+    ParentTypeConditions(BinaryOperation, None, None, None, ConjunctionDefinition),
+    None,
+    identityCondition(identityElement, identityOperation, BaseSet(identityOperation)))(Seq(DeterminingQualifier(BinaryOperationOn, Equals)))
+  // e.g. `∀ a ∈ A ∃ b (b ∈ A ∧ a ∘ b = e ∧ b ∘ a = e)`, where e is the identity
+  private def invertibilityCondition(set: Term, identity: Term): Statement = {
+    ForAllIn("a", set)(Exists("b")(Conjunction(ElementOf($, set), Conjunction(Equals(Apply(f, Pair($.^, $)), identity), Equals(Apply(f, Pair($, $.^)), identity)))))
+  }
+  private val Invertible = PropertyDefinitionOnType(
+    "invertible",
+    ParentTypeConditions(BinaryOperation, None, Some(RequiredParentObjects(Seq(Identity), UniqueExistenceDefinition, GeneralizationDefinition, DeductionDefinition)), None, ConjunctionDefinition),
+    None,
+    // The identity is a parameter of the definition, bound outside the two quantifiers
+    invertibilityCondition(BaseSet(f), $.^^))(Seq(DeterminingQualifier(BinaryOperationOn, Equals)))
+  private val entriesWithIdentity = defaultAvailableEntriesPlus(Identity, Invertible)
+  // "∘ is an invertible binary operation on A with identity x"
+  private val invertibleBinaryOperationOnAWithIdentityX = Conjunction(Conjunction(binaryOperationOnA, Invertible(f)), Identity(x, f))
+
   private def qualifiedExtractions(premise: Statement, property: PropertyDefinitionOnType = Commutative)(using StepContext, AvailableEntries): Seq[PremiseExtraction] = {
-    val qualifiedInference = property.qualifiedVersions.head.deconstructionInference
+    extractionsStartingWith(premise, property.qualifiedVersions.head.deconstructionInference)
+  }
+  private def extractionsStartingWith(premise: Statement, inference: net.prover.model.Inference)(using StepContext, AvailableEntries): Seq[PremiseExtraction] = {
     ExtractionCalculator.getPremiseExtractions(premise)
-      .filter(_.extractionDefinition.extractionInferences.headOption.contains(qualifiedInference))
+      .filter(_.extractionDefinition.extractionInferences.headOption.contains(inference))
   }
   private def rearrangements(extraction: PremiseExtraction): Seq[Statement] = {
     extraction.extractionDetails.extractionSteps.collect { case rearrangement: ConjunctionRearrangement => rearrangement.statement }
@@ -188,6 +219,76 @@ class QualifiedDefinitionDeconstructionSpec extends Specification with StepBuild
 
     "find the conjunction introduction inference" in {
       summon[net.prover.model.ProvingContext].conjunctionIntroductionInferenceOption must beSome(combineConjunction: net.prover.model.Inference)
+    }
+  }
+
+  "a related object mentioning a term fixed by a qualifier" should {
+    "be restated in terms of the qualifier's variable" in {
+      Identity.qualifiedVersions.map(v => (v.qualifier, v.definingStatement)) must beEqualTo(Seq(
+        (BinaryOperationOn, identityCondition(identityElement, identityOperation, identitySet))))
+    }
+
+    "have qualified inferences taking the object together with the usual form of the qualifier" in {
+      val version = Identity.qualifiedVersions.head
+      val operationOnSet = Conjunction(BinaryOperation(identityOperation), BinaryOperationOn(identityOperation, identitySet))
+      (version.deconstructionInference.name must beEqualTo("Definition of Identity on A")) and
+        (version.deconstructionInference.premises must beEqualTo(Seq(Conjunction(operationOnSet, Identity(identityElement, identityOperation))))) and
+        (version.constructionInference.premises must beEqualTo(Seq(operationOnSet, version.definingStatement))) and
+        (version.constructionInference.conclusion must beEqualTo(Identity(identityElement, identityOperation))) and
+        (Identity.inferences must contain(allOf[net.prover.model.Inference](version.constructionInference, version.deconstructionInference)))
+    }
+
+    "be recognised as part of a type statement" in {
+      given AvailableEntries = entriesWithIdentity
+      ExpressionUtils.getTypeStatement(invertibleBinaryOperationOnAWithIdentityX).map(_.propertiesAndObjects.map(_.baseStatement)) must beSome(Seq[Statement](Invertible(f), Identity(x, f)))
+    }
+
+    "apply its qualified deconstruction to an object after a property by rearranging the statement" in {
+      given AvailableEntries = entriesWithIdentity
+      given stepContext: StepContext = createBaseStepContext(Seq(invertibleBinaryOperationOnAWithIdentityX))
+
+      extractionsStartingWith(invertibleBinaryOperationOnAWithIdentityX, Identity.qualifiedVersions.head.deconstructionInference)
+        .filter(_.conclusion == identityCondition(x, f, A))
+        .map(e => (e.premises, rearrangements(e))) must beEqualTo(Seq(
+          (Nil, Seq(Conjunction(binaryOperationOnA, Identity(x, f))))))
+    }
+  }
+
+  "a property requiring a related object" should {
+    "be restated in terms of the qualifier's variable, keeping the object's conditions" in {
+      Invertible.qualifiedVersions.map(_.definingStatement) must beEqualTo(Seq(
+        Conjunction(
+          ExistsUnique("e")(Identity($, f)),
+          ForAll("e")(Implication(Identity($, f), invertibilityCondition(A, $.^^))))))
+    }
+
+    "give the condition for a particular identity, taking the identity as a premise" in {
+      given AvailableEntries = entriesWithIdentity
+      given stepContext: StepContext = createBaseStepContext(Seq(invertibleBinaryOperationOnAWithIdentityX))
+
+      extractionsStartingWith(invertibleBinaryOperationOnAWithIdentityX, Invertible.qualifiedVersions.head.deconstructionInference)
+        .filter(_.conclusion == invertibilityCondition(A, newA))
+        .map(e => (e.premises, rearrangements(e))) must beEqualTo(Seq(
+          (Seq(Identity(newA, f)), Nil)))
+    }
+
+    "apply the extraction for a particular identity" in {
+      given AvailableEntries = entriesWithIdentity
+      given stepContext: StepContext = createBaseStepContext(Seq(invertibleBinaryOperationOnAWithIdentityX))
+      val extraction = extractionsStartingWith(invertibleBinaryOperationOnAWithIdentityX, Invertible.qualifiedVersions.head.deconstructionInference)
+        .find(_.conclusion == invertibilityCondition(A, newA)).get
+      val premise = stepContext.premises.head
+      val (conclusion, step, targets) = ExtractionApplier.getPremiseExtractionStepWithPremises(
+        premise,
+        extraction,
+        Substitutions(Nil, Seq(f, A, x, y, x)),
+        None,
+        None
+      ).get
+
+      (conclusion must beEqualTo(invertibilityCondition(A, x))) and
+        (targets.map(_.statement) must beEmpty) and
+        (step.get must beStepThatMakesValidAndCompleteTheorem(Seq(invertibleBinaryOperationOnAWithIdentityX), conclusion))
     }
   }
 

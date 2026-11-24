@@ -297,7 +297,8 @@ class ChapterController @Autowired() (val bookService: BookService) extends Usag
           mainVariableDefinition,
           parentTypeConditions,
           name,
-          definingStatement)
+          definingStatement)(
+          DeterminingQualifier.forType(parentType))
       } yield newPropertyDefinition
     }.map(getChapterProps).toResponseEntity
   }

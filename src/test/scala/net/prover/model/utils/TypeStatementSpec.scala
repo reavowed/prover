@@ -28,7 +28,7 @@ class TypeStatementSpec extends Specification {
       val typeStatement = ExpressionUtils.getTypeStatement(statement)
       (typeStatement.map(_.explicitQualifier) must beSome(Some(BinaryOperationOn))) and
         (typeStatement.map(_.qualifierTerms) must beSome(Seq[Term](A))) and
-        (typeStatement.map(_.properties.map(_.propertyDefinitionOnType)) must beSome(Seq(Commutative))) and
+        (typeStatement.map(_.propertiesAndObjects.map(_.definition)) must beSome(Seq(Commutative))) and
         (typeStatement.map(_.typeAndQualifierStatement) must beSome(binaryOperationOnA)) and
         (typeStatement.map(_.baseStatement) must beSome(statement))
     }
@@ -43,7 +43,7 @@ class TypeStatementSpec extends Specification {
     val functionFromAToB = Conjunction(Function(f), FunctionFrom(f, A, B))
 
     "include the property if it's applied to the qualifier's terms" in {
-      ExpressionUtils.getTypeStatement(Conjunction(functionFromAToB, Surjective(f, A, B))).map(_.properties.map(_.propertyDefinitionOnType)) must beSome(Seq(Surjective))
+      ExpressionUtils.getTypeStatement(Conjunction(functionFromAToB, Surjective(f, A, B))).map(_.propertiesAndObjects.map(_.definition)) must beSome(Seq(Surjective))
     }
 
     "not include the property if it's applied to other terms" in {
