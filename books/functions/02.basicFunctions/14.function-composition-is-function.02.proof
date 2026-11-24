@@ -1,0 +1,8 @@
+target = compose t3 t0 functionMap a t1 apply t3 apply t0 $0
+take a {
+  assume ∈ $0 t1 {
+    prove ∈ apply t0 $0 t2 5565cf3b6aaa18ace381f021cc46cc1327bf2c32e1dbcb5e70e2725f02d78e43 () (t0, t1, t2, $0) p0 1.0a
+    prove ∈ apply t3 apply t0 $0 t4 5565cf3b6aaa18ace381f021cc46cc1327bf2c32e1dbcb5e70e2725f02d78e43 () (t3, t2, t4, apply t0 $0) p1 1.0.0
+  }
+}
+prove ∧ function compose t3 t0 functionFrom compose t3 t0 t1 t4 49727ac5186e6b8f7eb3d0851aac61a302ea69932f3ee7bfdf036e6054f6a9fc () (compose t3 t0, t1, apply t3 apply t0 $0, t4) 0 1
