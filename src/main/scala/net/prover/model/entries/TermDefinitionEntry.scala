@@ -1,5 +1,7 @@
 package net.prover.model.entries
 
+import com.fasterxml.jackson.annotation.{JsonIgnore, JsonIgnoreProperties}
+import com.fasterxml.jackson.databind.annotation.JsonSerialize
 import net.prover.entries.{EntryParsingContext, EntryWithContext}
 import net.prover.model._
 import net.prover.model.definitions.ExpressionDefinition.ComponentType
@@ -7,6 +9,7 @@ import net.prover.model.definitions.{ExpressionDefinition, TermDefinition}
 import net.prover.model.expressions._
 import net.prover.parsing.Parser
 
+@JsonIgnoreProperties(Array("determiningQualifiers"))
 case class TermDefinitionEntry(
     baseSymbol: String,
     boundVariableNames: Seq[String],
@@ -18,7 +21,8 @@ case class TermDefinitionEntry(
     definitionPredicate: Statement,
     shorthand: Option[String],
     attributes: Seq[String],
-    disambiguatorAdders: Seq[DisambiguatorAdder])
+    disambiguatorAdders: Seq[DisambiguatorAdder],
+    determiningQualifiers: Seq[DeterminingQualifier] = Nil)
   extends ExpressionDefinitionEntry
     with TypedExpressionDefinitionEntry[TermDefinitionEntry]
     with TermDefinition
@@ -26,7 +30,43 @@ case class TermDefinitionEntry(
 {
   override def typeName: String = "Term"
   override def referencedEntries: Set[ChapterEntry] = (definingStatement.referencedDefinitions ++ premises.flatMap(_.referencedDefinitions).toSet).map(_.associatedChapterEntry) - this
-  override def inferences: Seq[Inference.FromEntry] = super[TermDefinition].inferences
+  /**
+    * If the first premise says that one of the components is of some type (e.g. `f is a function`), the definition
+    * restated for each qualifier on that type that fixes a term appearing in the other premises or the definition -
+    * e.g. "Definition of Function Application from A → B", with premises `f is a function from A → B` and `a ∈ A`
+    * rather than `f is a function` and `a ∈ domain(f)`.
+    */
+  @JsonIgnore
+  lazy val qualifiedDefinitionInferences: Seq[(TypeQualifierDefinition, Inference.QualifiedStatementDefinition)] = {
+    for {
+      (typeStatement, mainIndex) <- TermDefinitionEntry.getTypeStatementPremise(premises).toSeq
+      if variableDefinitions.statements.isEmpty
+      determiningQualifier <- determiningQualifiers
+      if determiningQualifier.qualifier.parentType.statementDefinition == typeStatement.definition
+      offset = variableDefinitions.terms.length
+      replacedStatements <- determiningQualifier.replaceDeterminedTermsWithVariables(premises.tail :+ definingStatement, offset, mainIndex)
+    } yield {
+      val qualifier = determiningQualifier.qualifier
+      // e.g. "f is a function from A → B", i.e. `(f is a function) ∧ (f is from A → B)`
+      val typeAndQualifierStatement = qualifier.conjunctionDefinition(
+        typeStatement,
+        qualifier.statementDefinition((TermVariable(mainIndex, Nil) +: determiningQualifier.variableDefinitions.indices.map(i => TermVariable(offset + i, Nil))): _*))
+      qualifier -> Inference.QualifiedStatementDefinition(
+        name,
+        qualifier.qualifier.format.originalValue,
+        variableDefinitions.addSimpleTermVariables(determiningQualifier.variableDefinitions),
+        typeAndQualifierStatement +: replacedStatements.init,
+        replacedStatements.last)
+    }
+  }
+
+  override def inferences: Seq[Inference.FromEntry] = super[TermDefinition].inferences ++ qualifiedDefinitionInferences.map(_._2)
+
+  /** For the entry page, to show usages of each qualified definition - e.g. "from A → B" */
+  @JsonSerialize
+  def qualifiedInferences: Seq[QualifiedTermInferenceId] = qualifiedDefinitionInferences.map { case (qualifier, inference) =>
+    QualifiedTermInferenceId(qualifier.qualifier.format.originalValue, inference.id)
+  }
 
   override def withSymbol(newSymbol: String): TermDefinitionEntry = copy(baseSymbol = newSymbol)
   def withDisambiguator(newDisambiguator: Option[String]): TermDefinitionEntry = copy(disambiguator = newDisambiguator)
@@ -57,6 +97,7 @@ case class TermDefinitionEntry(
     expressionDefinitionReplacements: Map[ExpressionDefinition, ExpressionDefinition],
     entryWithContext: EntryWithContext
   ): TermDefinitionEntry = {
+    val newPremises = premises.map(_.replaceDefinitions(expressionDefinitionReplacements))
     TermDefinitionEntry(
       baseSymbol,
       boundVariableNames,
@@ -64,16 +105,35 @@ case class TermDefinitionEntry(
       disambiguator,
       explicitName,
       format,
-      premises.map(_.replaceDefinitions(expressionDefinitionReplacements)),
+      newPremises,
       definitionPredicate.replaceDefinitions(expressionDefinitionReplacements),
       shorthand,
       attributes,
-      disambiguatorAdders.map(_.replaceDefinitions(expressionDefinitionReplacements)))
+      disambiguatorAdders.map(_.replaceDefinitions(expressionDefinitionReplacements)),
+      TermDefinitionEntry.getDeterminingQualifiers(newPremises)(entryWithContext.availableEntries))
   }
 }
 
 object TermDefinitionEntry extends ChapterEntryParser {
   override val name: String = "term"
+
+  /**
+    * The first premise, if it says that a component is of a type without its own qualifier (e.g. `f is a function`),
+    * along with the index of that component.
+    */
+  def getTypeStatementPremise(premises: Seq[Statement]): Option[(DefinedStatement, Int)] = {
+    premises.headOption.collect {
+      case typeStatement @ DefinedStatement(Seq(TermVariable(index, Nil)), definition)
+        if definition.associatedChapterEntry.asOptionalInstanceOf[TypeDefinition].exists(t => t.defaultQualifier.isEmpty && t.statementDefinition == definition)
+      => (typeStatement, index)
+    }
+  }
+
+  def getDeterminingQualifiers(premises: Seq[Statement])(implicit availableEntries: AvailableEntries): Seq[DeterminingQualifier] = {
+    getTypeStatementPremise(premises).toSeq.flatMap { case (typeStatement, _) =>
+      typeStatement.definition.associatedChapterEntry.asOptionalInstanceOf[TypeDefinition].toSeq.flatMap(DeterminingQualifier.forType)
+    }
+  }
 
   def premisesParser(implicit context: ExpressionParsingContext): Parser[Seq[Statement]] = Parser.optional(
     "premises",
@@ -111,8 +171,12 @@ object TermDefinitionEntry extends ChapterEntryParser {
         definitionPredicate,
         shorthand,
         attributes,
-        disambiguatorAdders)
+        disambiguatorAdders,
+        getDeterminingQualifiers(premises)(entryParsingContext.availableEntries))
     }
   }
 }
 
+
+/** A qualified term definition inference, as sent to the entry page. `description` is e.g. "from A → B". */
+case class QualifiedTermInferenceId(description: String, inferenceId: String)

@@ -214,4 +214,58 @@ class QualifiedDefinitionDeconstructionSpec extends Specification with StepBuild
       json.has("qualifiedTypeDefinition") must beFalse
     }
   }
+
+  "a term definition whose first premise is a type statement" should {
+    import net.prover.model.entries.TermDefinitionEntry
+    import net.prover.model.Format
+    // Variables of the term definitions: the qualifier's A and B come after the term's own components
+    val qualifiedA = TermVariable(2, Nil)
+    val qualifiedB = TermVariable(3, Nil)
+
+    def applyDefinition(function: TermVariablePlaceholder, argument: TermVariablePlaceholder, componentOrder: Seq[TermVariablePlaceholder]): TermDefinitionEntry = {
+      val premises = Seq(Function(function), ElementOf(argument, Domain(function)))
+      simpleTermDefinition("apply", componentOrder.map(placeholderToTermComponent), Format.default(2), premises, ElementOf(Pair(argument, $), function))
+        .copy(determiningQualifiers = TermDefinitionEntry.getDeterminingQualifiers(premises))
+    }
+
+    "restate its premises in terms of the qualifier's variables" in {
+      val function = TermVariablePlaceholder("f", 0)
+      val argument = TermVariablePlaceholder("a", 1)
+      val apply = applyDefinition(function, argument, Seq(function, argument))
+      val Seq((qualifier, inference)) = apply.qualifiedDefinitionInferences
+
+      qualifier must beEqualTo(FunctionFrom)
+      inference.name must beEqualTo("Definition of Apply from A to B")
+      inference.premises must beEqualTo(Seq(Conjunction(Function(function), FunctionFrom(function, qualifiedA, qualifiedB)), ElementOf(argument, qualifiedA)))
+      inference.conclusion must beEqualTo(apply.definingStatement)
+      inference.variableDefinitions.terms.map(_.name) must beEqualTo(Seq("f", "a", "A", "B"))
+    }
+
+    "restate the premises for a type statement about a component other than the first" in {
+      val argument = TermVariablePlaceholder("a", 0)
+      val function = TermVariablePlaceholder("f", 1)
+      val Seq((_, inference)) = applyDefinition(function, argument, Seq(argument, function)).qualifiedDefinitionInferences
+
+      inference.premises must beEqualTo(Seq(Conjunction(Function(function), FunctionFrom(function, qualifiedA, qualifiedB)), ElementOf(argument, qualifiedA)))
+    }
+
+    "not be restated if the first premise isn't a type statement" in {
+      val function = TermVariablePlaceholder("f", 0)
+      val argument = TermVariablePlaceholder("a", 1)
+      val premises = Seq(ElementOf(argument, Domain(function)), Function(function))
+      val definition = simpleTermDefinition("apply", Seq(function, argument).map(placeholderToTermComponent), Format.default(2), premises, ElementOf(Pair(argument, $), function))
+        .copy(determiningQualifiers = TermDefinitionEntry.getDeterminingQualifiers(premises))
+      definition.qualifiedDefinitionInferences must beEmpty
+    }
+
+    "include the qualified inference ids in the entry page props" in {
+      import net.prover.JsonMapping
+      val function = TermVariablePlaceholder("f", 0)
+      val argument = TermVariablePlaceholder("a", 1)
+      val apply = applyDefinition(function, argument, Seq(function, argument))
+      val json = JsonMapping.objectMapper.readTree(JsonMapping.toString(apply))
+      json.get("qualifiedInferences").toString must beEqualTo(s"""[{"description":"from A to B","inferenceId":"${apply.qualifiedDefinitionInferences.head._2.id}"}]""")
+      json.has("determiningQualifiers") must beFalse
+    }
+  }
 }

@@ -46,6 +46,9 @@ export function ExpressionDefinition({url, title, definition, setDefinition, boo
         {children}
         <EditableProperties url={url} updateEntry={setDefinition} definitions={editableProperties} />
         {definition.definitionInference && <Usages.ForInference usages={usages} inferenceId={definition.definitionInference.id} />}
+        {(definition.qualifiedInferences || []).map(({description, inferenceId}) =>
+          <Usages.ForInference key={inferenceId} usages={usages} inferenceId={inferenceId} title={`Definition ${description}`} />
+        )}
         {definition.constructionInference && <Usages.ForInference usages={usages} inferenceId={definition.constructionInference.id} title="Construction" />}
         {definition.deconstructionInference && <Usages.ForInference usages={usages} inferenceId={definition.deconstructionInference.id} title="Deconstruction" />}
       </Page>
