@@ -5,7 +5,7 @@ import net.prover.books.keys.ListWithKeys
 import net.prover.books.model.Book
 import net.prover.entries.GlobalContext
 import net.prover.model.TestDefinitions.*
-import net.prover.model.entries.{ChapterEntry, PropertyDefinitionOnType, Theorem}
+import net.prover.model.entries.{ChapterEntry, PropertyDefinitionOnType, Theorem, TypeQualifierDefinition}
 import net.prover.model.proof.{Premise, Step}
 import net.prover.model.{Chapter, Substitutions, TermVariablePlaceholder, VariableDefinitions}
 
@@ -35,6 +35,19 @@ trait QualifiedBookFixtures extends StepBuilderHelper {
         qualifiedDeconstruction.summary,
         qualifiedDeconstruction.premises.map(Premise.Pending),
         Substitutions(Nil, Seq(f, A)))))))
+  }
+
+  // `f is a function from A × A → B ⊢ baseSet(f) = A`, which proves the binary operation qualifier's definition from the
+  // qualified definition of a binary operation
+  protected val baseSetOfProductFunction = {
+    val B = TermVariablePlaceholder("B", 2)
+    createInference("Base Set of Product Function", Seq(Conjunction(Function(f), FunctionFrom(f, Product(A, A), B))), Equals(BaseSet(f), A))
+  }
+  protected def withBeforeQualifier(entries: Seq[ChapterEntry], entry: ChapterEntry): Seq[ChapterEntry] = {
+    entries.flatMap(e => if (e eq BinaryOperationOn) Seq(entry, e) else Seq(e))
+  }
+  protected def binaryOperationOnIn(books: ListWithKeys[Book]): TypeQualifierDefinition = {
+    books.list.flatMap(_.chaptersWithKeys.list).flatMap(_.entriesWithKeys.list).collect { case q: TypeQualifierDefinition if q == BinaryOperationOn => q }.head
   }
 
   protected def books(entries: Seq[ChapterEntry]): ListWithKeys[Book] = {

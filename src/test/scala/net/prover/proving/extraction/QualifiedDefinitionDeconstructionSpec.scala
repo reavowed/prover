@@ -167,6 +167,20 @@ class QualifiedDefinitionDeconstructionSpec extends Specification with StepBuild
       BinaryOperationOn.qualifiedTypeDefinition.get.definingStatement must beEqualTo(Conjunction(Function(f), FunctionFrom(f, Product(A, A), A)))
     }
 
+    "keep the qualifier's definition as a premise of the construction when no theorem proves it" in {
+      BinaryOperationOn.qualifiedTypeDefinition.get.constructionInference.premises must beEqualTo(Seq(
+        Conjunction(Function(f), FunctionFrom(f, Product(A, A), A)),
+        Equals(BaseSet(f), A)))
+    }
+
+    "drop the qualifier's definition from the construction's premises when a theorem proves it" in {
+      val baseSetOfProductFunction = createInference("Base Set of Product Function", Seq(Conjunction(Function(f), FunctionFrom(f, Product(A, A), B))), Equals(BaseSet(f), A))
+      val refreshed = BinaryOperationOn.refreshDerivedContext(defaultAvailableEntriesPlus(baseSetOfProductFunction))
+      (refreshed.qualifierDefinitionTheorem.map(_.name) must beSome("Base Set of Product Function")) and
+        (refreshed.qualifiedTypeDefinition.get.constructionInference.premises must beEqualTo(Seq(Conjunction(Function(f), FunctionFrom(f, Product(A, A), A))))) and
+        (refreshed must beEqualTo(BinaryOperationOn))
+    }
+
     "not extract from the qualified construction by deconstructing it again" in {
       val construction = FunctionFrom.qualifiedTypeDefinition.get.constructionInference
       val deconstructionIds = Set(

@@ -25,10 +25,20 @@ class RefreshDerivedContextSpec extends Specification with QualifiedBookFixtures
       RefreshDerivedContext(unchanged) must be(unchanged)
     }
 
+    "find a theorem before a qualifier that proves its definition from the qualified type definition" in {
+      val refreshed = RefreshDerivedContext(books(withBeforeQualifier(defaultEntries, baseSetOfProductFunction)))
+      binaryOperationOnIn(refreshed).qualifierDefinitionTheorem.map(_.name) must beSome("Base Set of Product Function")
+    }
+
+    "not use a theorem proving a qualifier's definition if it comes after the qualifier" in {
+      val refreshed = RefreshDerivedContext(books(defaultEntries :+ baseSetOfProductFunction))
+      binaryOperationOnIn(refreshed).qualifierDefinitionTheorem must beNone
+    }
+
     "keep refreshed entries equal to the originals" in {
       (staleCommutative must beEqualTo(Commutative)) and
         (staleCommutative.hashCode must beEqualTo(Commutative.hashCode)) and
-        (BinaryOperationOn.copy()(None) must beEqualTo(BinaryOperationOn))
+        (BinaryOperationOn.copy()(None, None) must beEqualTo(BinaryOperationOn))
     }
   }
 }

@@ -5,8 +5,13 @@ import org.specs2.mutable.Specification
 
 class BookStateManagerSpec extends Specification with QualifiedBookFixtures {
   "checking whether an update only changed theorems" should {
-    "be true when only a theorem was added" in {
-      BookStateManager.onlyTheoremsChanged(books(defaultEntries), books(defaultEntries :+ citingTheorem)) must beTrue
+    "be true when only a theorem's proof changed" in {
+      val reprovedTheorem = citingTheorem.copy(proofs = Nil)
+      BookStateManager.onlyTheoremsChanged(books(defaultEntries :+ citingTheorem), books(defaultEntries :+ reprovedTheorem)) must beTrue
+    }
+
+    "be false when a theorem was added, as theorems can affect generated inferences" in {
+      BookStateManager.onlyTheoremsChanged(books(defaultEntries), books(defaultEntries :+ citingTheorem)) must beFalse
     }
 
     "be false when another entry was replaced, even by an equal one" in {

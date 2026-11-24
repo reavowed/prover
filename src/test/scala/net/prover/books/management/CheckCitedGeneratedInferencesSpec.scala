@@ -31,7 +31,7 @@ class CheckCitedGeneratedInferencesSpec extends Specification with QualifiedBook
 
     "reject changing a qualifier's definition so that a cited qualified version no longer exists" in {
       // `domain(∘) = A` doesn't fix baseSet(∘), which is what commutativity's definition mentions
-      val changedQualifier = BinaryOperationOn.copy(definingStatement = Equals(Domain(f), A))(BinaryOperationOn.equalityDefinition)
+      val changedQualifier = BinaryOperationOn.copy(definingStatement = Equals(Domain(f), A))(BinaryOperationOn.equalityDefinition, BinaryOperationOn.qualifierDefinitionTheorem)
       check(defaultEntries :+ citingTheorem, withEntry(defaultEntries, changedQualifier, BinaryOperationOn) :+ citingTheorem) must beLike { case Failure(BadRequestException(_)) => ok }
     }
 

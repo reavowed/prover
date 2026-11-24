@@ -63,14 +63,19 @@ object BookStateManager {
   val logger: Logger = LoggerFactory.getLogger(BookStateManager.getClass)
 
   /**
-    * Whether an update only changed theorems (e.g. editing a proof), which can't affect the inferences that entries
-    * generate from the entries before them - so refreshing their derived context and checking citations can be skipped,
-    * to keep proof editing fast. Entries are compared by identity, as an unchanged entry keeps the same object.
+    * Whether an update only changed the proofs of theorems, which can't affect the inferences that entries generate from
+    * the entries before them - so refreshing their derived context and checking citations can be skipped, to keep proof
+    * editing fast. Theorems are compared by statement (as their statements can be used when generating inferences, e.g.
+    * to drop a premise of a qualified construction), and other entries by identity, as an unchanged entry keeps the
+    * same object.
     */
   def onlyTheoremsChanged(oldBooks: ListWithKeys[Book], newBooks: ListWithKeys[Book]): Boolean = {
-    def nonTheoremEntries(entries: Seq[ChapterEntry]): Seq[ChapterEntry] = entries.filter(!_.isInstanceOf[Theorem])
+    def sameEntry(first: ChapterEntry, second: ChapterEntry): Boolean = (first, second) match {
+      case (firstTheorem: Theorem, secondTheorem: Theorem) => firstTheorem.id == secondTheorem.id
+      case _ => first eq second
+    }
     def sameObjects(first: Seq[ChapterEntry], second: Seq[ChapterEntry]): Boolean = {
-      first.length == second.length && first.zip(second).forall { case (a, b) => a eq b }
+      first.length == second.length && first.zip(second).forall { case (a, b) => sameEntry(a, b) }
     }
     val oldBookList = oldBooks.list
     val newBookList = newBooks.list
@@ -81,7 +86,7 @@ object BookStateManager {
         oldBook.imports == newBook.imports &&
         oldChapters.length == newChapters.length &&
         oldChapters.zip(newChapters).forall { case (oldChapter, newChapter) =>
-          sameObjects(nonTheoremEntries(oldChapter.entriesWithKeys.list), nonTheoremEntries(newChapter.entriesWithKeys.list))
+          sameObjects(oldChapter.entriesWithKeys.list, newChapter.entriesWithKeys.list)
         }
     }
   }
