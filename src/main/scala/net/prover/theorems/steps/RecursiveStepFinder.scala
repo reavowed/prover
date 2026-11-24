@@ -103,8 +103,10 @@ abstract class RecursiveStepFinder[T : Monoid] {
   def apply(appliedInferenceExtraction: AppliedInferenceExtraction): T = {
     apply(appliedInferenceExtraction.assertionStep) |+| apply(appliedInferenceExtraction.extraction)
   }
-  private def applyDerivationStep(step: SimpleDerivationStep): T = {
+  private def applyDerivationStep(step: DerivedStatement.DerivationElement): T = {
     step match {
+      case wrapped: DerivedStatement.Wrapped =>
+        apply(wrapped.toProofStep)
       case assertion: Step.AssertionStep =>
         apply(assertion)
       case DefinitionDeconstruction(deconstructionStep, additionalSteps, _) =>

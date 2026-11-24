@@ -30,7 +30,9 @@ object DerivationOrTargetFinder {
     premiseStatement: Statement)(
     implicit stepProvingContext: StepProvingContext
   ): (DerivedStatement, Seq[Step.TargetStep], Boolean) = {
-    val directly = DerivationFinder.findDerivationForUnwrappedStatement(premiseStatement).map((_, Nil, true))
+    // This may derive the premise inside generalizations and deductions, e.g. "∀a (a ∈ A → φ(a))" from "φ(a)"
+    // assuming "a ∈ A"
+    val directly = DerivationFinder.findDerivationForStatement(premiseStatement).flatMap(_.toDerivedStatement).map((_, Nil, true))
 
     def byDeconstructing = for {
       (step, deconstructedStatements) <- deconstruct(premiseStatement)

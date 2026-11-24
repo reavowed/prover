@@ -10,6 +10,7 @@ import net.prover.proving.derivation.{DefinitionDeconstruction, DerivedStatement
 import net.prover.proving.extraction.{AppliedExtraction, AppliedExtractionStep, AppliedInferenceExtraction}
 import net.prover.proving.rewrite.RewritePremise
 import net.prover.proving.structure.definitions.{DeductionDefinition, GeneralizationDefinition}
+import net.prover.model.unwrapping.{DeductionUnwrapper, GeneralizationUnwrapper, Unwrapper}
 import scalaz.Monad
 import scalaz.Scalaz.*
 
@@ -274,6 +275,30 @@ abstract class CompoundStepUpdater[F[+_] : Monad] {
           (newSecond, contextAfterSecond) <- node(second, contextAfterFirst)
           (newTransitivity, newContext) <- assertion(transitivity, contextAfterSecond)
         } yield (DerivedStatement.Transitive(newFirst, newSecond, newTransitivity), newContext)
+      case DerivedStatement.Wrapped(unwrappers, inner) =>
+        for {
+          (newUnwrappers, innerStepContext) <- updateUnwrappers(unwrappers, context.stepContext)
+          // The inner derivation is flattened into the steps of the generalization or deduction, so starts afresh
+          (newInner, _) <- node(inner, DerivationContext(innerStepContext))
+          newWrapped = DerivedStatement.Wrapped(newUnwrappers, newInner)
+        } yield (newWrapped, context.add(newWrapped))
+    }
+  }
+  /**
+    * Updates the unwrappers of a wrapped derivation in order, returning the step context of the wrapped derivation.
+    */
+  private def updateUnwrappers(unwrappers: Seq[Unwrapper], stepContext: StepContext): F[(Seq[Unwrapper], StepContext)] = {
+    unwrappers.toList.foldLeftM((List.empty[Unwrapper], stepContext)) { case ((updatedSoFar, currentContext), unwrapper) =>
+      val newUnwrapperF: F[Unwrapper] = unwrapper match {
+        case GeneralizationUnwrapper(variableName, generalizationDefinition, specificationInference) =>
+          updateGeneralizationDefinition(generalizationDefinition).map(GeneralizationUnwrapper(variableName, _, specificationInference))
+        case DeductionUnwrapper(antecedent, deductionDefinition, deductionEliminationInference) =>
+          for {
+            newAntecedent <- updateStatement(antecedent, currentContext)
+            newDeductionDefinition <- updateDeductionDefinition(deductionDefinition)
+          } yield DeductionUnwrapper(newAntecedent, newDeductionDefinition, deductionEliminationInference)
+      }
+      newUnwrapperF.map(newUnwrapper => (updatedSoFar :+ newUnwrapper, newUnwrapper.enhanceStepContext(currentContext)))
     }
   }
   def updateSimpleDerivationStep(simpleDerivationStep: SimpleDerivationStep, stepContext: StepContext, proofWithContext: ProofWithContext): F[SimpleDerivationStep] = {

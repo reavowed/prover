@@ -5,10 +5,11 @@ import net.prover.model.TestDefinitions.{a, b, *}
 import net.prover.model.expressions.Statement
 import net.prover.model.proof.*
 import net.prover.proving.derivation.SimpleDerivationStep.toProofStep
-import net.prover.{ContextHelper, StepHelpers}
+import net.prover.StepBuilderHelper
+import net.prover.proving.derivation.DerivedStatement
 import org.specs2.mutable.Specification
 
-class DerivationOrTargetFinderSpec extends Specification with ContextHelper with StepHelpers {
+class DerivationOrTargetFinderSpec extends Specification with StepBuilderHelper {
   val lessThan = TestDefinitions.lessThan _ // prevent clash between this definition and the specs2 matcher of the same name
   given availableEntries: AvailableEntries = defaultAvailableEntries
   given variableDefinitions: VariableDefinitions = getVariableDefinitions(Seq(φ -> 0, ψ -> 0), Seq(a -> 0, b -> 0, c -> 0, d -> 0))
@@ -77,6 +78,32 @@ class DerivationOrTargetFinderSpec extends Specification with ContextHelper with
 
     "not deconstruct a type-statement target" in {
       findPremiseOrTarget(Conjunction(Function(a), FunctionFrom(a, b, c)), Nil) must beEqualTo((Nil, Seq(Conjunction(Function(a), FunctionFrom(a, b, c)))))
+    }
+
+    "derive a premise inside generalizations and deductions" in {
+      val ∘ = TermVariablePlaceholder("∘", 0)
+      val f = TermVariablePlaceholder("f", 1)
+      val A = TermVariablePlaceholder("A", 2)
+      given variableDefinitions: VariableDefinitions = getVariableDefinitions(Nil, Seq(∘ -> 0, f -> 0, A -> 0))
+      val premises = Seq(Conjunction(BinaryOperation(∘), BinaryOperationOn(∘, A)), Conjunction(UnaryOperation(f), UnaryOperationOn(f, A)))
+      val target = ForAllIn("a", A)(ForAllIn("b", A)(ElementOf(Apply2(∘, $.^, Apply(f, $)), A)))
+
+      given stepContext: StepContext = createBaseStepContext(premises)
+      val (derivations, targets) = DerivationOrTargetFinder.findDerivationsOrTargets(Seq(target))
+
+      (targets must beEmpty) and
+        (derivations must beLike { case Seq(DerivedStatement.Wrapped(unwrappers, _)) => unwrappers must haveSize(4) }) and
+        (derivations.flatMap(_.toProofSteps) must beStepsThatMakeValidAndCompleteTheorem(premises, target))
+    }
+
+    "leave a wrapped premise as a target if its unwrapped statement can't be derived" in {
+      val f = TermVariablePlaceholder("f", 0)
+      val A = TermVariablePlaceholder("A", 1)
+      val B = TermVariablePlaceholder("B", 2)
+      val C = TermVariablePlaceholder("C", 3)
+      given variableDefinitions: VariableDefinitions = getVariableDefinitions(Nil, Seq(f -> 0, A -> 0, B -> 0, C -> 0))
+      val target = ForAllIn("a", A)(ElementOf(Apply(f, $), C))
+      findPremiseOrTarget(target, Seq(Conjunction(Function(f), FunctionFrom(f, A, B)))) must beEqualTo((Nil, Seq(target)))
     }
   }
 }

@@ -3,8 +3,10 @@ package net.prover.proving.derivation
 import net.prover.model.*
 import net.prover.model.expressions.Statement
 import net.prover.model.proof.{Step, StepContext, StepLike}
+import net.prover.model.unwrapping.{DeductionUnwrapper, GeneralizationUnwrapper, Unwrapper}
+import net.prover.model.unwrapping.Unwrapper.Unwrappers
 import net.prover.parsing.{KnownWordParser, Parser}
-import net.prover.proving.derivation.DerivedStatement.Tier
+import net.prover.proving.derivation.DerivedStatement.{DerivationElement, Tier}
 import net.prover.proving.derivation.SimpleDerivationStep.{inference, toProofStep}
 import net.prover.proving.extraction.{AppliedExtraction, AppliedExtractionStep, AppliedInferenceExtraction, PremiseExtraction}
 
@@ -15,8 +17,8 @@ import net.prover.proving.extraction.{AppliedExtraction, AppliedExtractionStep, 
   */
 sealed trait DerivedStatement {
   def statement: Statement
-  private[derivation] def allDerivationSteps: Seq[SimpleDerivationStep]
-  def derivationSteps: Seq[SimpleDerivationStep] = allDerivationSteps.distinctBy(_.statement)
+  private[derivation] def allDerivationSteps: Seq[DerivationElement]
+  def derivationSteps: Seq[DerivationElement] = allDerivationSteps.distinctBy(DerivedStatement.elementStatement)
   /**
     * Every inference applied in this derivation, along with how much it contributes to describing the derivation as a
     * whole.
@@ -47,8 +49,8 @@ sealed trait DerivedStatement {
   def isEmpty: Boolean = allDerivationSteps.isEmpty
   def nonEmpty: Boolean = allDerivationSteps.nonEmpty
   def length: Int = toProofSteps.map(_.length).sum
-  def inferences: Set[Inference] = derivationSteps.map(_.inference).toSet
-  def toProofSteps: Seq[Step] = derivationSteps.map(_.toProofStep)
+  def inferences: Set[Inference] = derivationSteps.flatMap(DerivedStatement.elementInferences).toSet
+  def toProofSteps: Seq[Step] = derivationSteps.map(DerivedStatement.elementProofStep)
   /**
     * Uses the given statement (equal to this one, but possibly with different bound variable names) if this statement
     * was already known.
@@ -135,7 +137,7 @@ object DerivedStatement {
     * A statement that is already available, e.g. a premise, a previous step, or a target.
     */
   case class Known(statement: Statement) extends DerivedStatement {
-    override private[derivation] def allDerivationSteps: Seq[SimpleDerivationStep] = Nil
+    override private[derivation] def allDerivationSteps: Seq[DerivationElement] = Nil
     override private[derivation] def tieredInferences: Seq[(Tier, Inference)] = Nil
     override def leafStatements: Seq[Statement] = Seq(statement)
     override def serializedLines: Seq[String] = Seq(s"$KnownLabel ${statement.serialized}")
@@ -146,7 +148,7 @@ object DerivedStatement {
     */
   case class Extracted(source: DerivedStatement, extraction: AppliedExtraction) extends DerivedStatement {
     override def statement: Statement = extraction.statement
-    override private[derivation] def allDerivationSteps: Seq[SimpleDerivationStep] = {
+    override private[derivation] def allDerivationSteps: Seq[DerivationElement] = {
       source.allDerivationSteps ++ extraction.extractionSteps ++ extraction.chainedRewriteSteps
     }
     override private[derivation] def tieredInferences: Seq[(Tier, Inference)] = {
@@ -167,7 +169,7 @@ object DerivedStatement {
     */
   case class Simplified(source: DerivedStatement, simplification: AppliedInferenceExtraction) extends DerivedStatement {
     override def statement: Statement = simplification.statement
-    override private[derivation] def allDerivationSteps: Seq[SimpleDerivationStep] = source.allDerivationSteps :+ simplification
+    override private[derivation] def allDerivationSteps: Seq[DerivationElement] = source.allDerivationSteps :+ simplification
     override private[derivation] def tieredInferences: Seq[(Tier, Inference)] = {
       source.tieredInferences :+ (Tier.Simplification -> simplification.inference)
     }
@@ -181,7 +183,7 @@ object DerivedStatement {
     */
   case class RelationRewritten(source: DerivedStatement, supportingPremise: Option[DerivedStatement], rewrite: AppliedInferenceExtraction) extends DerivedStatement {
     override def statement: Statement = rewrite.statement
-    override private[derivation] def allDerivationSteps: Seq[SimpleDerivationStep] = {
+    override private[derivation] def allDerivationSteps: Seq[DerivationElement] = {
       source.allDerivationSteps ++ supportingPremise.toSeq.flatMap(_.allDerivationSteps) :+ rewrite
     }
     override private[derivation] def tieredInferences: Seq[(Tier, Inference)] = {
@@ -198,7 +200,7 @@ object DerivedStatement {
     */
   case class Reversed(source: DerivedStatement, reversal: Step.AssertionStep) extends DerivedStatement {
     override def statement: Statement = reversal.statement
-    override private[derivation] def allDerivationSteps: Seq[SimpleDerivationStep] = source.allDerivationSteps :+ reversal
+    override private[derivation] def allDerivationSteps: Seq[DerivationElement] = source.allDerivationSteps :+ reversal
     override private[derivation] def tieredInferences: Seq[(Tier, Inference)] = {
       source.tieredInferences :+ (Tier.Rewrite -> reversal.inference)
     }
@@ -211,7 +213,7 @@ object DerivedStatement {
     */
   case class Asserted(assertion: AppliedInferenceExtraction) extends DerivedStatement {
     override def statement: Statement = assertion.statement
-    override private[derivation] def allDerivationSteps: Seq[SimpleDerivationStep] = Seq(assertion)
+    override private[derivation] def allDerivationSteps: Seq[DerivationElement] = Seq(assertion)
     override private[derivation] def tieredInferences: Seq[(Tier, Inference)] = {
       Seq(Tier.Fact -> assertion.inference)
     }
@@ -226,7 +228,7 @@ object DerivedStatement {
     */
   case class Combined(components: Seq[DerivedStatement], combination: Step.AssertionStep) extends DerivedStatement {
     override def statement: Statement = combination.statement
-    override private[derivation] def allDerivationSteps: Seq[SimpleDerivationStep] = components.flatMap(_.allDerivationSteps) :+ combination
+    override private[derivation] def allDerivationSteps: Seq[DerivationElement] = components.flatMap(_.allDerivationSteps) :+ combination
     override private[derivation] def tieredInferences: Seq[(Tier, Inference)] = {
       components.flatMap(_.tieredInferences) :+ (Tier.Extraction -> combination.inference)
     }
@@ -247,7 +249,7 @@ object DerivedStatement {
     */
   case class Composed(components: Seq[DerivedStatement], composition: SimpleDerivationStep) extends DerivedStatement {
     override def statement: Statement = composition.statement
-    override private[derivation] def allDerivationSteps: Seq[SimpleDerivationStep] = components.flatMap(_.allDerivationSteps) :+ composition
+    override private[derivation] def allDerivationSteps: Seq[DerivationElement] = components.flatMap(_.allDerivationSteps) :+ composition
     override private[derivation] def tieredInferences: Seq[(Tier, Inference)] = {
       components.flatMap(_.tieredInferences) :+ (Tier.Composition -> composition.inference)
     }
@@ -260,7 +262,7 @@ object DerivedStatement {
     */
   case class Substituted(source: DerivedStatement, equality: DerivedStatement, substitution: Step.AssertionStep) extends DerivedStatement {
     override def statement: Statement = substitution.statement
-    override private[derivation] def allDerivationSteps: Seq[SimpleDerivationStep] = {
+    override private[derivation] def allDerivationSteps: Seq[DerivationElement] = {
       (source.allDerivationSteps ++ equality.allDerivationSteps) :+ substitution
     }
     override private[derivation] def tieredInferences: Seq[(Tier, Inference)] = {
@@ -277,7 +279,7 @@ object DerivedStatement {
     */
   case class Transitive(first: DerivedStatement, second: DerivedStatement, transitivity: Step.AssertionStep) extends DerivedStatement {
     override def statement: Statement = transitivity.statement
-    override private[derivation] def allDerivationSteps: Seq[SimpleDerivationStep] = {
+    override private[derivation] def allDerivationSteps: Seq[DerivationElement] = {
       (first.allDerivationSteps ++ second.allDerivationSteps) :+ transitivity
     }
     override private[derivation] def tieredInferences: Seq[(Tier, Inference)] = {
@@ -287,6 +289,63 @@ object DerivedStatement {
     override def serializedLines: Seq[String] = {
       (first.serializedLines ++ second.serializedLines ++ transitivity.serializedLines).indentInLabelledBracesIfPresent(TransitiveLabel)
     }
+  }
+
+  /**
+    * A statement derived inside generalizations and deductions, e.g. "∀a (a ∈ A → f(a) ∈ B)" from a derivation of
+    * "f(a) ∈ B" for an arbitrary a, assuming "a ∈ A". The inner derivation is in the context of the unwrapped variables
+    * and assumptions, so it flattens to a single generalization or deduction step containing the inner derivation's
+    * steps, rather than to those steps themselves.
+    */
+  case class Wrapped(unwrappers: Seq[Unwrapper], inner: DerivedStatement) extends DerivedStatement {
+    override def statement: Statement = unwrappers.addToStatement(inner.statement)
+    def toProofStep: Step = unwrappers.rewrap(inner.toProofSteps).head
+    override private[derivation] def allDerivationSteps: Seq[DerivationElement] = Seq(this)
+    override private[derivation] def tieredInferences: Seq[(Tier, Inference)] = inner.tieredInferences
+    // The inner derivation's leaf statements are only known inside the unwrapped context, so aren't leaves of this one
+    override def leafStatements: Seq[Statement] = Nil
+    override def serializedLines: Seq[String] = {
+      unwrappers.foldRight(inner.serializedLines) { (unwrapper, lines) =>
+        lines.indentInLabelledBracesIfPresent(unwrapperLabel(unwrapper))
+      }.indentInLabelledBracesIfPresent(WrappedLabel)
+    }
+  }
+  object Wrapped {
+    def ifNecessary(unwrappers: Seq[Unwrapper], inner: DerivedStatement): DerivedStatement = {
+      if (unwrappers.nonEmpty) Wrapped(unwrappers, inner) else inner
+    }
+  }
+
+  /**
+    * An element of a flattened derivation, which becomes a single proof step. Wrapped derivations are kept whole,
+    * because their steps are in a different context from the rest of the derivation.
+    */
+  type DerivationElement = SimpleDerivationStep | Wrapped
+
+  def elementStatement(element: DerivationElement): Statement = element match {
+    case wrapped: Wrapped => wrapped.statement
+    case step: Step.AssertionStep => step.statement
+    case step: DefinitionDeconstruction => step.statement
+    case step: AppliedInferenceExtraction => step.statement
+  }
+  def elementProofStep(element: DerivationElement): Step = element match {
+    case wrapped: Wrapped => wrapped.toProofStep
+    case step: Step.AssertionStep => step
+    case step: DefinitionDeconstruction => step.toProofStep
+    case step: AppliedInferenceExtraction => step.toProofStep
+  }
+  private def elementInferences(element: DerivationElement): Set[Inference] = element match {
+    case wrapped: Wrapped => wrapped.inner.inferences
+    case step: Step.AssertionStep => Set(step.inference)
+    case step: DefinitionDeconstruction => Set(step.inference)
+    case step: AppliedInferenceExtraction => Set(step.inference)
+  }
+
+  private val GeneralizationLabel = "take"
+  private val DeductionLabel = "assume"
+  private def unwrapperLabel(unwrapper: Unwrapper): String = unwrapper match {
+    case GeneralizationUnwrapper(variableName, _, _) => s"$GeneralizationLabel $variableName"
+    case DeductionUnwrapper(antecedent, _, _) => s"$DeductionLabel ${antecedent.serialized}"
   }
 
   private val KnownLabel = "known"
@@ -299,6 +358,7 @@ object DerivedStatement {
   private val ComposedLabel = "composed"
   private val SubstitutedLabel = "substituted"
   private val TransitiveLabel = "transitive"
+  private val WrappedLabel = "wrapped"
 
   /**
     * The derivation of a statement extracted from a premise. A final reversal is split out into its own node where the
@@ -327,13 +387,14 @@ object DerivedStatement {
     * with the same statement has already been added. This matches the proof steps that the derivation flattens to.
     */
   case class DerivationContext(stepContext: StepContext, derivedStatements: Set[Statement]) {
-    def add(step: SimpleDerivationStep): DerivationContext = {
-      if (derivedStatements.contains(step.statement))
+    def add(element: DerivationElement): DerivationContext = {
+      val statement = elementStatement(element)
+      if (derivedStatements.contains(statement))
         this
       else
-        DerivationContext(stepContext.addStep(step.toProofStep), derivedStatements + step.statement)
+        DerivationContext(stepContext.addStep(elementProofStep(element)), derivedStatements + statement)
     }
-    def addAll(steps: Seq[SimpleDerivationStep]): DerivationContext = steps.foldLeft(this)(_.add(_))
+    def addAll(elements: Seq[DerivationElement]): DerivationContext = elements.foldLeft(this)(_.add(_))
   }
   object DerivationContext {
     def apply(stepContext: StepContext): DerivationContext = DerivationContext(stepContext, Set.empty)
@@ -409,7 +470,50 @@ object DerivedStatement {
         (transitivity, contextAfterTransitivity) <- assertionParser(contextAfterSecond)
       } yield (Transitive(first, second, transitivity), contextAfterTransitivity)
     }
-    KnownWordParser.select(Seq(known, extracted, simplified, relationRewritten, reversed, asserted, combined, composed, substituted, transitive))
+    val wrapped = KnownWordParser(WrappedLabel) {
+      wrappedBodyParser(context.stepContext, Nil).map { case (unwrappers, inner) =>
+        val wrapped = Wrapped(unwrappers, inner)
+        (wrapped, context.add(wrapped))
+      }.inBraces
+    }
+    KnownWordParser.select(Seq(known, extracted, simplified, relationRewritten, reversed, asserted, combined, composed, substituted, transitive, wrapped))
+  }
+
+  /**
+    * Parses the body of a wrapped derivation, as written by [[Wrapped.serializedLines]]: at least one nested
+    * generalization or deduction, around the inner derivation. The inner derivation starts a new derivation context in
+    * the unwrapped step context, as it will be flattened into the steps of the generalization or deduction.
+    */
+  private def wrappedBodyParser(
+    stepContext: StepContext,
+    unwrappersSoFar: Seq[Unwrapper])(
+    implicit provingContext: ProvingContext
+  ): KnownWordParser[(Seq[Unwrapper], DerivedStatement)] = {
+    def withUnwrapper(unwrapper: Unwrapper): Parser[(Seq[Unwrapper], DerivedStatement)] = {
+      wrappedBodyParser(unwrapper.enhanceStepContext(stepContext), unwrappersSoFar :+ unwrapper).inBraces
+    }
+    val generalization = KnownWordParser(GeneralizationLabel) {
+      for {
+        variableName <- Parser.singleWord
+        generalizationDefinition = provingContext.generalizationDefinitionOption.getOrElse(throw new Exception("Wrapped derivation could not find generalization statement"))
+        specificationInference = provingContext.specificationInferenceOption.getOrElse(throw new Exception("Wrapped derivation could not find specification inference"))
+        result <- withUnwrapper(GeneralizationUnwrapper(variableName, generalizationDefinition, specificationInference))
+      } yield result
+    }
+    val deduction = KnownWordParser(DeductionLabel) {
+      for {
+        antecedent <- Statement.parser(ExpressionParsingContext.atStep(stepContext, provingContext))
+        deductionDefinition = provingContext.deductionDefinitionOption.getOrElse(throw new Exception("Wrapped derivation could not find deduction statement"))
+        deductionEliminationInference = provingContext.deductionEliminationInferenceOption.getOrElse(throw new Exception("Wrapped derivation could not find deduction elimination inference"))
+        result <- withUnwrapper(DeductionUnwrapper(antecedent, deductionDefinition, deductionEliminationInference))
+      } yield result
+    }
+    if (unwrappersSoFar.isEmpty) {
+      KnownWordParser.select(Seq(generalization, deduction))
+    } else {
+      val inner = parserInContext(DerivationContext(stepContext)).map { case (innerDerivation, _) => (unwrappersSoFar, innerDerivation) }
+      KnownWordParser.select(Seq(generalization, deduction, inner))
+    }
   }
 
   /**

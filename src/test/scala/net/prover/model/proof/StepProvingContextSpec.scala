@@ -28,7 +28,7 @@ class StepProvingContextSpec extends Specification with ContextHelper with StepH
       implicitly[StepProvingContext].derivedStatementsFromPremisesBySerializedStatement.get(statement.serializedForHash)
     }
     def getDerivationInferenceNames(premises: Seq[Statement], statement: Statement): Option[Seq[String]] = {
-      getDerivation(premises, statement).map(_.derivationSteps.map(_.inference.name))
+      getDerivation(premises, statement).map(_.toProofSteps.collect { case step: Step.AssertionOrExtraction => step.inference.name })
     }
 
     val pairEquality = Equals(OrderedPair(a, b), OrderedPair(c, d))

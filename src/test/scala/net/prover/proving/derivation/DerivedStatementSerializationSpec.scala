@@ -5,6 +5,7 @@ import net.prover.model.*
 import net.prover.model.TestDefinitions.{a, b, *}
 import net.prover.model.expressions.Statement
 import net.prover.model.proof.{Step, StepContext, SubstitutionContext}
+import net.prover.model.unwrapping.{DeductionUnwrapper, GeneralizationUnwrapper}
 import net.prover.proving.extraction.{AppliedExtraction, AppliedInferenceExtraction}
 import net.prover.proving.premiseFinding.DerivationFinder
 import net.prover.proving.rewrite.RewritePremise
@@ -35,7 +36,7 @@ class DerivedStatementSerializationSpec extends Specification with StepBuilderHe
     */
   def roundTrip(target: Statement, premises: Seq[Statement])(check: DerivedStatement => Result)(using VariableDefinitions): Result = {
     given outerStepContext: StepContext = createBaseStepContext(premises)
-    val derivation = DerivationFinder.findDerivationForUnwrappedStatement(target).get
+    val derivation = DerivationFinder.findDerivationForStatement(target).flatMap(_.toDerivedStatement).get
     val stepWithContext = createTargetStepWithContext(target)
     val premise = RecalculateReferences.updateRewritePremise(RewritePremise.Known(derivation), stepWithContext.stepContext, stepWithContext.proofWithContext).get._1
     (premise.serializedLines.mkString("\n") must not(contain("???"))) and
@@ -102,6 +103,34 @@ class DerivedStatementSerializationSpec extends Specification with StepBuilderHe
         }) and
           (derivation.primaryInference must beSome(FunctionFrom.deconstructionInference.summary))
       }
+    }
+
+    "round trip a derivation inside a generalization and a deduction" in {
+      val target = ForAllIn("x", b)(ElementOf(Apply(a, $), c))
+      val premises = Seq(Conjunction(Function(a), FunctionFrom(a, b, c)))
+      roundTrip(target, premises) { derivation =>
+        (derivation must beLike[DerivedStatement] {
+          case DerivedStatement.Wrapped(Seq(_: GeneralizationUnwrapper, _: DeductionUnwrapper), DerivedStatement.Composed(_, _)) => ok
+        }) and
+          (derivation.statement must beEqualTo(target)) and
+          (derivation.primaryInference must beSome(functionApplicationIsElementOfExplicitRange.summary)) and
+          (derivation.serializedLines.take(3) must beEqualTo(Seq("wrapped {", "  take x {", "    assume ∈ $0 t1 {"))) and
+          (derivation.toProofSteps must beStepsThatMakeValidAndCompleteTheorem(premises, target))
+      }
+    }
+
+    "round trip a derivation with a wrapped component" in {
+      // d ∈ b ∧ ∀x (x ∈ b → a(x) ∈ c), where the wrapped derivation is a component of a combination, so that steps
+      // after it in the same derivation must be referenced correctly
+      val wrappedTarget = ForAllIn("x", b)(ElementOf(Apply(a, $), c))
+      val premises = Seq(Conjunction(Function(a), FunctionFrom(a, b, c)), ElementOf(d, b))
+      given outerStepContext: StepContext = createBaseStepContext(premises)
+      val wrapped = DerivationFinder.findDerivationForStatement(wrappedTarget).flatMap(_.toDerivedStatement).get
+      given SubstitutionContext = outerStepContext
+      val derivation = DerivedStatement.Combined(
+        Seq(DerivedStatement.Known(ElementOf(d, b)), wrapped),
+        assertion(combineConjunction, Seq(ElementOf(d, b), wrappedTarget), Nil)(summon))
+      checkRoundTrip(derivation, premises)
     }
 
     "round trip an assertion" in {
