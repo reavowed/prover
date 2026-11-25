@@ -290,6 +290,8 @@ trait TestExpressionDefinitions extends TestVariableDefinitions {
   val IntegerAdditionDefinition = simpleTermDefinition("+", Nil, Format.default(0), Nil, Conjunction(BinaryOperation($), BinaryOperationOn($, Integers))).copy(disambiguator = Some("ℤ"))
   val IntegerAddition = DefinedTerm(Nil, IntegerAdditionDefinition)(Nil)
   val IntegerNegation = simpleTermDefinition("-", Seq(a), Format.default(1), Seq(ElementOf(a, Integers)), Conjunction(ElementOf($, Integers), Conjunction(Equals(addZ(a, $), toZ(Zero)), Equals(addZ($, a), toZ(Zero)))))
+  val IntegerSubtractionDefinition = simpleTermDefinition("-", Nil, Format.default(0), Nil, Conjunction(BinaryOperation($), BinaryOperationOn($, Integers))).copy(disambiguator = Some("ℤ"))
+  val IntegerSubtraction = DefinedTerm(Nil, IntegerSubtractionDefinition)(Nil)
   val IntegerMultiplicationDefinition = simpleTermDefinition("×", Nil, Format.default(0), Nil, Conjunction(BinaryOperation($), BinaryOperationOn($, Integers))).copy(disambiguator = Some("ℤ"))
   val IntegerMultiplication = DefinedTerm(Nil, IntegerMultiplicationDefinition)(Nil)
 
@@ -310,6 +312,7 @@ trait TestExpressionDefinitions extends TestVariableDefinitions {
   def toZ(t: Term) = Apply(IntegerEmbedding, t)
   def addZ(l: Term, r: Term) = Apply(IntegerAddition, Pair(l, r))
   def mulZ(l: Term, r: Term) = Apply(IntegerMultiplication, Pair(l, r))
+  def subZ(l: Term, r: Term) = Apply(IntegerSubtraction, Pair(l, r))
 }
 
 trait TestInferenceDefinitions extends TestExpressionDefinitions {
@@ -378,6 +381,7 @@ trait TestInferenceDefinitions extends TestExpressionDefinitions {
   val integerAdditionIsClosed = createInference("Integer Addition Is Closed", Seq(ElementOf(a, Integers), ElementOf(b, Integers)), ElementOf(addZ(a, b), Integers))
   val integerAdditionIsAssociative = createInference("Integer Addition Is Associative", Seq(ElementOf(a, Integers), ElementOf(b, Integers), ElementOf(c, Integers)), Equals(addZ(a, addZ(b, c)), addZ(addZ(a, b), c)))
   val integerAdditionIsCommutative = createInference("Integer Addition Is Commutative", Nil, Commutative(IntegerAddition))
+  val integerSubtraction = createInference("Integer Subtraction", Seq(ElementOf(a, Integers), ElementOf(b, Integers)), Equals(subZ(a, b), addZ(a, IntegerNegation(b))))
   val identityForIntegerAddition = createInference("Identity for Integer Addition", Seq(ElementOf(a, Integers)), Conjunction(Equals(addZ(a, toZ(Zero)), a), Equals(addZ(toZ(Zero), a), a)))
   val integerMultiplicationIsClosed = createInference("Integer Multiplication Is Closed", Seq(ElementOf(a, Integers), ElementOf(b, Integers)), ElementOf(mulZ(a, b), Integers))
   val integerMultiplicationIsAssociative = createInference("Integer Multiplication Is Associative", Seq(ElementOf(a, Integers), ElementOf(b, Integers), ElementOf(c, Integers)), Equals(mulZ(a, mulZ(b, c)), mulZ(mulZ(a, b), c)))
@@ -400,7 +404,7 @@ object TestDefinitions extends TestVariableDefinitions with TestExpressionDefini
       PairSet, Domain, Range, Relation, Function, FunctionFrom,
       UnaryOperation, UnaryOperationOn, BaseSet, BinaryOperation, BinaryOperationOn, Commutative, Distributive,
       NaturalsDefinition, Successor, ZeroDefinition, OneDefinition, AdditionDefinition, MultiplicationDefinition, Apply, LessThanDefinition,
-      IntegersDefinition, IntegerEmbeddingDefinition, IntegerAdditionDefinition, IntegerNegation, IntegerMultiplicationDefinition) ++
+      IntegersDefinition, IntegerEmbeddingDefinition, IntegerAdditionDefinition, IntegerNegation, IntegerSubtractionDefinition, IntegerMultiplicationDefinition) ++
     Seq(
       specification, valueForExistence, modusPonens, modusTollens, implicationIsTransitive,
       addDoubleNegation, removeDoubleNegation,
@@ -414,7 +418,7 @@ object TestDefinitions extends TestVariableDefinitions with TestExpressionDefini
       zeroIsANaturalNumber, oneIsANaturalNumber, successorOfNaturalIsNatural, additionIsClosed, additionIsAssociative, additionIsCommutative, zeroIsLeftIdentityForAddition, zeroIsRightIdentityForAddition,
       multiplicationIsAssociative, multiplicationIsCommutative, multiplicationDistributesOverAddition, oneIsIdentityForMultiplication, zeroIsAbsorberForMultiplication,
       orderingIsTransitive,
-      integerAdditionIsClosed, integerAdditionIsAssociative, integerAdditionIsCommutative, identityForIntegerAddition,
+      integerAdditionIsClosed, integerAdditionIsAssociative, integerAdditionIsCommutative, identityForIntegerAddition, integerSubtraction,
       integerMultiplicationIsClosed, integerMultiplicationIsAssociative, integerMultiplicationIsCommutative, integerMultiplicationDistributesOverAddition, identityForIntegerMultiplication, absorberForIntegerMultiplication, negationOfIntegerMultiplication) ++
     Seq(InfixRelationShorthand, NotElementOfShorthand, NotEqualShorthand))
 

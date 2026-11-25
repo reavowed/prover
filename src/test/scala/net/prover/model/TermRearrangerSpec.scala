@@ -128,6 +128,28 @@ class TermRearrangerSpec extends Specification with StepBuilderHelper {
     // ((a + -b) + -c) + b = a + -c - the cancelling pair isn't adjacent
     testReversableOperationMultipleWays("separated inverse cancellation", addZ, addZ(addZ(a, IntegerNegation(b)), IntegerNegation(c)), b, addZ(a, IntegerNegation(c)), Seq(a, b, c).map(ElementOf(_, Integers)))
 
+    testReversableOperationMultipleWays("subtraction cancellation", addZ, subZ(a, b), b, a, Seq(a, b).map(ElementOf(_, Integers)))
+    testReversableOperationMultipleWays("nested subtraction cancellation", addZ, subZ(subZ(a, b), c), b, subZ(a, c), Seq(a, b, c).map(ElementOf(_, Integers)))
+
+    "rearrange by unfolding subtraction directly" in {
+      testRearranging(Equals(subZ(a, b), addZ(a, IntegerNegation(b))), Seq(a, b).map(ElementOf(_, Integers)))
+    }
+
+    "rearrange by unfolding subtraction in each component" in {
+      // (a - b, a - c) = (((a - b) - c) + c, ((a - b) - c) + b)
+      testRearranging(
+        Equals(Pair(subZ(a, b), subZ(a, c)), Pair(addZ(subZ(subZ(a, b), c), c), addZ(subZ(subZ(a, b), c), b))),
+        Seq(a, b, c).map(ElementOf(_, Integers)))
+    }
+
+    "not unfold subtraction when it isn't needed" in {
+      val premises = Seq(a, b, c).map(ElementOf(_, Integers))
+      val statement = Equals(addZ(subZ(a, b), c), addZ(c, subZ(a, b)))
+      val step = rearrange(statement, premises)
+      step must beSome(beStepThatMakesValidAndCompleteTheorem(premises, statement))
+      step.get.serializedLines.mkString("\n") must not(contain(integerSubtraction.id))
+    }
+
     "rearrange using inverse with extraction" in {
       testRearranging(
         Equals(addZ(mulZ(a, b), mulZ(b, IntegerNegation(a))), toZ(Zero)),

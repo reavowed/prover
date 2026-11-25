@@ -498,7 +498,51 @@ case class TermRearranger[T <: Expression](
       result <- rearrangeUsingPremise(premiseLhs, premiseRhs)
     } yield result).headOption
 
-    rearrangeDirectly orElse rearrangeUsingPremises
+    // e.g. `(a - b) + b = a` by unfolding it to `(a + -b) + b = a`
+    def rearrangeByUnfoldingDerivedOperators: Option[Seq[RearrangementStep[T]]] = {
+      val (unfoldedLhs, lhsSteps) = unfoldDerivedOperators(baseLhs, mainWrapper, Direction.Forward)
+      val (unfoldedRhs, rhsSteps) = unfoldDerivedOperators(baseRhs, mainWrapper, Direction.Reverse)
+      if (lhsSteps.isEmpty && rhsSteps.isEmpty)
+        None
+      else
+        matchTrees(unfoldedLhs, unfoldedRhs).map(lhsSteps ++ _ ++ rhsSteps)
+    }
+
+    // Unfolding is a last resort, so that terms that can already be rearranged keep their simpler proofs
+    rearrangeDirectly orElse rearrangeUsingPremises orElse rearrangeByUnfoldingDerivedOperators
+  }
+
+  /**
+    * Rewrites each use of a derived operator in the term (e.g. `a - b`) using its base operator (`a + -b`), innermost
+    * first, looking through the operators that rearranging can see inside. Returns the unfolded term, and the steps from
+    * the term to it if the direction is forward, or from it back to the term if the direction is reverse.
+    */
+  private def unfoldDerivedOperators(term: Term, wrapper: Wrapper[Term, T], direction: Direction): (Term, Seq[RearrangementStep[T]]) = {
+    def unfoldBinary(operator: BinaryOperator, left: Term, right: Term): (Term, Term, Seq[RearrangementStep[T]]) = {
+      val (unfoldedLeft, leftSteps) = unfoldDerivedOperators(left, wrapper.insert(operator(_, right)(_)), direction)
+      val (unfoldedRight, rightSteps) = unfoldDerivedOperators(right, wrapper.insert(operator(unfoldedLeft, _)(_)), direction)
+      (unfoldedLeft, unfoldedRight, direction.concat(leftSteps, rightSteps))
+    }
+    def byDerivedOperator = provingContext.derivedOperators.mapFind { derivedOperator =>
+      for {
+        (left, right) <- derivedOperator.operator.unapply(term)
+        (unfoldedLeft, unfoldedRight, innerSteps) = unfoldBinary(derivedOperator.operator, left, right)
+        definitionStep <- derivedOperator.rearrangementStep(unfoldedLeft, unfoldedRight, direction, wrapper, expansion, reversal)
+      } yield (derivedOperator.result(unfoldedLeft, unfoldedRight), direction.append(innerSteps, definitionStep))
+    }
+    def byRearrangeableOperator = provingContext.rearrangeableOperators.mapFind { rearrangeableOperator =>
+      rearrangeableOperator.unapply(term).map { case (left, right) =>
+        val (unfoldedLeft, unfoldedRight, innerSteps) = unfoldBinary(rearrangeableOperator.operator, left, right)
+        (rearrangeableOperator(unfoldedLeft, unfoldedRight), innerSteps)
+      }
+    }
+    def byUnaryOperator = provingContext.unaryOperators.mapFind { unaryOperator =>
+      unaryOperator.unapply(term).map { inner =>
+        val (unfoldedInner, innerSteps) = unfoldDerivedOperators(inner, wrapper.insert(unaryOperator(_)(_)), direction)
+        (unaryOperator(unfoldedInner), innerSteps)
+      }
+    }
+    byDerivedOperator orElse byRearrangeableOperator orElse byUnaryOperator getOrElse (term, Nil)
   }
 }
 

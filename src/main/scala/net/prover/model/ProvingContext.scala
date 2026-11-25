@@ -108,6 +108,7 @@ case class ProvingContext(availableEntries: AvailableEntries, private val defini
     implicit val allowableRightDistributivity: Allowable[RightDistributivity] = allowableProduct[RightDistributivity]
     implicit val allowableLeftOperatorExtraction: Allowable[LeftOperatorExtraction] = allowableProduct[LeftOperatorExtraction]
     implicit val allowableRightOperatorExtraction: Allowable[RightOperatorExtraction] = allowableProduct[RightOperatorExtraction]
+    implicit val allowableDerivedOperatorDefinition: Allowable[DerivedOperatorDefinition] = allowableProduct[DerivedOperatorDefinition]
 
     implicit val allowableDeductionEliminationInference: Allowable[DeductionEliminationInference] = allowableProduct[DeductionEliminationInference]
     implicit val allowableSpecificationInference: Allowable[SpecificationInference] = allowableProduct[SpecificationInference]
@@ -234,6 +235,7 @@ case class ProvingContext(availableEntries: AvailableEntries, private val defini
   }
   lazy val leftOperatorExtractions: Seq[LeftOperatorExtraction] = filter(definitions.leftOperatorExtractions)
   lazy val rightOperatorExtractions: Seq[RightOperatorExtraction] = filter(definitions.rightOperatorExtractions)
+  lazy val derivedOperators: Seq[DerivedOperatorDefinition] = filter(definitions.derivedOperators)
 
   lazy val premiseRelationSimplificationInferences: Map[BinaryRelation, Seq[PremiseRelationSimplificationInference]] = filter(definitions.premiseRelationSimplificationInferences)
   lazy val relationRewriteInferences: Seq[RelationRewriteInference] = filter(definitions.relationRewriteInferences)

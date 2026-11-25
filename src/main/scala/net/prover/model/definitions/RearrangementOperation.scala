@@ -161,3 +161,12 @@ case class RightOperatorExtraction(unaryOperator: UnaryOperator, binaryOperator:
   override def source(a: Term, b: Term)(implicit substitutionContext: SubstitutionContext): Term = binaryOperator(a, unaryOperator(b))
   override def result(a: Term, b: Term)(implicit substitutionContext: SubstitutionContext): Term = unaryOperator(binaryOperator(a, b))
 }
+
+/**
+  * The definition of a binary operator in terms of a rearrangeable operator and its inverse - e.g. `a - b = a + -b` from
+  * "Integer Subtraction" - which lets terms using it be unfolded so that they can be rearranged.
+  */
+case class DerivedOperatorDefinition(operator: BinaryOperator, baseOperator: RearrangeableOperator, inverseOperator: UnaryOperator, rearrangementInference: RearrangementInference) extends RearrangementOperation.Binary {
+  override def source(a: Term, b: Term)(implicit substitutionContext: SubstitutionContext): Term = operator(a, b)
+  override def result(a: Term, b: Term)(implicit substitutionContext: SubstitutionContext): Term = baseOperator(a, inverseOperator(b))
+}

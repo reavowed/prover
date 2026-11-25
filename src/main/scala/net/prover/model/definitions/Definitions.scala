@@ -360,6 +360,21 @@ case class Definitions(allAvailableEntries: AvailableEntries) {
       ) <- equality.unapply(inferenceExtraction.conclusion)
     } yield RightOperatorExtraction(unaryOperator, binaryOperator, inferenceExtraction)
   }
+  lazy val derivedOperators: Seq[DerivedOperatorDefinition] = {
+    implicit val substitutionContext = SubstitutionContext.outsideProof
+    (for {
+      equality <- equalityOption.toSeq
+      baseOperator <- rearrangeableOperators
+      inverse <- baseOperator.inverse.toSeq
+      inverseOperator = inverse.inverseOperator
+      inferenceExtraction <- rearrangementInferences
+      (lhs, rhs) <- equality.unapply(inferenceExtraction.conclusion).toSeq
+      if ExpressionUtils.getCombinationOfSimpleTermVariables(lhs).contains(Seq(0, 1))
+      operator = BinaryOperator(lhs)
+      if operator != baseOperator.operator
+      if rhs == baseOperator(TermVariable(0, Nil), inverseOperator(TermVariable(1, Nil)))
+    } yield DerivedOperatorDefinition(operator, baseOperator, inverseOperator, inferenceExtraction)).distinctBy(_.operator)
+  }
 
   def getPossiblePremiseDesimplifications(premise: Statement): Seq[DerivedPremise] = {
     implicit val substitutionContext = SubstitutionContext.outsideProof
