@@ -382,6 +382,8 @@ trait TestInferenceDefinitions extends TestExpressionDefinitions {
   val integerAdditionIsAssociative = createInference("Integer Addition Is Associative", Seq(ElementOf(a, Integers), ElementOf(b, Integers), ElementOf(c, Integers)), Equals(addZ(a, addZ(b, c)), addZ(addZ(a, b), c)))
   val integerAdditionIsCommutative = createInference("Integer Addition Is Commutative", Nil, Commutative(IntegerAddition))
   val integerSubtraction = createInference("Integer Subtraction", Seq(ElementOf(a, Integers), ElementOf(b, Integers)), Equals(subZ(a, b), addZ(a, IntegerNegation(b))))
+  val negationOfIntegerAddition = createInference("Negation of Integer Addition", Seq(ElementOf(a, Integers), ElementOf(b, Integers)), Equals(IntegerNegation(addZ(a, b)), addZ(IntegerNegation(a), IntegerNegation(b))))
+  val integerEqualsDoubleNegative = createInference("Integer Equals Double Negative", Seq(ElementOf(a, Integers)), Equals(a, IntegerNegation(IntegerNegation(a))))
   val identityForIntegerAddition = createInference("Identity for Integer Addition", Seq(ElementOf(a, Integers)), Conjunction(Equals(addZ(a, toZ(Zero)), a), Equals(addZ(toZ(Zero), a), a)))
   val integerMultiplicationIsClosed = createInference("Integer Multiplication Is Closed", Seq(ElementOf(a, Integers), ElementOf(b, Integers)), ElementOf(mulZ(a, b), Integers))
   val integerMultiplicationIsAssociative = createInference("Integer Multiplication Is Associative", Seq(ElementOf(a, Integers), ElementOf(b, Integers), ElementOf(c, Integers)), Equals(mulZ(a, mulZ(b, c)), mulZ(mulZ(a, b), c)))
@@ -418,7 +420,7 @@ object TestDefinitions extends TestVariableDefinitions with TestExpressionDefini
       zeroIsANaturalNumber, oneIsANaturalNumber, successorOfNaturalIsNatural, additionIsClosed, additionIsAssociative, additionIsCommutative, zeroIsLeftIdentityForAddition, zeroIsRightIdentityForAddition,
       multiplicationIsAssociative, multiplicationIsCommutative, multiplicationDistributesOverAddition, oneIsIdentityForMultiplication, zeroIsAbsorberForMultiplication,
       orderingIsTransitive,
-      integerAdditionIsClosed, integerAdditionIsAssociative, integerAdditionIsCommutative, identityForIntegerAddition, integerSubtraction,
+      integerAdditionIsClosed, integerAdditionIsAssociative, integerAdditionIsCommutative, identityForIntegerAddition, integerSubtraction, negationOfIntegerAddition, integerEqualsDoubleNegative,
       integerMultiplicationIsClosed, integerMultiplicationIsAssociative, integerMultiplicationIsCommutative, integerMultiplicationDistributesOverAddition, identityForIntegerMultiplication, absorberForIntegerMultiplication, negationOfIntegerMultiplication) ++
     Seq(InfixRelationShorthand, NotElementOfShorthand, NotEqualShorthand))
 

@@ -360,6 +360,40 @@ case class Definitions(allAvailableEntries: AvailableEntries) {
       ) <- equality.unapply(inferenceExtraction.conclusion)
     } yield RightOperatorExtraction(unaryOperator, binaryOperator, inferenceExtraction)
   }
+  lazy val inverseDistributivities: Seq[InverseDistributivity] = {
+    implicit val substitutionContext = SubstitutionContext.outsideProof
+    (for {
+      equality <- equalityOption.toSeq
+      rearrangeableOperator <- rearrangeableOperators
+      binaryOperator = rearrangeableOperator.operator
+      inverse <- rearrangeableOperator.inverse.toSeq
+      unaryOperator = inverse.inverseOperator
+      inferenceExtraction <- rearrangementInferences
+      case (
+        unaryOperator(binaryOperator(TermVariable(0, Nil), TermVariable(1, Nil))),
+        binaryOperator(unaryOperator(TermVariable(0, Nil)), unaryOperator(TermVariable(1, Nil)))
+      ) <- equality.unapply(inferenceExtraction.conclusion)
+    } yield InverseDistributivity(unaryOperator, rearrangeableOperator, inferenceExtraction)).distinctBy(d => (d.inverseOperator, d.operator))
+  }
+  lazy val doubleInverses: Seq[DoubleInverse] = {
+    implicit val substitutionContext = SubstitutionContext.outsideProof
+    val all = for {
+      equality <- equalityOption.toSeq
+      unaryOperator <- unaryOperators
+      inferenceExtraction <- rearrangementInferences
+      (lhs, rhs) <- equality.unapply(inferenceExtraction.conclusion).toSeq
+      doubleInverse <- (lhs, rhs) match {
+        case (unaryOperator(unaryOperator(TermVariable(0, Nil))), TermVariable(0, Nil)) =>
+          Some(DoubleInverse(unaryOperator, inferenceExtraction, isStatedAsIntroduction = false))
+        case (TermVariable(0, Nil), unaryOperator(unaryOperator(TermVariable(0, Nil)))) =>
+          Some(DoubleInverse(unaryOperator, inferenceExtraction, isStatedAsIntroduction = true))
+        case _ =>
+          None
+      }
+    } yield doubleInverse
+    // Prefer an inference that removes the double inverse directly
+    all.sortBy(_.isStatedAsIntroduction).distinctBy(_.inverseOperator)
+  }
   lazy val derivedOperators: Seq[DerivedOperatorDefinition] = {
     implicit val substitutionContext = SubstitutionContext.outsideProof
     (for {

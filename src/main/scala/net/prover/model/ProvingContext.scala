@@ -57,6 +57,7 @@ case class ProvingContext(availableEntries: AvailableEntries, private val defini
     implicit val allowableTypeLikeStatement: AlwaysAllowable[TypeLikeStatement] = alwaysAllowable
     implicit val alwaysAllowableString: AlwaysAllowable[String] = alwaysAllowable
     implicit val alwaysAllowableInt: AlwaysAllowable[Int] = alwaysAllowable
+    implicit val alwaysAllowableBoolean: AlwaysAllowable[Boolean] = alwaysAllowable
     implicit val alwaysAllowableDirection: AlwaysAllowable[Direction] = alwaysAllowable
     implicit val alwaysAllowablePossibleSubstitutions: AlwaysAllowable[Substitutions.Possible] = alwaysAllowable
     implicit val alwaysAllowableVariableTracker: AlwaysAllowable[VariableTracker] = alwaysAllowable
@@ -109,6 +110,8 @@ case class ProvingContext(availableEntries: AvailableEntries, private val defini
     implicit val allowableLeftOperatorExtraction: Allowable[LeftOperatorExtraction] = allowableProduct[LeftOperatorExtraction]
     implicit val allowableRightOperatorExtraction: Allowable[RightOperatorExtraction] = allowableProduct[RightOperatorExtraction]
     implicit val allowableDerivedOperatorDefinition: Allowable[DerivedOperatorDefinition] = allowableProduct[DerivedOperatorDefinition]
+    implicit val allowableInverseDistributivity: Allowable[InverseDistributivity] = allowableProduct[InverseDistributivity]
+    implicit val allowableDoubleInverse: Allowable[DoubleInverse] = allowableProduct[DoubleInverse]
 
     implicit val allowableDeductionEliminationInference: Allowable[DeductionEliminationInference] = allowableProduct[DeductionEliminationInference]
     implicit val allowableSpecificationInference: Allowable[SpecificationInference] = allowableProduct[SpecificationInference]
@@ -236,6 +239,8 @@ case class ProvingContext(availableEntries: AvailableEntries, private val defini
   lazy val leftOperatorExtractions: Seq[LeftOperatorExtraction] = filter(definitions.leftOperatorExtractions)
   lazy val rightOperatorExtractions: Seq[RightOperatorExtraction] = filter(definitions.rightOperatorExtractions)
   lazy val derivedOperators: Seq[DerivedOperatorDefinition] = filter(definitions.derivedOperators)
+  lazy val inverseDistributivities: Seq[InverseDistributivity] = filter(definitions.inverseDistributivities)
+  lazy val doubleInverses: Seq[DoubleInverse] = filter(definitions.doubleInverses)
 
   lazy val premiseRelationSimplificationInferences: Map[BinaryRelation, Seq[PremiseRelationSimplificationInference]] = filter(definitions.premiseRelationSimplificationInferences)
   lazy val relationRewriteInferences: Seq[RelationRewriteInference] = filter(definitions.relationRewriteInferences)

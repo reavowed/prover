@@ -181,7 +181,15 @@ case class TermRearranger[T <: Expression](
         (innerResult, innerSteps) <- pullTargetInBaseWithoutSplitting(BinaryOperatorTree(baseInner.operator, baseInner.left, UnaryOperatorTree(base.operator, baseInner.right)), baseDeconstruction, target, operator, stepDirection, pullDirection)
         extractionStep <- extraction.rearrangementStep(baseInner.left, baseInner.right, stepDirection.reverse, getWrapper(baseDeconstruction), expansion, reversal)
       } yield (innerResult, stepDirection.prepend(extractionStep, innerSteps))
-      pushLeft orElse pushRight
+      // -(a + b) to -a + -b
+      def pushInside = for {
+        base <- base.asOptionalInstanceOf[UnaryOperatorTree]
+        baseInner <- base.inner.asOptionalInstanceOf[BinaryOperatorTree]
+        distributivity <- provingContext.inverseDistributivities.find(d => d.inverseOperator == base.operator && d.operator == baseInner.operator)
+        (innerResult, innerSteps) <- pullTargetInBaseWithoutSplitting(BinaryOperatorTree(baseInner.operator, UnaryOperatorTree(base.operator, baseInner.left), UnaryOperatorTree(base.operator, baseInner.right)), baseDeconstruction, target, operator, stepDirection, pullDirection)
+        distributivityStep <- distributivity.rearrangementStep(baseInner.left, baseInner.right, stepDirection, getWrapper(baseDeconstruction), expansion, reversal)
+      } yield (innerResult, stepDirection.prepend(distributivityStep, innerSteps))
+      pushLeft orElse pushRight orElse pushInside
     }
     withoutCommuting orElse byCommuting orElse byDistributing orElse byPushingUnaryOperator
   }
@@ -245,7 +253,33 @@ case class TermRearranger[T <: Expression](
       extractionStep <- extraction.rearrangementStep(tree.left, innerResult, direction, getWrapper(deconstruction), expansion, reversal)
     } yield (BinaryOperatorTree(tree.operator, tree.left, innerResult), direction.append(innerSteps, extractionStep))
 
-    direct ++ extractLeft ++ extractRight
+    // -a + -b to -(a + b)
+    def extractFromBoth = for {
+      tree <- tree.asOptionalInstanceOf[BinaryOperatorTree].toSeq
+      distributivity <- provingContext.inverseDistributivities.find(d => d.inverseOperator == unaryOperator && d.operator == tree.operator).iterator
+      (leftResult, leftSteps) <- extractUnaryOperator(tree.left, unaryOperator, deconstruction :+ RightBinaryDeconstructionStep(tree), direction)
+      (rightResult, rightSteps) <- extractUnaryOperator(tree.right, unaryOperator, deconstruction :+ LeftBinaryDeconstructionStep(tree.operator, UnaryOperatorTree(unaryOperator, leftResult)), direction)
+      distributivityStep <- distributivity.rearrangementStep(leftResult, rightResult, direction.reverse, getWrapper(deconstruction), expansion, reversal)
+    } yield (BinaryOperatorTree(tree.operator, leftResult, rightResult), direction.append(direction.concat(leftSteps, rightSteps), distributivityStep))
+
+    // a to --a, so that -a can be extracted - only as a last resort, as it applies to everything
+    def byIntroducingDoubleInverse = for {
+      doubleInverse <- provingContext.doubleInverses.find(_.inverseOperator == unaryOperator).toSeq
+      introductionStep <- doubleInverse.removalStep(tree, direction.reverse, getWrapper(deconstruction), expansion, reversal).toSeq
+    } yield (UnaryOperatorTree(unaryOperator, tree), Seq(introductionStep))
+
+    val extractions = direct ++ extractLeft ++ extractRight ++ extractFromBoth
+    if (extractions.nonEmpty) extractions else byIntroducingDoubleInverse
+  }
+
+  /** `--a` to `a` if the direction is forward, or `a` to `--a` if it's reverse. */
+  private def removeDoubleInverse(tree: OperatorTree, deconstruction: Seq[DeconstructionStep], direction: Direction): Option[(OperatorTree, Seq[RearrangementStep[T]])] = {
+    for {
+      case UnaryOperatorTree(outerOperator, UnaryOperatorTree(innerOperator, inner)) <- tree.asOptionalInstanceOf[UnaryOperatorTree]
+      if outerOperator == innerOperator
+      doubleInverse <- provingContext.doubleInverses.find(_.inverseOperator == outerOperator)
+      removalStep <- doubleInverse.removalStep(inner, direction, getWrapper(deconstruction), expansion, reversal)
+    } yield (inner, Seq(removalStep))
   }
   
   private def removeLeftmostInverse(tree: BinaryOperatorTree, deconstruction: Seq[DeconstructionStep], stepDirection: Direction): Option[(OperatorTree, Seq[RearrangementStep[T]])] = {
@@ -453,15 +487,27 @@ case class TermRearranger[T <: Expression](
       Some(Nil)
     else if (base.canonicalForm != target.canonicalForm)
       None
-    else target match {
-      case target: Leaf =>
-        matchTreeWithLeafTarget(base, target, deconstruction)
-      case target: UnaryOperatorTree =>
-        matchTreeWithUnaryTarget(base, target, deconstruction)
-      case target: BinaryOperatorTree =>
-        matchTreeWithBinaryTarget(base, target, deconstruction, Nil)
-      case _ =>
-        None
+    else {
+      // Cancel any double inverse at the top of either side first, as canonical forms ignore them
+      def byRemovingDoubleInverseFromBase = for {
+        (simplifiedBase, removalSteps) <- removeDoubleInverse(base, deconstruction, Direction.Forward)
+        innerSteps <- matchTrees(simplifiedBase, target, deconstruction)
+      } yield removalSteps ++ innerSteps
+      def byRemovingDoubleInverseFromTarget = for {
+        (simplifiedTarget, removalSteps) <- removeDoubleInverse(target, deconstruction, Direction.Reverse)
+        innerSteps <- matchTrees(base, simplifiedTarget, deconstruction)
+      } yield innerSteps ++ removalSteps
+      def byTargetType = target match {
+        case target: Leaf =>
+          matchTreeWithLeafTarget(base, target, deconstruction)
+        case target: UnaryOperatorTree =>
+          matchTreeWithUnaryTarget(base, target, deconstruction)
+        case target: BinaryOperatorTree =>
+          matchTreeWithBinaryTarget(base, target, deconstruction, Nil)
+        case _ =>
+          None
+      }
+      byRemovingDoubleInverseFromBase orElse byRemovingDoubleInverseFromTarget orElse byTargetType
     }
   }
 

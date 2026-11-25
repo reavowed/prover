@@ -187,6 +187,27 @@ class TermRearrangerSpec extends Specification with StepBuilderHelper {
       testRearranging(Equals(mulZ(a, IntegerNegation(mulZ(b, c))), IntegerNegation(mulZ(mulZ(a, b), c))), Seq(a, b, c).map(ElementOf(_, Integers)))
     }
 
+    def testRearrangingBothWays(description: String, lhs: Term, rhs: Term, premises: Seq[Statement]): Unit = {
+      s"rearrange $description forwards" in { testRearranging(Equals(lhs, rhs), premises) }
+      s"rearrange $description backwards" in { testRearranging(Equals(rhs, lhs), premises) }
+    }
+    val integerPremises = Seq(a, b, c, d, e).map(ElementOf(_, Integers))
+
+    // -(a + b) = -b + -a
+    testRearrangingBothWays("a negated sum", IntegerNegation(addZ(a, b)), addZ(IntegerNegation(b), IntegerNegation(a)), integerPremises)
+    // a + -(b + c) = -c + (a + -b)
+    testRearrangingBothWays("a negated sum inside a sum", addZ(a, IntegerNegation(addZ(b, c))), addZ(IntegerNegation(c), addZ(a, IntegerNegation(b))), integerPremises)
+    // --a = a
+    testRearrangingBothWays("a double negation", IntegerNegation(IntegerNegation(a)), a, integerPremises)
+    // -(a + -b) = b + -a
+    testRearrangingBothWays("a negated sum containing a negation", IntegerNegation(addZ(a, IntegerNegation(b))), addZ(b, IntegerNegation(a)), integerPremises)
+    // a - c(ad + be) = a(1 - cd) + b(-(ce)), as in Bezout's Lemma
+    testRearrangingBothWays(
+      "a negated product of a sum",
+      subZ(a, mulZ(c, addZ(mulZ(a, d), mulZ(b, e)))),
+      addZ(mulZ(a, subZ(toZ(One), mulZ(c, d))), mulZ(b, IntegerNegation(mulZ(c, e)))),
+      integerPremises)
+
     "rearrange using inverse with extraction" in {
       testRearranging(
         Equals(addZ(mulZ(a, b), mulZ(b, IntegerNegation(a))), toZ(Zero)),

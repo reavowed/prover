@@ -59,7 +59,18 @@ case class Leaf(rootTerm: Term) extends OperatorTree {
 }
 case class UnaryOperatorTree(operator: UnaryOperator, inner: OperatorTree)(implicit val substitutionContext: SubstitutionContext) extends OperatorTree {
   def term: Term = operator(inner.term)
-  override def canonicalForm(implicit provingContext: ProvingContext): OperatorTree = this.copy(inner = inner.canonicalForm)
+  override def canonicalForm(implicit provingContext: ProvingContext): OperatorTree = {
+    inner.canonicalForm match {
+      // --a = a
+      case UnaryOperatorTree(`operator`, innerInner) if provingContext.doubleInverses.exists(_.inverseOperator == operator) =>
+        innerInner
+      // -(a + b) = -a + -b
+      case BinaryOperatorTree(innerOperator, left, right) if provingContext.inverseDistributivities.exists(d => d.inverseOperator == operator && d.operator == innerOperator) =>
+        BinaryOperatorTree(innerOperator, UnaryOperatorTree(operator, left), UnaryOperatorTree(operator, right)).canonicalForm
+      case canonicalInner =>
+        this.copy(inner = canonicalInner)
+    }
+  }
 }
 case class BinaryOperatorTree(operator: RearrangeableOperator, left: OperatorTree, right: OperatorTree)(implicit val substitutionContext: SubstitutionContext) extends OperatorTree {
   def term: Term = operator(left.term, right.term)
@@ -127,7 +138,8 @@ case class BinaryOperatorTree(operator: RearrangeableOperator, left: OperatorTre
         if (unaryOperators.exists(_._2 > 0)) rebuiltTree.canonicalForm else rebuiltTree
       }
       unaryOperators.foldLeft(baseOperatorTree) { case (operatorTree, (unaryOperator, count)) =>
-        (1 to count).foldLeft(operatorTree) { case (operatorTree, _) => UnaryOperatorTree(unaryOperator, operatorTree)}
+        // Canonicalised so that pairs of extracted inverses cancel, e.g. `-a × -b` to `a × b`
+        (1 to count).foldLeft(operatorTree) { case (operatorTree, _) => UnaryOperatorTree(unaryOperator, operatorTree).canonicalForm }
       }
     }
   }

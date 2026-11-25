@@ -162,6 +162,26 @@ case class RightOperatorExtraction(unaryOperator: UnaryOperator, binaryOperator:
   override def result(a: Term, b: Term)(implicit substitutionContext: SubstitutionContext): Term = unaryOperator(binaryOperator(a, b))
 }
 
+/** The inverse of a combination being the combination of the inverses - e.g. `-(a + b) = -a + -b`. */
+case class InverseDistributivity(inverseOperator: UnaryOperator, operator: RearrangeableOperator, rearrangementInference: RearrangementInference) extends RearrangementOperation.Binary {
+  override def source(a: Term, b: Term)(implicit substitutionContext: SubstitutionContext): Term = inverseOperator(operator(a, b))
+  override def result(a: Term, b: Term)(implicit substitutionContext: SubstitutionContext): Term = operator(inverseOperator(a), inverseOperator(b))
+}
+
+/**
+  * An inverse of an inverse cancelling out - e.g. `--a = a`. The inference may state it either way round (e.g.
+  * "Integer Equals Double Negative" states `a = --a`), so the steps that remove the double inverse are given by
+  * [[removalStep]].
+  */
+case class DoubleInverse(inverseOperator: UnaryOperator, rearrangementInference: RearrangementInference, isStatedAsIntroduction: Boolean) extends RearrangementOperation.Unary {
+  override def source(a: Term)(implicit substitutionContext: SubstitutionContext): Term = if (isStatedAsIntroduction) a else inverseOperator(inverseOperator(a))
+  override def result(a: Term)(implicit substitutionContext: SubstitutionContext): Term = if (isStatedAsIntroduction) inverseOperator(inverseOperator(a)) else a
+  /** The step from `--a` to `a` if the direction is forward, or from `a` to `--a` if it's reverse. */
+  def removalStep[T <: Expression](a: Term, direction: Direction, wrapper: Wrapper[Term, T], expansion: Expansion[T], reversal: Reversal[T])(implicit stepProvingContext: StepProvingContext): Option[RearrangementStep[T]] = {
+    rearrangementStep(a, if (isStatedAsIntroduction) direction.reverse else direction, wrapper, expansion, reversal)
+  }
+}
+
 /**
   * The definition of a binary operator in terms of a rearrangeable operator and its inverse - e.g. `a - b = a + -b` from
   * "Integer Subtraction" - which lets terms using it be unfolded so that they can be rearranged.
