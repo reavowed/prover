@@ -16,15 +16,6 @@ conclusion ∀ a_1 → ∈ $0 ℕ ∀ b_1 → ∈ $0 ℕ ∀ a_2 → ∈ $0 ℕ 
 theorem +_ℤ is a binary operation on ℤ
 conclusion ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ
 
-theorem +_ℤ is a function
-conclusion ∧ function +ℤ functionFrom +ℤ product ℤ ℤ ℤ
-
-theorem Addition Is Closed on the Integers
-termVariables(a 0, b 0)
-premise ∈ t0 ℤ
-premise ∈ t1 ℤ
-conclusion ∈ apply +ℤ orderedPair t0 t1 ℤ
-
 theorem Integer Addition on Equivalence Classes
 termVariables(a 0, b 0, c 0, d 0)
 premise ∈ t0 ℕ
@@ -86,3 +77,4 @@ conclusion ↔ ∈ orderedPair t0 t1 <ℤ ∈ orderedPair apply +ℤ orderedPair
 
 theorem Integers Are a Commutative Group under Addition
 conclusion ∧ group ℤ +ℤ commutativeGroup ℤ +ℤ
+ignored

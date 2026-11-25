@@ -22,11 +22,18 @@ termVariables(a 0)
 premise ∈ t0 ℤ
 conclusion = t0 negatedZ negatedZ t0
 
-theorem Integer Negation Is Unique
+theorem Integer Negation Is Injective
 termVariables(a 0, b 0)
 premise ∈ t0 ℤ
 premise ∈ t1 ℤ
 conclusion ↔ = negatedZ t0 negatedZ t1 = t0 t1
+
+theorem Negatives are Unique
+termVariables(a 0, b 0)
+premise ∈ t0 ℤ
+premise ∈ t1 ℤ
+premise = apply +ℤ orderedPair t0 t1 apply ⍳_ℤ 0ℕ
+conclusion = t0 negatedZ t1
 
 theorem Negation of Positive Integer Is Negative
 termVariables(a 0)
