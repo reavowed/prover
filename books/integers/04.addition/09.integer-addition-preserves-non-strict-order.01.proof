@@ -6,15 +6,49 @@ inferenceExtraction {
   prove ∧ ↔ = apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2 = t0 t1 ↔ = apply +ℤ orderedPair t2 t0 apply +ℤ orderedPair t2 t1 = t0 t1 178c70bf3136f9718ba1e6365248bc4ab5f515fc7c3ce6211e420a928891961c () (t0, t1, t2) p0 p1 p2
   prove ↔ = apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2 = t0 t1 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (↔ = apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2 = t0 t1, ↔ = apply +ℤ orderedPair t2 t0 apply +ℤ orderedPair t2 t1 = t0 t1) () 1.0
 }
-elided a351f2eba1b34cef3b7a90d73badb9db49ac88b59034352ce7ee8d101220d4f8 {
-  prove ∈ apply +ℤ orderedPair t0 t2 ℤ 1faaa0acb059e2369a770c7f110bd989b4ffe81e3c4b42f7b8a012bf251f2db8 () (t0, t2) p0 p2
-  prove ∈ apply +ℤ orderedPair t1 t2 ℤ 1faaa0acb059e2369a770c7f110bd989b4ffe81e3c4b42f7b8a012bf251f2db8 () (t1, t2) p1 p2
+inferenceWithPremiseDerivations {
+  composed {
+    asserted {
+      inferenceExtraction {
+        prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+        deconstruction {
+          prove ∧ function +ℤ functionFrom +ℤ product ℤ ℤ ℤ f0eafa8dba0de6cbdca2a9f36d832cba2f92bd0ae48df25a013f7099af97e983 () (+ℤ, ℤ) 2.0.0
+        }
+      }
+    }
+    composed {
+      known ∈ t0 ℤ
+      known ∈ t2 ℤ
+      prove ∈ orderedPair t0 t2 product ℤ ℤ 3983cfbab853e4ac07fdadf0b3ef348485c84f8649c119dd45bbaa849af44c7b () (t0, ℤ, t2, ℤ) p0 p2
+    }
+    inferenceExtraction {
+      prove ∈ apply +ℤ orderedPair t0 t2 ℤ 5565cf3b6aaa18ace381f021cc46cc1327bf2c32e1dbcb5e70e2725f02d78e43 () (+ℤ, product ℤ ℤ, ℤ, orderedPair t0 t2) 2.0 2.1
+    }
+  }
+  composed {
+    asserted {
+      inferenceExtraction {
+        prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+        deconstruction {
+          prove ∧ function +ℤ functionFrom +ℤ product ℤ ℤ ℤ f0eafa8dba0de6cbdca2a9f36d832cba2f92bd0ae48df25a013f7099af97e983 () (+ℤ, ℤ) 2.3.0
+        }
+      }
+    }
+    composed {
+      known ∈ t1 ℤ
+      known ∈ t2 ℤ
+      prove ∈ orderedPair t1 t2 product ℤ ℤ 3983cfbab853e4ac07fdadf0b3ef348485c84f8649c119dd45bbaa849af44c7b () (t1, ℤ, t2, ℤ) p1 p2
+    }
+    inferenceExtraction {
+      prove ∈ apply +ℤ orderedPair t1 t2 ℤ 5565cf3b6aaa18ace381f021cc46cc1327bf2c32e1dbcb5e70e2725f02d78e43 () (+ℤ, product ℤ ℤ, ℤ, orderedPair t1 t2) 2.3 2.4
+    }
+  }
   inferenceExtraction {
     prove ∀ a → ∈ $0 ℤ ∀ b → ∈ $0 ℤ ↔ ∈ orderedPair $$0 $0 ≤ℤ ∨ ∈ orderedPair $$0 $0 <ℤ = $$0 $0 a351f2eba1b34cef3b7a90d73badb9db49ac88b59034352ce7ee8d101220d4f8 () ()
-    prove → ∈ apply +ℤ orderedPair t0 t2 ℤ ∀ b → ∈ $0 ℤ ↔ ∈ orderedPair apply +ℤ orderedPair t0 t2 $0 ≤ℤ ∨ ∈ orderedPair apply +ℤ orderedPair t0 t2 $0 <ℤ = apply +ℤ orderedPair t0 t2 $0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $0 ℤ ∀ b → ∈ $0 ℤ ↔ ∈ orderedPair $$0 $0 ≤ℤ ∨ ∈ orderedPair $$0 $0 <ℤ = $$0 $0) (apply +ℤ orderedPair t0 t2) 2.2.0
-    prove ∀ b → ∈ $0 ℤ ↔ ∈ orderedPair apply +ℤ orderedPair t0 t2 $0 ≤ℤ ∨ ∈ orderedPair apply +ℤ orderedPair t0 t2 $0 <ℤ = apply +ℤ orderedPair t0 t2 $0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ apply +ℤ orderedPair t0 t2 ℤ, ∀ b → ∈ $0 ℤ ↔ ∈ orderedPair apply +ℤ orderedPair t0 t2 $0 ≤ℤ ∨ ∈ orderedPair apply +ℤ orderedPair t0 t2 $0 <ℤ = apply +ℤ orderedPair t0 t2 $0) () 2.2.1 2.0
-    prove → ∈ apply +ℤ orderedPair t1 t2 ℤ ↔ ∈ orderedPair apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2 ≤ℤ ∨ ∈ orderedPair apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2 <ℤ = apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $0 ℤ ↔ ∈ orderedPair apply +ℤ orderedPair t0 t2 $0 ≤ℤ ∨ ∈ orderedPair apply +ℤ orderedPair t0 t2 $0 <ℤ = apply +ℤ orderedPair t0 t2 $0) (apply +ℤ orderedPair t1 t2) 2.2.2
-    prove ↔ ∈ orderedPair apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2 ≤ℤ ∨ ∈ orderedPair apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2 <ℤ = apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ apply +ℤ orderedPair t1 t2 ℤ, ↔ ∈ orderedPair apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2 ≤ℤ ∨ ∈ orderedPair apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2 <ℤ = apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2) () 2.2.3 2.1
+    prove → ∈ apply +ℤ orderedPair t0 t2 ℤ ∀ b → ∈ $0 ℤ ↔ ∈ orderedPair apply +ℤ orderedPair t0 t2 $0 ≤ℤ ∨ ∈ orderedPair apply +ℤ orderedPair t0 t2 $0 <ℤ = apply +ℤ orderedPair t0 t2 $0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $0 ℤ ∀ b → ∈ $0 ℤ ↔ ∈ orderedPair $$0 $0 ≤ℤ ∨ ∈ orderedPair $$0 $0 <ℤ = $$0 $0) (apply +ℤ orderedPair t0 t2) 2.6.0
+    prove ∀ b → ∈ $0 ℤ ↔ ∈ orderedPair apply +ℤ orderedPair t0 t2 $0 ≤ℤ ∨ ∈ orderedPair apply +ℤ orderedPair t0 t2 $0 <ℤ = apply +ℤ orderedPair t0 t2 $0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ apply +ℤ orderedPair t0 t2 ℤ, ∀ b → ∈ $0 ℤ ↔ ∈ orderedPair apply +ℤ orderedPair t0 t2 $0 ≤ℤ ∨ ∈ orderedPair apply +ℤ orderedPair t0 t2 $0 <ℤ = apply +ℤ orderedPair t0 t2 $0) () 2.6.1 2.2
+    prove → ∈ apply +ℤ orderedPair t1 t2 ℤ ↔ ∈ orderedPair apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2 ≤ℤ ∨ ∈ orderedPair apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2 <ℤ = apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $0 ℤ ↔ ∈ orderedPair apply +ℤ orderedPair t0 t2 $0 ≤ℤ ∨ ∈ orderedPair apply +ℤ orderedPair t0 t2 $0 <ℤ = apply +ℤ orderedPair t0 t2 $0) (apply +ℤ orderedPair t1 t2) 2.6.2
+    prove ↔ ∈ orderedPair apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2 ≤ℤ ∨ ∈ orderedPair apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2 <ℤ = apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ apply +ℤ orderedPair t1 t2 ℤ, ↔ ∈ orderedPair apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2 ≤ℤ ∨ ∈ orderedPair apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2 <ℤ = apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2) () 2.6.3 2.5
   }
 }
 prove ↔ ∨ ∈ orderedPair apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2 <ℤ = apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2 ∨ ∈ orderedPair t0 t1 <ℤ = t0 t1 0e72b1ea61b9283ca256f30f8aad3a2560673c1053f233808046d148b0e9519f (∈ orderedPair apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2 <ℤ, ∈ orderedPair t0 t1 <ℤ, = apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2, = t0 t1) () 0 1

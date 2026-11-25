@@ -227,6 +227,27 @@ class TermRearrangerSpec extends Specification with StepBuilderHelper {
     "rearrange by substituting a premise into the LHS" in {
       testRearranging(Equals(subZ(b, mulZ(c, d)), a), integerPremises :+ Equals(b, addZ(mulZ(c, d), a)))
     }
+    "label a reversed premise substituted into a wrapper as the substitution" in {
+      // The last step of a = b - cd from b = cd + a reverses the premise and substitutes it into _ - cd
+      val premises = integerPremises :+ Equals(b, addZ(mulZ(c, d), a))
+      val statement = Equals(a, subZ(b, mulZ(c, d)))
+      val step = rearrange(statement, premises)
+      step must beSome(beStepThatMakesValidAndCompleteTheorem(premises, statement))
+      // Other steps can reverse things too (e.g. a = a + 0 from the identity), so look for the one reversing the premise
+      val reversedPremise = Equals(addZ(mulZ(c, d), a), b)
+      def elidedStepsReversingPremise(step: Step): Seq[Step.ElidedStep] = step match {
+        case elided: Step.ElidedStep =>
+          val directlyReversesPremise = elided.substeps.exists {
+            case assertion: Step.AssertionStep => assertion.inference.id == reverseEquality.id && assertion.statement == reversedPremise
+            case _ => false
+          }
+          (if (directlyReversesPremise) Seq(elided) else Nil) ++ elided.substeps.flatMap(elidedStepsReversingPremise)
+        case withSubsteps: Step.WithSubsteps => withSubsteps.substeps.flatMap(elidedStepsReversingPremise)
+        case _ => Nil
+      }
+      elidedStepsReversingPremise(step.get).map(_.highlightedInference.map(_.id)) must beEqualTo(Seq(Some(substitutionOfEqualsIntoFunction.id)))
+    }
+
     "rearrange by substituting a reversed premise into the RHS" in {
       testRearranging(Equals(a, subZ(b, mulZ(c, d))), integerPremises :+ Equals(addZ(mulZ(c, d), a), b))
     }

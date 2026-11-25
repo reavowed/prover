@@ -10,9 +10,12 @@ case class Equality(relation: BinaryRelation, expansion: Expansion[Term], substi
   def unapply(statement: Statement)(implicit substitutionContext: SubstitutionContext): Option[(Term, Term)] = relation.unapply(statement)
 
   def reversalRearrangementStep[T <: Expression](left: Term, right: Term, wrapper: Wrapper[Term, T], expansion: Expansion[T])(implicit substitutionContext: SubstitutionContext): RearrangementStep[T] = {
+    val expansionStepOption = expansion.assertionStepIfNecessary(left, right, wrapper)
     RearrangementStep[T](
       wrapper(right),
-      Seq(reversal.assertionStep(left, right)) ++ expansion.assertionStepIfNecessary(left, right, wrapper),
-      reversal.inference)
+      reversal.assertionStep(left, right) +: expansionStepOption.toSeq,
+      // Inside a wrapper, the substitution is the main point of the step - the reversal just gets the premise the right
+      // way round for it
+      if (expansionStepOption.nonEmpty) expansion.inference else reversal.inference)
   }
 }
