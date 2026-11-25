@@ -36,12 +36,12 @@ premise ∈ t1 ℤ
 premise = apply +ℤ orderedPair t0 t1 apply ⍳_ℤ 0ℕ
 conclusion = t0 negativeℤ t1
 
-theorem Negation of Positive Integer Is Negative
+theorem Negative of Positive Integer Is Negative
 termVariables(a 0)
 premise ∈ t0 ℤ
 conclusion ↔ ∈ orderedPair apply ⍳_ℤ 0ℕ t0 <ℤ ∈ orderedPair negativeℤ t0 apply ⍳_ℤ 0ℕ <ℤ
 
-theorem Negation of Negative Integer Is Positive
+theorem Negative of Negative Integer Is Positive
 termVariables(a 0)
 premise ∈ t0 ℤ
 conclusion ↔ ∈ orderedPair t0 apply ⍳_ℤ 0ℕ <ℤ ∈ orderedPair apply ⍳_ℤ 0ℕ negativeℤ t0 <ℤ
@@ -61,12 +61,12 @@ premise ∈ t0 ℤ
 premise ∈ t1 ℤ
 conclusion ↔ ∈ orderedPair t0 t1 ≤ℤ ∈ orderedPair negativeℤ t1 negativeℤ t0 ≤ℤ
 
-theorem Negation of Non-Positive Integer Is Non-Negative
+theorem Negative of Non-Positive Integer Is Non-Negative
 termVariables(a 0)
 premise ∈ t0 ℤ
 conclusion ↔ ∈ orderedPair t0 apply ⍳_ℤ 0ℕ ≤ℤ ∈ orderedPair apply ⍳_ℤ 0ℕ negativeℤ t0 ≤ℤ
 
-theorem Negation of Non-Negative Integer Is Non-Positive
+theorem Negative of Non-Negative Integer Is Non-Positive
 termVariables(a 0)
 premise ∈ t0 ℤ
 conclusion ↔ ∈ orderedPair apply ⍳_ℤ 0ℕ t0 ≤ℤ ∈ orderedPair negativeℤ t0 apply ⍳_ℤ 0ℕ ≤ℤ
