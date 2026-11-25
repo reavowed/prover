@@ -31,11 +31,7 @@ theorem Integer Addition Is Associative
 conclusion associativeBinaryOperation +ℤ
 
 theorem Integer Addition Is Cancellable
-termVariables(a 0, b 0, c 0)
-premise ∈ t0 ℤ
-premise ∈ t1 ℤ
-premise ∈ t2 ℤ
-conclusion ∧ ↔ = apply +ℤ orderedPair t0 t2 apply +ℤ orderedPair t1 t2 = t0 t1 ↔ = apply +ℤ orderedPair t2 t0 apply +ℤ orderedPair t2 t1 = t0 t1
+conclusion cancellableBinaryOperation +ℤ
 
 theorem Identity for Integer Addition
 termVariables(a 0)
