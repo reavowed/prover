@@ -96,17 +96,41 @@ let a_1 ∧ ∈ $0 ℕ ∃ a_2 ∧ ∈ $0 ℕ = t0 equivalenceClass orderedPair 
   }
 }
 inferenceWithPremiseDerivations {
+  asserted {
+    inferenceExtraction {
+      prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+    }
+  }
   composed {
+    asserted {
+      inferenceExtraction {
+        prove ∧ ∧ ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ injectiveFunction ⍳_ℤ ∀ n → ∈ $0 ℕ = apply ⍳_ℤ $0 equivalenceClass orderedPair $0 0ℕ ~_ℤ 679687fe62398f602d2928419898f0ea5fc7a1d945121cb455ca1e356a99ef8a () ()
+        prove ∧ ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ injectiveFunction ⍳_ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ injectiveFunction ⍳_ℤ, ∀ n → ∈ $0 ℕ = apply ⍳_ℤ $0 equivalenceClass orderedPair $0 0ℕ ~_ℤ) () 2.1.0
+        prove ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ, injectiveFunction ⍳_ℤ) () 2.1.1
+      }
+    }
     asserted {
       inferenceExtraction {
         prove ∈ 0ℕ ℕ f56991e51255376ac081a0af39f0f270d768d6be56bb97a0d11cbeb56d7ce753 () ()
       }
     }
     inferenceExtraction {
-      prove ∈ apply ⍳_ℤ 0ℕ ℤ 321818633c1431a236d4483f536b4d7a29c4013db61f23367d0f5f556d9ebfe1 () (0ℕ) 2.0
+      prove ∈ apply ⍳_ℤ 0ℕ ℤ 5565cf3b6aaa18ace381f021cc46cc1327bf2c32e1dbcb5e70e2725f02d78e43 () (⍳_ℤ, ℕ, ℤ, 0ℕ) 2.1 2.2
     }
   }
-  prove = apply +ℤ orderedPair apply ⍳_ℤ 0ℕ t0 apply +ℤ orderedPair t0 apply ⍳_ℤ 0ℕ 28d4c12613cf502aa8f4f2570c328c98e13bdd0a1db7d07e1bff00c8d8778e06 () (apply ⍳_ℤ 0ℕ, t0) 2.1 p0
+  inferenceExtraction {
+    prove commutativeBinaryOperation +ℤ b299b9542a16d348ab2f5b22f6673052ceec7e1cfd9ef2b885155fcfb00f8687 () ()
+    rearrangement {
+      prove ∧ ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ commutativeBinaryOperation +ℤ 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ, commutativeBinaryOperation +ℤ) () 2.0 2.4.0
+    }
+    deconstruction {
+      prove ∀ a → ∈ $0 ℤ ∀ b → ∈ $0 ℤ = apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair $0 $$0 b329ecbbaac80c1d30fb9fea43081a8c2a9c69bab08772c84678aa7e3a14e14b () (+ℤ, ℤ) 2.4.1
+      prove → ∈ apply ⍳_ℤ 0ℕ ℤ ∀ b → ∈ $0 ℤ = apply +ℤ orderedPair apply ⍳_ℤ 0ℕ $0 apply +ℤ orderedPair $0 apply ⍳_ℤ 0ℕ b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $0 ℤ ∀ b → ∈ $0 ℤ = apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair $0 $$0) (apply ⍳_ℤ 0ℕ) 2.4.2.0
+      prove ∀ b → ∈ $0 ℤ = apply +ℤ orderedPair apply ⍳_ℤ 0ℕ $0 apply +ℤ orderedPair $0 apply ⍳_ℤ 0ℕ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ apply ⍳_ℤ 0ℕ ℤ, ∀ b → ∈ $0 ℤ = apply +ℤ orderedPair apply ⍳_ℤ 0ℕ $0 apply +ℤ orderedPair $0 apply ⍳_ℤ 0ℕ) () 2.4.2.1 2.3
+      prove → ∈ t0 ℤ = apply +ℤ orderedPair apply ⍳_ℤ 0ℕ t0 apply +ℤ orderedPair t0 apply ⍳_ℤ 0ℕ b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $0 ℤ = apply +ℤ orderedPair apply ⍳_ℤ 0ℕ $0 apply +ℤ orderedPair $0 apply ⍳_ℤ 0ℕ) (t0) 2.4.2.2
+      prove = apply +ℤ orderedPair apply ⍳_ℤ 0ℕ t0 apply +ℤ orderedPair t0 apply ⍳_ℤ 0ℕ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ t0 ℤ, = apply +ℤ orderedPair apply ⍳_ℤ 0ℕ t0 apply +ℤ orderedPair t0 apply ⍳_ℤ 0ℕ) () 2.4.2.3 p0
+    }
+  }
 }
 prove = apply +ℤ orderedPair apply ⍳_ℤ 0ℕ t0 t0 4d294cd8ce2d316264853ed793d2a0aea267db95a20130ad5f0f7c0540ae5e83 () (apply +ℤ orderedPair apply ⍳_ℤ 0ℕ t0, apply +ℤ orderedPair t0 apply ⍳_ℤ 0ℕ, t0) 2 1
 prove ∧ = apply +ℤ orderedPair t0 apply ⍳_ℤ 0ℕ t0 = apply +ℤ orderedPair apply ⍳_ℤ 0ℕ t0 t0 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (= apply +ℤ orderedPair t0 apply ⍳_ℤ 0ℕ t0, = apply +ℤ orderedPair apply ⍳_ℤ 0ℕ t0 t0) () 1 3

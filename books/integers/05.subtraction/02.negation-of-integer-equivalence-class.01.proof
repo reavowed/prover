@@ -57,11 +57,30 @@ elided 679687fe62398f602d2928419898f0ea5fc7a1d945121cb455ca1e356a99ef8a {
   }
 }
 prove = apply +ℤ orderedPair equivalenceClass orderedPair t0 t1 ~_ℤ equivalenceClass orderedPair t1 t0 ~_ℤ apply ⍳_ℤ 0ℕ 4d294cd8ce2d316264853ed793d2a0aea267db95a20130ad5f0f7c0540ae5e83 () (apply +ℤ orderedPair equivalenceClass orderedPair t0 t1 ~_ℤ equivalenceClass orderedPair t1 t0 ~_ℤ, equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ, apply ⍳_ℤ 0ℕ) 4 5
-elided 28d4c12613cf502aa8f4f2570c328c98e13bdd0a1db7d07e1bff00c8d8778e06 {
-  elided 28d4c12613cf502aa8f4f2570c328c98e13bdd0a1db7d07e1bff00c8d8778e06 {
+elided b299b9542a16d348ab2f5b22f6673052ceec7e1cfd9ef2b885155fcfb00f8687 {
+  elided b299b9542a16d348ab2f5b22f6673052ceec7e1cfd9ef2b885155fcfb00f8687 {
     prove ∈ equivalenceClass orderedPair t1 t0 ~_ℤ ℤ 2828eb31e21168a6591aab7944684f81081c3903544879d9877bb3aec1a48047 () (t1, t0) p1 p0
     prove ∈ equivalenceClass orderedPair t0 t1 ~_ℤ ℤ 2828eb31e21168a6591aab7944684f81081c3903544879d9877bb3aec1a48047 () (t0, t1) p0 p1
-    prove = apply +ℤ orderedPair equivalenceClass orderedPair t0 t1 ~_ℤ equivalenceClass orderedPair t1 t0 ~_ℤ apply +ℤ orderedPair equivalenceClass orderedPair t1 t0 ~_ℤ equivalenceClass orderedPair t0 t1 ~_ℤ 28d4c12613cf502aa8f4f2570c328c98e13bdd0a1db7d07e1bff00c8d8778e06 () (equivalenceClass orderedPair t0 t1 ~_ℤ, equivalenceClass orderedPair t1 t0 ~_ℤ) 7.0.1 7.0.0
+    inferenceWithPremiseDerivations {
+      asserted {
+        inferenceExtraction {
+          prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+        }
+      }
+      inferenceExtraction {
+        prove commutativeBinaryOperation +ℤ b299b9542a16d348ab2f5b22f6673052ceec7e1cfd9ef2b885155fcfb00f8687 () ()
+        rearrangement {
+          prove ∧ ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ commutativeBinaryOperation +ℤ 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ, commutativeBinaryOperation +ℤ) () 7.0.2.0 7.0.2.1.0
+        }
+        deconstruction {
+          prove ∀ a → ∈ $0 ℤ ∀ b → ∈ $0 ℤ = apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair $0 $$0 b329ecbbaac80c1d30fb9fea43081a8c2a9c69bab08772c84678aa7e3a14e14b () (+ℤ, ℤ) 7.0.2.1.1
+          prove → ∈ equivalenceClass orderedPair t0 t1 ~_ℤ ℤ ∀ b → ∈ $0 ℤ = apply +ℤ orderedPair equivalenceClass orderedPair t0 t1 ~_ℤ $0 apply +ℤ orderedPair $0 equivalenceClass orderedPair t0 t1 ~_ℤ b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $0 ℤ ∀ b → ∈ $0 ℤ = apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair $0 $$0) (equivalenceClass orderedPair t0 t1 ~_ℤ) 7.0.2.1.2.0
+          prove ∀ b → ∈ $0 ℤ = apply +ℤ orderedPair equivalenceClass orderedPair t0 t1 ~_ℤ $0 apply +ℤ orderedPair $0 equivalenceClass orderedPair t0 t1 ~_ℤ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ equivalenceClass orderedPair t0 t1 ~_ℤ ℤ, ∀ b → ∈ $0 ℤ = apply +ℤ orderedPair equivalenceClass orderedPair t0 t1 ~_ℤ $0 apply +ℤ orderedPair $0 equivalenceClass orderedPair t0 t1 ~_ℤ) () 7.0.2.1.2.1 7.0.1
+          prove → ∈ equivalenceClass orderedPair t1 t0 ~_ℤ ℤ = apply +ℤ orderedPair equivalenceClass orderedPair t0 t1 ~_ℤ equivalenceClass orderedPair t1 t0 ~_ℤ apply +ℤ orderedPair equivalenceClass orderedPair t1 t0 ~_ℤ equivalenceClass orderedPair t0 t1 ~_ℤ b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $0 ℤ = apply +ℤ orderedPair equivalenceClass orderedPair t0 t1 ~_ℤ $0 apply +ℤ orderedPair $0 equivalenceClass orderedPair t0 t1 ~_ℤ) (equivalenceClass orderedPair t1 t0 ~_ℤ) 7.0.2.1.2.2
+          prove = apply +ℤ orderedPair equivalenceClass orderedPair t0 t1 ~_ℤ equivalenceClass orderedPair t1 t0 ~_ℤ apply +ℤ orderedPair equivalenceClass orderedPair t1 t0 ~_ℤ equivalenceClass orderedPair t0 t1 ~_ℤ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ equivalenceClass orderedPair t1 t0 ~_ℤ ℤ, = apply +ℤ orderedPair equivalenceClass orderedPair t0 t1 ~_ℤ equivalenceClass orderedPair t1 t0 ~_ℤ apply +ℤ orderedPair equivalenceClass orderedPair t1 t0 ~_ℤ equivalenceClass orderedPair t0 t1 ~_ℤ) () 7.0.2.1.2.3 7.0.0
+        }
+      }
+    }
   }
   prove = apply +ℤ orderedPair equivalenceClass orderedPair t1 t0 ~_ℤ equivalenceClass orderedPair t0 t1 ~_ℤ apply ⍳_ℤ 0ℕ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (= $0 apply ⍳_ℤ 0ℕ) (apply +ℤ orderedPair equivalenceClass orderedPair t0 t1 ~_ℤ equivalenceClass orderedPair t1 t0 ~_ℤ, apply +ℤ orderedPair equivalenceClass orderedPair t1 t0 ~_ℤ equivalenceClass orderedPair t0 t1 ~_ℤ) 7.0 6
 }

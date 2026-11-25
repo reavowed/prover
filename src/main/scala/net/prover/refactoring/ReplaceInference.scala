@@ -15,7 +15,7 @@ import net.prover.proving.rewrite.RewritePremise
 import net.prover.theorems.{CompoundTheoremUpdater, GetReferencedPremises, RecalculateReferences}
 import net.prover.util.FunctorTypes.*
 
-import scala.util.Try
+import scala.util.{Failure, Try}
 
 case class ReplaceInference(oldInference: Inference, newInference: Inference) extends CompoundTheoremUpdater[Try] {
   override def updateAssertion(
@@ -134,25 +134,41 @@ case class ReplaceInference(oldInference: Inference, newInference: Inference) ex
     proofWithContext: ProofWithContext
   ): Try[(AppliedInferenceExtraction, Seq[DerivedStatement])] = {
     import proofWithContext.provingContext
-    for {
-      (inferenceExtraction, substitutions) <- getExtraction(premisesOption, conclusion)
-        .failIfUndefined(InferenceReplacementException("Could not find extraction", stepContext, proofWithContext))
-      (appliedExtraction, requiredPremises) <- ExtractionApplier.applyInferenceExtractionWithoutPremises(inferenceExtraction, substitutions)
-        .failIfUndefined(InferenceReplacementException("Could not apply extraction", stepContext, proofWithContext))
-      (derivedStatements, targetSteps) = DerivationOrTargetFinder.findDerivationsOrTargets(
-        requiredPremises)(
-        new StepProvingContext)
-      _ <- targetSteps.isEmpty.orFail(InferenceReplacementException("New extraction required targets", stepContext, proofWithContext))
-    } yield (appliedExtraction, derivedStatements)
+    def applyExtraction(inferenceExtraction: InferenceExtraction, substitutions: Substitutions): Try[(AppliedInferenceExtraction, Seq[DerivedStatement])] = {
+      for {
+        (appliedExtraction, requiredPremises) <- ExtractionApplier.applyInferenceExtractionWithoutPremises(inferenceExtraction, substitutions)
+          .failIfUndefined(InferenceReplacementException("Could not apply extraction", stepContext, proofWithContext))
+        (derivedStatements, targetSteps) = DerivationOrTargetFinder.findDerivationsOrTargets(
+          requiredPremises)(
+          new StepProvingContext)
+        _ <- targetSteps.isEmpty.orFail(InferenceReplacementException("New extraction required targets", stepContext, proofWithContext))
+      } yield (appliedExtraction, derivedStatements)
+    }
+    // Try each matching extraction in turn, reporting the failure of the most preferred one if none of them work
+    val attempts = getExtractions(premisesOption, conclusion).iterator.map(applyExtraction.tupled)
+    if (!attempts.hasNext) {
+      Failure(InferenceReplacementException("Could not find extraction", stepContext, proofWithContext))
+    } else {
+      val firstAttempt = attempts.next()
+      if (firstAttempt.isSuccess) firstAttempt else attempts.find(_.isSuccess).getOrElse(firstAttempt)
+    }
   }
 
-  private def getExtraction(
+  /**
+    * The extractions of the new inference that match the step being replaced, most preferred first. Extractions that
+    * go through a qualified definition (e.g. "Definition of Commutative on A") are preferred to those that use the bare
+    * definition, as they state their result in terms of the qualifier's variables rather than the terms they stand for.
+    */
+  private def getExtractions(
     premisesOption: Option[Seq[Premise]],
     conclusion: Statement)(
     implicit stepContext: StepContext,
     proofWithContext: ProofWithContext
-  ): Option[(InferenceExtraction, Substitutions)] = {
+  ): Seq[(InferenceExtraction, Substitutions)] = {
     import proofWithContext.provingContext
+    def usesQualifiedDefinition(inferenceExtraction: InferenceExtraction): Boolean = {
+      inferenceExtraction.extractionDefinition.extractionInferences.exists(i => provingContext.qualifiedDeconstructionInferenceIds.contains(i.id))
+    }
     (for {
       inferenceExtraction <- provingContext.inferenceExtractionsByInferenceId(newInference.id)
       substitutionsAfterConclusion <- inferenceExtraction.conclusion
@@ -161,15 +177,35 @@ case class ReplaceInference(oldInference: Inference, newInference: Inference) ex
       possibleFinalSubstitutions = substitutionsAfterConclusion.confirmTotality(inferenceExtraction.variableDefinitions)
       substitutionsAfterPremises <- premisesOption match {
         case Some(premises) if possibleFinalSubstitutions.isEmpty =>
-          inferenceExtraction.premises.zipStrict(premises)
-            .flatMap(_.foldLeft(Option(substitutionsAfterConclusion)) {
-              case (so, (ep, p)) => so.flatMap(s => ep.calculateSubstitutions(p.statement, s))
-            }).toSeq
+          matchPremises(inferenceExtraction.premises, premises.map(_.statement), substitutionsAfterConclusion)
         case _ =>
-          Some(substitutionsAfterConclusion)
+          Seq(substitutionsAfterConclusion)
       }
       substitutions <- substitutionsAfterPremises.confirmTotality(inferenceExtraction.variableDefinitions).toSeq
-    } yield (inferenceExtraction, substitutions)).headOption
+    } yield (inferenceExtraction, substitutions)).sortBy { case (inferenceExtraction, _) => !usesQualifiedDefinition(inferenceExtraction) }
+  }
+
+  /**
+    * The ways of matching each of the old step's premises to a different premise of the extraction, in order. The
+    * extraction may have further premises that aren't matched - e.g. the "∘ is a binary operation on A" premise of an
+    * extraction of "Definition of Commutative on A" - which are derived like any other required premise.
+    */
+  private def matchPremises(
+    extractionPremises: Seq[Statement],
+    premises: Seq[Statement],
+    substitutions: Substitutions.Possible)(
+    implicit stepContext: StepContext
+  ): Seq[Substitutions.Possible] = {
+    premises match {
+      case Nil =>
+        Seq(substitutions)
+      case premise +: otherPremises =>
+        for {
+          (extractionPremise, index) <- extractionPremises.zipWithIndex
+          substitutionsAfterPremise <- extractionPremise.calculateSubstitutions(premise, substitutions).toSeq
+          result <- matchPremises(extractionPremises.drop(index + 1), otherPremises, substitutionsAfterPremise)
+        } yield result
+    }
   }
 
   override def updateNaming(

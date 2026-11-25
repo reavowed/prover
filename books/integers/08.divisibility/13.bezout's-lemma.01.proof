@@ -607,22 +607,9 @@ let S = $0 replacementSet2 x y product ℤ ℤ apply +ℤ orderedPair apply ×�
                         prove = apply +ℤ orderedPair apply ⍳_ℤ 0ℕ $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0 da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0, apply +ℤ orderedPair apply ⍳_ℤ 0ℕ $0) 0.0.4.0.3.0.0.1.0.0.0.1.1
                       }
                       prove = $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0 4d294cd8ce2d316264853ed793d2a0aea267db95a20130ad5f0f7c0540ae5e83 () ($0, apply +ℤ orderedPair apply ⍳_ℤ 0ℕ $0, apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0) 0.0.4.0.3.0.0.1.0.0.0.0 0.0.4.0.3.0.0.1.0.0.0.1
-                      elided e3d1fb30e9c464132544cd71d958b4c744ee32e31e8a3cbf805da2d9f91bd9a1 {
+                      elided 3e3fc459075c2281fc9138c2e9c0abf5de97f270802d2a9e617042e21cc5cef8 {
                         inferenceWithPremiseDerivations {
-                          composed {
-                            known ∈ $$0 ℤ
-                            relationRewritten {
-                              known ∈ $$$$$0 $$$$$$0
-                              known ⊆ $$$$$$0 ℤ
-                              inferenceExtraction {
-                                prove ∀ x → ∈ $0 $$$$$$$0 ∈ $0 ℤ 59a7a75a2feae42c0d95e4e9d96bef2181b841b7cb7cf9f053067278ac132833 () ($$$$$$0, ℤ) 0.0.0
-                                prove → ∈ $$$$$0 $$$$$$0 ∈ $$$$$0 ℤ b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 $$$$$$0 ∈ $$$$$$$$0 ℤ) ($$$$$0) 0.0.4.0.3.0.0.1.0.0.0.3.0.0.0
-                                prove ∈ $$$$$0 ℤ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $$$$$0 $$$$$$0, ∈ $$$$$0 ℤ) () 0.0.4.0.3.0.0.1.0.0.0.3.0.0.1 0.0.4a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
-                              }
-                            }
-                            prove ∈ apply ×ℤ orderedPair $$0 $$$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () ($$0, $$$$$0) 0.0.4.0.3.0.0.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.4.0.3.0.0.1.0.0.0.3.0.0
-                          }
-                          composed {
+                          substituted {
                             composed {
                               known ∈ $$0 ℤ
                               relationRewritten {
@@ -630,63 +617,145 @@ let S = $0 replacementSet2 x y product ℤ ℤ apply +ℤ orderedPair apply ×�
                                 known ⊆ $$$$$$0 ℤ
                                 inferenceExtraction {
                                   prove ∀ x → ∈ $0 $$$$$$$0 ∈ $0 ℤ 59a7a75a2feae42c0d95e4e9d96bef2181b841b7cb7cf9f053067278ac132833 () ($$$$$$0, ℤ) 0.0.0
-                                  prove → ∈ $$$$$0 $$$$$$0 ∈ $$$$$0 ℤ b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 $$$$$$0 ∈ $$$$$$$$0 ℤ) ($$$$$0) 0.0.4.0.3.0.0.1.0.0.0.3.0.2.0
-                                  prove ∈ $$$$$0 ℤ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $$$$$0 $$$$$$0, ∈ $$$$$0 ℤ) () 0.0.4.0.3.0.0.1.0.0.0.3.0.2.1 0.0.4a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                                  prove → ∈ $$$$$0 $$$$$$0 ∈ $$$$$0 ℤ b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 $$$$$$0 ∈ $$$$$$$$0 ℤ) ($$$$$0) 0.0.4.0.3.0.0.1.0.0.0.3.0.0.0
+                                  prove ∈ $$$$$0 ℤ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $$$$$0 $$$$$$0, ∈ $$$$$0 ℤ) () 0.0.4.0.3.0.0.1.0.0.0.3.0.0.1 0.0.4a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
                                 }
                               }
-                              prove ∈ apply ×ℤ orderedPair $$0 $$$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () ($$0, $$$$$0) 0.0.4.0.3.0.0.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.4.0.3.0.0.1.0.0.0.3.0.2
+                              prove ∈ apply ×ℤ orderedPair $$0 $$$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () ($$0, $$$$$0) 0.0.4.0.3.0.0.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.4.0.3.0.0.1.0.0.0.3.0.0
                             }
-                            inferenceExtraction {
-                              prove ∧ ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 ℤ ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ a2f6760db55c25e5c58ee0dcaa7348559433bffec66501494169207af03c1416 () (apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.0.1.0.0.0.3.0.3
-                              prove ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 ℤ, ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ) () 0.0.4.0.3.0.0.1.0.0.0.3.0.4.0
+                            asserted {
+                              inferenceExtraction {
+                                prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+                                deconstruction {
+                                  prove ∧ binaryOperation +ℤ = baseSet +ℤ ℤ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (+ℤ, ℤ) 0.0.4.0.3.0.0.1.0.0.0.3.0.2.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                  prove = ℤ baseSet +ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet +ℤ, ℤ) 0.0.4.0.3.0.0.1.0.0.0.3.0.2.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                }
+                              }
+                            }
+                            prove ∈ apply ×ℤ orderedPair $$0 $$$$$0 baseSet +ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ apply ×ℤ orderedPair $$0 $$$$$0 $$$$$$$$0) (ℤ, baseSet +ℤ) 0.0.4.0.3.0.0.1.0.0.0.3.0.2 0.0.4.0.3.0.0.1.0.0.0.3.0.1
+                          }
+                          substituted {
+                            composed {
+                              composed {
+                                known ∈ $$0 ℤ
+                                relationRewritten {
+                                  known ∈ $$$$$0 $$$$$$0
+                                  known ⊆ $$$$$$0 ℤ
+                                  inferenceExtraction {
+                                    prove ∀ x → ∈ $0 $$$$$$$0 ∈ $0 ℤ 59a7a75a2feae42c0d95e4e9d96bef2181b841b7cb7cf9f053067278ac132833 () ($$$$$$0, ℤ) 0.0.0
+                                    prove → ∈ $$$$$0 $$$$$$0 ∈ $$$$$0 ℤ b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 $$$$$$0 ∈ $$$$$$$$0 ℤ) ($$$$$0) 0.0.4.0.3.0.0.1.0.0.0.3.0.4.0
+                                    prove ∈ $$$$$0 ℤ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $$$$$0 $$$$$$0, ∈ $$$$$0 ℤ) () 0.0.4.0.3.0.0.1.0.0.0.3.0.4.1 0.0.4a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                                  }
+                                }
+                                prove ∈ apply ×ℤ orderedPair $$0 $$$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () ($$0, $$$$$0) 0.0.4.0.3.0.0.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.4.0.3.0.0.1.0.0.0.3.0.4
+                              }
+                              inferenceExtraction {
+                                prove ∧ ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 ℤ ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ a2f6760db55c25e5c58ee0dcaa7348559433bffec66501494169207af03c1416 () (apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.0.1.0.0.0.3.0.5
+                                prove ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 ℤ, ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ) () 0.0.4.0.3.0.0.1.0.0.0.3.0.6.0
+                              }
+                            }
+                            asserted {
+                              inferenceExtraction {
+                                prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+                                deconstruction {
+                                  prove ∧ binaryOperation +ℤ = baseSet +ℤ ℤ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (+ℤ, ℤ) 0.0.4.0.3.0.0.1.0.0.0.3.0.7.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                  prove = ℤ baseSet +ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet +ℤ, ℤ) 0.0.4.0.3.0.0.1.0.0.0.3.0.7.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                }
+                              }
+                            }
+                            prove ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 baseSet +ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $$$$$$$$0) (ℤ, baseSet +ℤ) 0.0.4.0.3.0.0.1.0.0.0.3.0.7 0.0.4.0.3.0.0.1.0.0.0.3.0.6
+                          }
+                          substituted {
+                            known ∈ $0 ℤ
+                            asserted {
+                              inferenceExtraction {
+                                prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+                                deconstruction {
+                                  prove ∧ binaryOperation +ℤ = baseSet +ℤ ℤ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (+ℤ, ℤ) 0.0.4.0.3.0.0.1.0.0.0.3.0.9.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                  prove = ℤ baseSet +ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet +ℤ, ℤ) 0.0.4.0.3.0.0.1.0.0.0.3.0.9.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                }
+                              }
+                            }
+                            prove ∈ $0 baseSet +ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ $0 $$$$$$$$0) (ℤ, baseSet +ℤ) 0.0.4.0.3.0.0.1.0.0.0.3.0.9 0.0.4.0.3.0.0.1.0a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                          }
+                          inferenceExtraction {
+                            prove associativeBinaryOperation +ℤ 3e3fc459075c2281fc9138c2e9c0abf5de97f270802d2a9e617042e21cc5cef8 () ()
+                            deconstruction {
+                              prove ∧ binaryOperation +ℤ ∀ a → ∈ $0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair $$$0 $$0 $0 90e46944e122122962891880cf53e6d74cc8c024a01f64fa70528b4ed52cc6cb () (+ℤ) 0.0.4.0.3.0.0.1.0.0.0.3.0.11.0
+                              prove → ∈ apply ×ℤ orderedPair $$0 $$$$$0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair $$$$0 $$$$$$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$$$0 $$$$$$$0 $$0 $0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$$$$$$$$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair $$$$$$$$$$0 $$0 $0) (apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.0.1.0.0.0.3.0.11.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                              prove ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair $$$$0 $$$$$$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$$$0 $$$$$$$0 $$0 $0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ apply ×ℤ orderedPair $$0 $$$$$0 baseSet +ℤ, ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair $$$$0 $$$$$$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$$$0 $$$$$$$0 $$0 $0) () 0.0.4.0.3.0.0.1.0.0.0.3.0.11.1.1 0.0.4.0.3.0.0.1.0.0.0.3.0.3
+                              prove → ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair $$$0 $$$$$$0 apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$$0 $$$$$$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$$0 $$$$$$0 negatedZ apply ×ℤ orderedPair $$$0 $$$$$$0 $0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair $$$0 $$$$$$0 apply +ℤ orderedPair $$$$$$$$$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$$0 $$$$$$0 $$$$$$$$$0 $0) (negatedZ apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.0.1.0.0.0.3.0.11.1.2
+                              prove ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair $$$0 $$$$$$0 apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$$0 $$$$$$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$$0 $$$$$$0 negatedZ apply ×ℤ orderedPair $$$0 $$$$$$0 $0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 baseSet +ℤ, ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair $$$0 $$$$$$0 apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$$0 $$$$$$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$$0 $$$$$$0 negatedZ apply ×ℤ orderedPair $$$0 $$$$$$0 $0) () 0.0.4.0.3.0.0.1.0.0.0.3.0.11.1.3 0.0.4.0.3.0.0.1.0.0.0.3.0.8
+                              prove → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $$$$$$$$0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $$$$$$$$0) ($0) 0.0.4.0.3.0.0.1.0.0.0.3.0.11.1.4
+                              prove = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $0 baseSet +ℤ, = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0) () 0.0.4.0.3.0.0.1.0.0.0.3.0.11.1.5 0.0.4.0.3.0.0.1.0.0.0.3.0.10
                             }
                           }
-                          prove = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0 e3d1fb30e9c464132544cd71d958b4c744ee32e31e8a3cbf805da2d9f91bd9a1 () (apply ×ℤ orderedPair $$0 $$$$$0, negatedZ apply ×ℤ orderedPair $$0 $$$$$0, $0) 0.0.4.0.3.0.0.1.0.0.0.3.0.3 0.0.4.0.3.0.0.1.0.0.0.3.0.4 0.0.4.0.3.0.0.1.0a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
                         }
                         prove = apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0 apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0 da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0, apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0) 0.0.4.0.3.0.0.1.0.0.0.3.0
                       }
                       prove = $0 apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0 4d294cd8ce2d316264853ed793d2a0aea267db95a20130ad5f0f7c0540ae5e83 () ($0, apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0, apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0) 0.0.4.0.3.0.0.1.0.0.0.2 0.0.4.0.3.0.0.1.0.0.0.3
-                      elided 28d4c12613cf502aa8f4f2570c328c98e13bdd0a1db7d07e1bff00c8d8778e06 {
+                      elided b299b9542a16d348ab2f5b22f6673052ceec7e1cfd9ef2b885155fcfb00f8687 {
                         inferenceWithPremiseDerivations {
-                          composed {
+                          substituted {
                             composed {
-                              known ∈ $$0 ℤ
-                              relationRewritten {
-                                known ∈ $$$$$0 $$$$$$0
-                                known ⊆ $$$$$$0 ℤ
-                                inferenceExtraction {
-                                  prove ∀ x → ∈ $0 $$$$$$$0 ∈ $0 ℤ 59a7a75a2feae42c0d95e4e9d96bef2181b841b7cb7cf9f053067278ac132833 () ($$$$$$0, ℤ) 0.0.0
-                                  prove → ∈ $$$$$0 $$$$$$0 ∈ $$$$$0 ℤ b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 $$$$$$0 ∈ $$$$$$$$0 ℤ) ($$$$$0) 0.0.4.0.3.0.0.1.0.0.0.5.0.0.0
-                                  prove ∈ $$$$$0 ℤ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $$$$$0 $$$$$$0, ∈ $$$$$0 ℤ) () 0.0.4.0.3.0.0.1.0.0.0.5.0.0.1 0.0.4a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                              composed {
+                                known ∈ $$0 ℤ
+                                relationRewritten {
+                                  known ∈ $$$$$0 $$$$$$0
+                                  known ⊆ $$$$$$0 ℤ
+                                  inferenceExtraction {
+                                    prove ∀ x → ∈ $0 $$$$$$$0 ∈ $0 ℤ 59a7a75a2feae42c0d95e4e9d96bef2181b841b7cb7cf9f053067278ac132833 () ($$$$$$0, ℤ) 0.0.0
+                                    prove → ∈ $$$$$0 $$$$$$0 ∈ $$$$$0 ℤ b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 $$$$$$0 ∈ $$$$$$$$0 ℤ) ($$$$$0) 0.0.4.0.3.0.0.1.0.0.0.5.0.0.0
+                                    prove ∈ $$$$$0 ℤ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $$$$$0 $$$$$$0, ∈ $$$$$0 ℤ) () 0.0.4.0.3.0.0.1.0.0.0.5.0.0.1 0.0.4a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                                  }
+                                }
+                                prove ∈ apply ×ℤ orderedPair $$0 $$$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () ($$0, $$$$$0) 0.0.4.0.3.0.0.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.4.0.3.0.0.1.0.0.0.5.0.0
+                              }
+                              inferenceExtraction {
+                                prove ∧ ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 ℤ ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ a2f6760db55c25e5c58ee0dcaa7348559433bffec66501494169207af03c1416 () (apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.0.1.0.0.0.5.0.1
+                                prove ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 ℤ, ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ) () 0.0.4.0.3.0.0.1.0.0.0.5.0.2.0
+                              }
+                            }
+                            asserted {
+                              inferenceExtraction {
+                                prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+                                deconstruction {
+                                  prove ∧ binaryOperation +ℤ = baseSet +ℤ ℤ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (+ℤ, ℤ) 0.0.4.0.3.0.0.1.0.0.0.5.0.3.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                  prove = ℤ baseSet +ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet +ℤ, ℤ) 0.0.4.0.3.0.0.1.0.0.0.5.0.3.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
                                 }
                               }
-                              prove ∈ apply ×ℤ orderedPair $$0 $$$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () ($$0, $$$$$0) 0.0.4.0.3.0.0.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.4.0.3.0.0.1.0.0.0.5.0.0
                             }
-                            inferenceExtraction {
-                              prove ∧ ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 ℤ ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ a2f6760db55c25e5c58ee0dcaa7348559433bffec66501494169207af03c1416 () (apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.0.1.0.0.0.5.0.1
-                              prove ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 ℤ, ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ) () 0.0.4.0.3.0.0.1.0.0.0.5.0.2.0
+                            prove ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 baseSet +ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $$$$$$$$0) (ℤ, baseSet +ℤ) 0.0.4.0.3.0.0.1.0.0.0.5.0.3 0.0.4.0.3.0.0.1.0.0.0.5.0.2
+                          }
+                          substituted {
+                            known ∈ $0 ℤ
+                            asserted {
+                              inferenceExtraction {
+                                prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+                                deconstruction {
+                                  prove ∧ binaryOperation +ℤ = baseSet +ℤ ℤ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (+ℤ, ℤ) 0.0.4.0.3.0.0.1.0.0.0.5.0.5.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                  prove = ℤ baseSet +ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet +ℤ, ℤ) 0.0.4.0.3.0.0.1.0.0.0.5.0.5.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                }
+                              }
+                            }
+                            prove ∈ $0 baseSet +ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ $0 $$$$$$$$0) (ℤ, baseSet +ℤ) 0.0.4.0.3.0.0.1.0.0.0.5.0.5 0.0.4.0.3.0.0.1.0a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                          }
+                          inferenceExtraction {
+                            prove commutativeBinaryOperation +ℤ b299b9542a16d348ab2f5b22f6673052ceec7e1cfd9ef2b885155fcfb00f8687 () ()
+                            deconstruction {
+                              prove ∧ binaryOperation +ℤ ∀ a → ∈ $0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair $0 $$0 782bf7dfb5726a3972e07a38cf2218d635c499552a812ce9cf87cdf23696b312 () (+ℤ) 0.0.4.0.3.0.0.1.0.0.0.5.0.7.0
+                              prove → ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$$0 $$$$$$0 $0 apply +ℤ orderedPair $0 negatedZ apply ×ℤ orderedPair $$$0 $$$$$$0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$$$$$$$$0 $0 apply +ℤ orderedPair $0 $$$$$$$$$0) (negatedZ apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.0.1.0.0.0.5.0.7.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                              prove ∀ b → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$$0 $$$$$$0 $0 apply +ℤ orderedPair $0 negatedZ apply ×ℤ orderedPair $$$0 $$$$$$0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 baseSet +ℤ, ∀ b → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$$0 $$$$$$0 $0 apply +ℤ orderedPair $0 negatedZ apply ×ℤ orderedPair $$$0 $$$$$$0) () 0.0.4.0.3.0.0.1.0.0.0.5.0.7.1.1 0.0.4.0.3.0.0.1.0.0.0.5.0.4
+                              prove → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0 apply +ℤ orderedPair $0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 baseSet +ℤ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $$$$$$$$0 apply +ℤ orderedPair $$$$$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0) ($0) 0.0.4.0.3.0.0.1.0.0.0.5.0.7.1.2
+                              prove = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0 apply +ℤ orderedPair $0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $0 baseSet +ℤ, = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0 apply +ℤ orderedPair $0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0) () 0.0.4.0.3.0.0.1.0.0.0.5.0.7.1.3 0.0.4.0.3.0.0.1.0.0.0.5.0.6
                             }
                           }
-                          prove = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0 apply +ℤ orderedPair $0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 28d4c12613cf502aa8f4f2570c328c98e13bdd0a1db7d07e1bff00c8d8778e06 () (negatedZ apply ×ℤ orderedPair $$0 $$$$$0, $0) 0.0.4.0.3.0.0.1.0.0.0.5.0.2 0.0.4.0.3.0.0.1.0a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
                         }
                         prove = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0 apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair $0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 b3cf65da10b2d31bf0e17308e57437ad84e56e1c8aa7bf0e452b4577173e2f54 () (apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0, apply +ℤ orderedPair $0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0, apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 $$$$$$$$0) 0.0.4.0.3.0.0.1.0.0.0.5.0
                       }
                       prove = $0 apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair $0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 4d294cd8ce2d316264853ed793d2a0aea267db95a20130ad5f0f7c0540ae5e83 () ($0, apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $0, apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair $0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.0.1.0.0.0.4 0.0.4.0.3.0.0.1.0.0.0.5
                       inferenceWithPremiseDerivations {
-                        composed {
-                          known ∈ $$0 ℤ
-                          relationRewritten {
-                            known ∈ $$$$$0 $$$$$$0
-                            known ⊆ $$$$$$0 ℤ
-                            inferenceExtraction {
-                              prove ∀ x → ∈ $0 $$$$$$$0 ∈ $0 ℤ 59a7a75a2feae42c0d95e4e9d96bef2181b841b7cb7cf9f053067278ac132833 () ($$$$$$0, ℤ) 0.0.0
-                              prove → ∈ $$$$$0 $$$$$$0 ∈ $$$$$0 ℤ b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 $$$$$$0 ∈ $$$$$$$$0 ℤ) ($$$$$0) 0.0.4.0.3.0.0.1.0.0.0.7.0.0
-                              prove ∈ $$$$$0 ℤ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $$$$$0 $$$$$$0, ∈ $$$$$0 ℤ) () 0.0.4.0.3.0.0.1.0.0.0.7.0.1 0.0.4a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
-                            }
-                          }
-                          prove ∈ apply ×ℤ orderedPair $$0 $$$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () ($$0, $$$$$0) 0.0.4.0.3.0.0.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.4.0.3.0.0.1.0.0.0.7.0
-                        }
-                        composed {
+                        substituted {
                           composed {
                             known ∈ $$0 ℤ
                             relationRewritten {
@@ -694,18 +763,79 @@ let S = $0 replacementSet2 x y product ℤ ℤ apply +ℤ orderedPair apply ×�
                               known ⊆ $$$$$$0 ℤ
                               inferenceExtraction {
                                 prove ∀ x → ∈ $0 $$$$$$$0 ∈ $0 ℤ 59a7a75a2feae42c0d95e4e9d96bef2181b841b7cb7cf9f053067278ac132833 () ($$$$$$0, ℤ) 0.0.0
-                                prove → ∈ $$$$$0 $$$$$$0 ∈ $$$$$0 ℤ b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 $$$$$$0 ∈ $$$$$$$$0 ℤ) ($$$$$0) 0.0.4.0.3.0.0.1.0.0.0.7.2.0
-                                prove ∈ $$$$$0 ℤ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $$$$$0 $$$$$$0, ∈ $$$$$0 ℤ) () 0.0.4.0.3.0.0.1.0.0.0.7.2.1 0.0.4a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                                prove → ∈ $$$$$0 $$$$$$0 ∈ $$$$$0 ℤ b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 $$$$$$0 ∈ $$$$$$$$0 ℤ) ($$$$$0) 0.0.4.0.3.0.0.1.0.0.0.7.0.0
+                                prove ∈ $$$$$0 ℤ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $$$$$0 $$$$$$0, ∈ $$$$$0 ℤ) () 0.0.4.0.3.0.0.1.0.0.0.7.0.1 0.0.4a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
                               }
                             }
-                            prove ∈ apply ×ℤ orderedPair $$0 $$$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () ($$0, $$$$$0) 0.0.4.0.3.0.0.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.4.0.3.0.0.1.0.0.0.7.2
+                            prove ∈ apply ×ℤ orderedPair $$0 $$$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () ($$0, $$$$$0) 0.0.4.0.3.0.0.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.4.0.3.0.0.1.0.0.0.7.0
                           }
-                          inferenceExtraction {
-                            prove ∧ ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 ℤ ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ a2f6760db55c25e5c58ee0dcaa7348559433bffec66501494169207af03c1416 () (apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.0.1.0.0.0.7.3
-                            prove ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 ℤ, ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ) () 0.0.4.0.3.0.0.1.0.0.0.7.4.0
+                          asserted {
+                            inferenceExtraction {
+                              prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+                              deconstruction {
+                                prove ∧ binaryOperation +ℤ = baseSet +ℤ ℤ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (+ℤ, ℤ) 0.0.4.0.3.0.0.1.0.0.0.7.2.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                prove = ℤ baseSet +ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet +ℤ, ℤ) 0.0.4.0.3.0.0.1.0.0.0.7.2.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                              }
+                            }
+                          }
+                          prove ∈ apply ×ℤ orderedPair $$0 $$$$$0 baseSet +ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ apply ×ℤ orderedPair $$0 $$$$$0 $$$$$$$$0) (ℤ, baseSet +ℤ) 0.0.4.0.3.0.0.1.0.0.0.7.2 0.0.4.0.3.0.0.1.0.0.0.7.1
+                        }
+                        substituted {
+                          known ∈ $0 ℤ
+                          asserted {
+                            inferenceExtraction {
+                              prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+                              deconstruction {
+                                prove ∧ binaryOperation +ℤ = baseSet +ℤ ℤ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (+ℤ, ℤ) 0.0.4.0.3.0.0.1.0.0.0.7.4.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                prove = ℤ baseSet +ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet +ℤ, ℤ) 0.0.4.0.3.0.0.1.0.0.0.7.4.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                              }
+                            }
+                          }
+                          prove ∈ $0 baseSet +ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ $0 $$$$$$$$0) (ℤ, baseSet +ℤ) 0.0.4.0.3.0.0.1.0.0.0.7.4 0.0.4.0.3.0.0.1.0a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                        }
+                        substituted {
+                          composed {
+                            composed {
+                              known ∈ $$0 ℤ
+                              relationRewritten {
+                                known ∈ $$$$$0 $$$$$$0
+                                known ⊆ $$$$$$0 ℤ
+                                inferenceExtraction {
+                                  prove ∀ x → ∈ $0 $$$$$$$0 ∈ $0 ℤ 59a7a75a2feae42c0d95e4e9d96bef2181b841b7cb7cf9f053067278ac132833 () ($$$$$$0, ℤ) 0.0.0
+                                  prove → ∈ $$$$$0 $$$$$$0 ∈ $$$$$0 ℤ b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 $$$$$$0 ∈ $$$$$$$$0 ℤ) ($$$$$0) 0.0.4.0.3.0.0.1.0.0.0.7.6.0
+                                  prove ∈ $$$$$0 ℤ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $$$$$0 $$$$$$0, ∈ $$$$$0 ℤ) () 0.0.4.0.3.0.0.1.0.0.0.7.6.1 0.0.4a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                                }
+                              }
+                              prove ∈ apply ×ℤ orderedPair $$0 $$$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () ($$0, $$$$$0) 0.0.4.0.3.0.0.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.4.0.3.0.0.1.0.0.0.7.6
+                            }
+                            inferenceExtraction {
+                              prove ∧ ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 ℤ ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ a2f6760db55c25e5c58ee0dcaa7348559433bffec66501494169207af03c1416 () (apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.0.1.0.0.0.7.7
+                              prove ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 ℤ, ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ) () 0.0.4.0.3.0.0.1.0.0.0.7.8.0
+                            }
+                          }
+                          asserted {
+                            inferenceExtraction {
+                              prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+                              deconstruction {
+                                prove ∧ binaryOperation +ℤ = baseSet +ℤ ℤ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (+ℤ, ℤ) 0.0.4.0.3.0.0.1.0.0.0.7.9.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                prove = ℤ baseSet +ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet +ℤ, ℤ) 0.0.4.0.3.0.0.1.0.0.0.7.9.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                              }
+                            }
+                          }
+                          prove ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 baseSet +ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $$$$$$$$0) (ℤ, baseSet +ℤ) 0.0.4.0.3.0.0.1.0.0.0.7.9 0.0.4.0.3.0.0.1.0.0.0.7.8
+                        }
+                        inferenceExtraction {
+                          prove associativeBinaryOperation +ℤ 3e3fc459075c2281fc9138c2e9c0abf5de97f270802d2a9e617042e21cc5cef8 () ()
+                          deconstruction {
+                            prove ∧ binaryOperation +ℤ ∀ a → ∈ $0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair $$$0 $$0 $0 90e46944e122122962891880cf53e6d74cc8c024a01f64fa70528b4ed52cc6cb () (+ℤ) 0.0.4.0.3.0.0.1.0.0.0.7.11.0
+                            prove → ∈ apply ×ℤ orderedPair $$0 $$$$$0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair $$$$0 $$$$$$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$$$0 $$$$$$$0 $$0 $0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$$$$$$$$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair $$$$$$$$$$0 $$0 $0) (apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.0.1.0.0.0.7.11.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                            prove ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair $$$$0 $$$$$$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$$$0 $$$$$$$0 $$0 $0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ apply ×ℤ orderedPair $$0 $$$$$0 baseSet +ℤ, ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair $$$$0 $$$$$$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$$$0 $$$$$$$0 $$0 $0) () 0.0.4.0.3.0.0.1.0.0.0.7.11.1.1 0.0.4.0.3.0.0.1.0.0.0.7.3
+                            prove → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair $$$0 $$$$$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$$0 $$$$$$0 $$0 $0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair $$$0 $$$$$$0 apply +ℤ orderedPair $$$$$$$$$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$$0 $$$$$$0 $$$$$$$$$0 $0) ($0) 0.0.4.0.3.0.0.1.0.0.0.7.11.1.2
+                            prove ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair $$$0 $$$$$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$$0 $$$$$$0 $$0 $0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $0 baseSet +ℤ, ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair $$$0 $$$$$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$$0 $$$$$$0 $$0 $0) () 0.0.4.0.3.0.0.1.0.0.0.7.11.1.3 0.0.4.0.3.0.0.1.0.0.0.7.5
+                            prove → ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair $0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 $0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair $0 $$$$$$$$0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 $0 $$$$$$$$0) (negatedZ apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.0.1.0.0.0.7.11.1.4
+                            prove = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair $0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 $0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 baseSet +ℤ, = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair $0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 $0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0) () 0.0.4.0.3.0.0.1.0.0.0.7.11.1.5 0.0.4.0.3.0.0.1.0.0.0.7.10
                           }
                         }
-                        prove = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair $0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 $0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 e3d1fb30e9c464132544cd71d958b4c744ee32e31e8a3cbf805da2d9f91bd9a1 () (apply ×ℤ orderedPair $$0 $$$$$0, $0, negatedZ apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.0.1.0.0.0.7.3 0.0.4.0.3.0.0.1.0a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.4.0.3.0.0.1.0.0.0.7.4
                       }
                       prove = $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 $0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 4d294cd8ce2d316264853ed793d2a0aea267db95a20130ad5f0f7c0540ae5e83 () ($0, apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair $0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0, apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 $0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.0.1.0.0.0.6 0.0.4.0.3.0.0.1.0.0.0.7
                       elided 59765a10b238df97446251ecc75f45bda6b12d38feaa856050315b27da29c294 {
@@ -931,58 +1061,105 @@ let S = $0 replacementSet2 x y product ℤ ℤ apply +ℤ orderedPair apply ×�
                       }
                       prove = apply -ℤ orderedPair t0 apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 4d294cd8ce2d316264853ed793d2a0aea267db95a20130ad5f0f7c0540ae5e83 () (apply -ℤ orderedPair t0 apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0, apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$$$0 $$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0, apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0) 0.0.4.0.3.0.0.1.0.0.3.12 0.0.4.0.3.0.0.1.0.0.3.13
                       inferenceWithPremiseDerivations {
-                        composed {
-                          known ∈ t0 ℤ
+                        substituted {
                           composed {
-                            asserted {
+                            known ∈ t0 ℤ
+                            composed {
+                              asserted {
+                                inferenceExtraction {
+                                  prove ∧ ∧ ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ injectiveFunction ⍳_ℤ ∀ n → ∈ $0 ℕ = apply ⍳_ℤ $0 equivalenceClass orderedPair $0 0ℕ ~_ℤ 679687fe62398f602d2928419898f0ea5fc7a1d945121cb455ca1e356a99ef8a () ()
+                                  prove ∧ ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ injectiveFunction ⍳_ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ injectiveFunction ⍳_ℤ, ∀ n → ∈ $0 ℕ = apply ⍳_ℤ $0 equivalenceClass orderedPair $0 0ℕ ~_ℤ) () 0.0.4.0.3.0.0.1.0.0.3.15.0.0
+                                  prove ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ, injectiveFunction ⍳_ℤ) () 0.0.4.0.3.0.0.1.0.0.3.15.0.1
+                                }
+                              }
+                              asserted {
+                                inferenceExtraction {
+                                  prove ∈ 1ℕ ℕ 39ef0412c9ccbdc46255baaa2cfcea99be39e4227b3bcaa662c767e76316d7ff () ()
+                                }
+                              }
                               inferenceExtraction {
-                                prove ∧ ∧ ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ injectiveFunction ⍳_ℤ ∀ n → ∈ $0 ℕ = apply ⍳_ℤ $0 equivalenceClass orderedPair $0 0ℕ ~_ℤ 679687fe62398f602d2928419898f0ea5fc7a1d945121cb455ca1e356a99ef8a () ()
-                                prove ∧ ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ injectiveFunction ⍳_ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ injectiveFunction ⍳_ℤ, ∀ n → ∈ $0 ℕ = apply ⍳_ℤ $0 equivalenceClass orderedPair $0 0ℕ ~_ℤ) () 0.0.4.0.3.0.0.1.0.0.3.15.0.0
-                                prove ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ, injectiveFunction ⍳_ℤ) () 0.0.4.0.3.0.0.1.0.0.3.15.0.1
+                                prove ∈ apply ⍳_ℤ 1ℕ ℤ 5565cf3b6aaa18ace381f021cc46cc1327bf2c32e1dbcb5e70e2725f02d78e43 () (⍳_ℤ, ℕ, ℤ, 1ℕ) 0.0.4.0.3.0.0.1.0.0.3.15.0 0.0.4.0.3.0.0.1.0.0.3.15.1
                               }
                             }
-                            asserted {
-                              inferenceExtraction {
-                                prove ∈ 1ℕ ℕ 39ef0412c9ccbdc46255baaa2cfcea99be39e4227b3bcaa662c767e76316d7ff () ()
-                              }
-                            }
+                            prove ∈ apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (t0, apply ⍳_ℤ 1ℕ) p0 0.0.4.0.3.0.0.1.0.0.3.15.2
+                          }
+                          asserted {
                             inferenceExtraction {
-                              prove ∈ apply ⍳_ℤ 1ℕ ℤ 5565cf3b6aaa18ace381f021cc46cc1327bf2c32e1dbcb5e70e2725f02d78e43 () (⍳_ℤ, ℕ, ℤ, 1ℕ) 0.0.4.0.3.0.0.1.0.0.3.15.0 0.0.4.0.3.0.0.1.0.0.3.15.1
+                              prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+                              deconstruction {
+                                prove ∧ binaryOperation +ℤ = baseSet +ℤ ℤ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (+ℤ, ℤ) 0.0.4.0.3.0.0.1.0.0.3.15.4.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                prove = ℤ baseSet +ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet +ℤ, ℤ) 0.0.4.0.3.0.0.1.0.0.3.15.4.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                              }
                             }
                           }
-                          prove ∈ apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (t0, apply ⍳_ℤ 1ℕ) p0 0.0.4.0.3.0.0.1.0.0.3.15.2
+                          prove ∈ apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ baseSet +ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ $$$$$$$$0) (ℤ, baseSet +ℤ) 0.0.4.0.3.0.0.1.0.0.3.15.4 0.0.4.0.3.0.0.1.0.0.3.15.3
                         }
-                        composed {
-                          known ∈ t0 ℤ
+                        substituted {
+                          composed {
+                            known ∈ t0 ℤ
+                            composed {
+                              composed {
+                                known ∈ $$0 ℤ
+                                known ∈ $$$$0 ℤ
+                                prove ∈ apply ×ℤ orderedPair $$0 $$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () ($$0, $$$$0) 0.0.4.0.3.0.0.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.4.0.3a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                              }
+                              inferenceExtraction {
+                                prove ∧ ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$0 ℤ ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair $$0 $$$$0 apply ⍳_ℤ 0ℕ a2f6760db55c25e5c58ee0dcaa7348559433bffec66501494169207af03c1416 () (apply ×ℤ orderedPair $$0 $$$$0) 0.0.4.0.3.0.0.1.0.0.3.15.6
+                                prove ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ negatedZ apply ×ℤ orderedPair $$0 $$$$0 ℤ, ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair $$0 $$$$0 apply ⍳_ℤ 0ℕ) () 0.0.4.0.3.0.0.1.0.0.3.15.7.0
+                              }
+                            }
+                            prove ∈ apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (t0, negatedZ apply ×ℤ orderedPair $$0 $$$$0) p0 0.0.4.0.3.0.0.1.0.0.3.15.7
+                          }
+                          asserted {
+                            inferenceExtraction {
+                              prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+                              deconstruction {
+                                prove ∧ binaryOperation +ℤ = baseSet +ℤ ℤ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (+ℤ, ℤ) 0.0.4.0.3.0.0.1.0.0.3.15.9.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                prove = ℤ baseSet +ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet +ℤ, ℤ) 0.0.4.0.3.0.0.1.0.0.3.15.9.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                              }
+                            }
+                          }
+                          prove ∈ apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 baseSet +ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 $$$$$$$$0) (ℤ, baseSet +ℤ) 0.0.4.0.3.0.0.1.0.0.3.15.9 0.0.4.0.3.0.0.1.0.0.3.15.8
+                        }
+                        substituted {
                           composed {
                             composed {
                               known ∈ $$0 ℤ
-                              known ∈ $$$$0 ℤ
-                              prove ∈ apply ×ℤ orderedPair $$0 $$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () ($$0, $$$$0) 0.0.4.0.3.0.0.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.4.0.3a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                              inferenceExtraction {
+                                prove ∧ ∈ negatedZ $$0 ℤ ∧ = apply +ℤ orderedPair $$0 negatedZ $$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ $$0 $$0 apply ⍳_ℤ 0ℕ a2f6760db55c25e5c58ee0dcaa7348559433bffec66501494169207af03c1416 () ($$0) 0.0.4.0.3.0.0.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                                prove ∈ negatedZ $$0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ negatedZ $$0 ℤ, ∧ = apply +ℤ orderedPair $$0 negatedZ $$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ $$0 $$0 apply ⍳_ℤ 0ℕ) () 0.0.4.0.3.0.0.1.0.0.3.15.11.0
+                              }
                             }
+                            composed {
+                              known ∈ t1 ℤ
+                              known ∈ $$$0 ℤ
+                              prove ∈ apply ×ℤ orderedPair t1 $$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (t1, $$$0) p1 0.0.4.0.3.0a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                            }
+                            prove ∈ apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (negatedZ $$0, apply ×ℤ orderedPair t1 $$$0) 0.0.4.0.3.0.0.1.0.0.3.15.11 0.0.4.0.3.0.0.1.0.0.3.15.12
+                          }
+                          asserted {
                             inferenceExtraction {
-                              prove ∧ ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$0 ℤ ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair $$0 $$$$0 apply ⍳_ℤ 0ℕ a2f6760db55c25e5c58ee0dcaa7348559433bffec66501494169207af03c1416 () (apply ×ℤ orderedPair $$0 $$$$0) 0.0.4.0.3.0.0.1.0.0.3.15.4
-                              prove ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ negatedZ apply ×ℤ orderedPair $$0 $$$$0 ℤ, ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair $$0 $$$$0 apply ⍳_ℤ 0ℕ) () 0.0.4.0.3.0.0.1.0.0.3.15.5.0
+                              prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+                              deconstruction {
+                                prove ∧ binaryOperation +ℤ = baseSet +ℤ ℤ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (+ℤ, ℤ) 0.0.4.0.3.0.0.1.0.0.3.15.14.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                prove = ℤ baseSet +ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet +ℤ, ℤ) 0.0.4.0.3.0.0.1.0.0.3.15.14.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                              }
                             }
                           }
-                          prove ∈ apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (t0, negatedZ apply ×ℤ orderedPair $$0 $$$$0) p0 0.0.4.0.3.0.0.1.0.0.3.15.5
+                          prove ∈ apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 baseSet +ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 $$$$$$$$0) (ℤ, baseSet +ℤ) 0.0.4.0.3.0.0.1.0.0.3.15.14 0.0.4.0.3.0.0.1.0.0.3.15.13
                         }
-                        composed {
-                          composed {
-                            known ∈ $$0 ℤ
-                            inferenceExtraction {
-                              prove ∧ ∈ negatedZ $$0 ℤ ∧ = apply +ℤ orderedPair $$0 negatedZ $$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ $$0 $$0 apply ⍳_ℤ 0ℕ a2f6760db55c25e5c58ee0dcaa7348559433bffec66501494169207af03c1416 () ($$0) 0.0.4.0.3.0.0.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
-                              prove ∈ negatedZ $$0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ negatedZ $$0 ℤ, ∧ = apply +ℤ orderedPair $$0 negatedZ $$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ $$0 $$0 apply ⍳_ℤ 0ℕ) () 0.0.4.0.3.0.0.1.0.0.3.15.7.0
-                            }
+                        inferenceExtraction {
+                          prove associativeBinaryOperation +ℤ 3e3fc459075c2281fc9138c2e9c0abf5de97f270802d2a9e617042e21cc5cef8 () ()
+                          deconstruction {
+                            prove ∧ binaryOperation +ℤ ∀ a → ∈ $0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair $$$0 $$0 $0 90e46944e122122962891880cf53e6d74cc8c024a01f64fa70528b4ed52cc6cb () (+ℤ) 0.0.4.0.3.0.0.1.0.0.3.15.16.0
+                            prove → ∈ apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ $$0 $0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$$$$$$$$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair $$$$$$$$$$0 $$0 $0) (apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ) 0.0.4.0.3.0.0.1.0.0.3.15.16.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                            prove ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ $$0 $0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ baseSet +ℤ, ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ $$0 $0) () 0.0.4.0.3.0.0.1.0.0.3.15.16.1.1 0.0.4.0.3.0.0.1.0.0.3.15.5
+                            prove → ∈ apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$$0 $$$$$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$$0 $$$$$0 $0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply +ℤ orderedPair $$$$$$$$$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ $$$$$$$$$0 $0) (apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0) 0.0.4.0.3.0.0.1.0.0.3.15.16.1.2
+                            prove ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$$0 $$$$$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$$0 $$$$$0 $0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 baseSet +ℤ, ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$$0 $$$$$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$$0 $$$$$0 $0) () 0.0.4.0.3.0.0.1.0.0.3.15.16.1.3 0.0.4.0.3.0.0.1.0.0.3.15.10
+                            prove → ∈ apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 $$$$$$$$0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 $$$$$$$$0) (apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0) 0.0.4.0.3.0.0.1.0.0.3.15.16.1.4
+                            prove = apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 baseSet +ℤ, = apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0) () 0.0.4.0.3.0.0.1.0.0.3.15.16.1.5 0.0.4.0.3.0.0.1.0.0.3.15.15
                           }
-                          composed {
-                            known ∈ t1 ℤ
-                            known ∈ $$$0 ℤ
-                            prove ∈ apply ×ℤ orderedPair t1 $$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (t1, $$$0) p1 0.0.4.0.3.0a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
-                          }
-                          prove ∈ apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (negatedZ $$0, apply ×ℤ orderedPair t1 $$$0) 0.0.4.0.3.0.0.1.0.0.3.15.7 0.0.4.0.3.0.0.1.0.0.3.15.8
                         }
-                        prove = apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 e3d1fb30e9c464132544cd71d958b4c744ee32e31e8a3cbf805da2d9f91bd9a1 () (apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ, apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0, apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0) 0.0.4.0.3.0.0.1.0.0.3.15.3 0.0.4.0.3.0.0.1.0.0.3.15.6 0.0.4.0.3.0.0.1.0.0.3.15.9
                       }
                       prove = apply -ℤ orderedPair t0 apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 4d294cd8ce2d316264853ed793d2a0aea267db95a20130ad5f0f7c0540ae5e83 () (apply -ℤ orderedPair t0 apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0, apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0, apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 apply ⍳_ℤ 1ℕ apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0) 0.0.4.0.3.0.0.1.0.0.3.14 0.0.4.0.3.0.0.1.0.0.3.15
                       elided 86d1258023cb394734e7d22f4b5337dcd432c219804e25851a1bf39d8ed4fc72 {
@@ -1362,20 +1539,20 @@ let S = $0 replacementSet2 x y product ℤ ℤ apply +ℤ orderedPair apply ×�
                       }
                       prove = $0 apply +ℤ orderedPair $0 apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 4d294cd8ce2d316264853ed793d2a0aea267db95a20130ad5f0f7c0540ae5e83 () ($0, apply +ℤ orderedPair $0 apply ⍳_ℤ 0ℕ, apply +ℤ orderedPair $0 apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.1.1.0.0.0.0 0.0.4.0.3.0.1.1.0.0.0.1
                       inferenceWithPremiseDerivations {
-                        composed {
-                          known ∈ $$0 ℤ
-                          relationRewritten {
-                            known ∈ $$$$$0 $$$$$$0
-                            known ⊆ $$$$$$0 ℤ
+                        substituted {
+                          known ∈ $0 ℤ
+                          asserted {
                             inferenceExtraction {
-                              prove ∀ x → ∈ $0 $$$$$$$0 ∈ $0 ℤ 59a7a75a2feae42c0d95e4e9d96bef2181b841b7cb7cf9f053067278ac132833 () ($$$$$$0, ℤ) 0.0.0
-                              prove → ∈ $$$$$0 $$$$$$0 ∈ $$$$$0 ℤ b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 $$$$$$0 ∈ $$$$$$$$0 ℤ) ($$$$$0) 0.0.4.0.3.0.1.1.0.0.0.3.0.0
-                              prove ∈ $$$$$0 ℤ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $$$$$0 $$$$$$0, ∈ $$$$$0 ℤ) () 0.0.4.0.3.0.1.1.0.0.0.3.0.1 0.0.4a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                              prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+                              deconstruction {
+                                prove ∧ binaryOperation +ℤ = baseSet +ℤ ℤ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (+ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.0.3.0.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                prove = ℤ baseSet +ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet +ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.0.3.0.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                              }
                             }
                           }
-                          prove ∈ apply ×ℤ orderedPair $$0 $$$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () ($$0, $$$$$0) 0.0.4.0.3.0.1.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.4.0.3.0.1.1.0.0.0.3.0
+                          prove ∈ $0 baseSet +ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ $0 $$$$$$$$0) (ℤ, baseSet +ℤ) 0.0.4.0.3.0.1.1.0.0.0.3.0 0.0.4.0.3.0.1.1.0a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
                         }
-                        composed {
+                        substituted {
                           composed {
                             known ∈ $$0 ℤ
                             relationRewritten {
@@ -1389,30 +1566,112 @@ let S = $0 replacementSet2 x y product ℤ ℤ apply +ℤ orderedPair apply ×�
                             }
                             prove ∈ apply ×ℤ orderedPair $$0 $$$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () ($$0, $$$$$0) 0.0.4.0.3.0.1.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.4.0.3.0.1.1.0.0.0.3.2
                           }
-                          inferenceExtraction {
-                            prove ∧ ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 ℤ ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ a2f6760db55c25e5c58ee0dcaa7348559433bffec66501494169207af03c1416 () (apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.1.1.0.0.0.3.3
-                            prove ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 ℤ, ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ) () 0.0.4.0.3.0.1.1.0.0.0.3.4.0
-                          }
-                        }
-                        prove = apply +ℤ orderedPair $0 apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair apply +ℤ orderedPair $0 apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 e3d1fb30e9c464132544cd71d958b4c744ee32e31e8a3cbf805da2d9f91bd9a1 () ($0, apply ×ℤ orderedPair $$0 $$$$$0, negatedZ apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.1.1.0a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.4.0.3.0.1.1.0.0.0.3.3 0.0.4.0.3.0.1.1.0.0.0.3.4
-                      }
-                      prove = $0 apply +ℤ orderedPair apply +ℤ orderedPair $0 apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 4d294cd8ce2d316264853ed793d2a0aea267db95a20130ad5f0f7c0540ae5e83 () ($0, apply +ℤ orderedPair $0 apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0, apply +ℤ orderedPair apply +ℤ orderedPair $0 apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.1.1.0.0.0.2 0.0.4.0.3.0.1.1.0.0.0.3
-                      elided 28d4c12613cf502aa8f4f2570c328c98e13bdd0a1db7d07e1bff00c8d8778e06 {
-                        inferenceWithPremiseDerivations {
-                          composed {
-                            known ∈ $$0 ℤ
-                            relationRewritten {
-                              known ∈ $$$$$0 $$$$$$0
-                              known ⊆ $$$$$$0 ℤ
-                              inferenceExtraction {
-                                prove ∀ x → ∈ $0 $$$$$$$0 ∈ $0 ℤ 59a7a75a2feae42c0d95e4e9d96bef2181b841b7cb7cf9f053067278ac132833 () ($$$$$$0, ℤ) 0.0.0
-                                prove → ∈ $$$$$0 $$$$$$0 ∈ $$$$$0 ℤ b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 $$$$$$0 ∈ $$$$$$$$0 ℤ) ($$$$$0) 0.0.4.0.3.0.1.1.0.0.0.5.0.0.0
-                                prove ∈ $$$$$0 ℤ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $$$$$0 $$$$$$0, ∈ $$$$$0 ℤ) () 0.0.4.0.3.0.1.1.0.0.0.5.0.0.1 0.0.4a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                          asserted {
+                            inferenceExtraction {
+                              prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+                              deconstruction {
+                                prove ∧ binaryOperation +ℤ = baseSet +ℤ ℤ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (+ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.0.3.4.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                prove = ℤ baseSet +ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet +ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.0.3.4.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
                               }
                             }
-                            prove ∈ apply ×ℤ orderedPair $$0 $$$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () ($$0, $$$$$0) 0.0.4.0.3.0.1.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.4.0.3.0.1.1.0.0.0.5.0.0
                           }
-                          prove = apply +ℤ orderedPair $0 apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 $0 28d4c12613cf502aa8f4f2570c328c98e13bdd0a1db7d07e1bff00c8d8778e06 () ($0, apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.1.1.0a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.4.0.3.0.1.1.0.0.0.5.0.1
+                          prove ∈ apply ×ℤ orderedPair $$0 $$$$$0 baseSet +ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ apply ×ℤ orderedPair $$0 $$$$$0 $$$$$$$$0) (ℤ, baseSet +ℤ) 0.0.4.0.3.0.1.1.0.0.0.3.4 0.0.4.0.3.0.1.1.0.0.0.3.3
+                        }
+                        substituted {
+                          composed {
+                            composed {
+                              known ∈ $$0 ℤ
+                              relationRewritten {
+                                known ∈ $$$$$0 $$$$$$0
+                                known ⊆ $$$$$$0 ℤ
+                                inferenceExtraction {
+                                  prove ∀ x → ∈ $0 $$$$$$$0 ∈ $0 ℤ 59a7a75a2feae42c0d95e4e9d96bef2181b841b7cb7cf9f053067278ac132833 () ($$$$$$0, ℤ) 0.0.0
+                                  prove → ∈ $$$$$0 $$$$$$0 ∈ $$$$$0 ℤ b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 $$$$$$0 ∈ $$$$$$$$0 ℤ) ($$$$$0) 0.0.4.0.3.0.1.1.0.0.0.3.6.0
+                                  prove ∈ $$$$$0 ℤ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $$$$$0 $$$$$$0, ∈ $$$$$0 ℤ) () 0.0.4.0.3.0.1.1.0.0.0.3.6.1 0.0.4a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                                }
+                              }
+                              prove ∈ apply ×ℤ orderedPair $$0 $$$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () ($$0, $$$$$0) 0.0.4.0.3.0.1.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.4.0.3.0.1.1.0.0.0.3.6
+                            }
+                            inferenceExtraction {
+                              prove ∧ ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 ℤ ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ a2f6760db55c25e5c58ee0dcaa7348559433bffec66501494169207af03c1416 () (apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.1.1.0.0.0.3.7
+                              prove ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 ℤ, ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply ×ℤ orderedPair $$0 $$$$$0 apply ⍳_ℤ 0ℕ) () 0.0.4.0.3.0.1.1.0.0.0.3.8.0
+                            }
+                          }
+                          asserted {
+                            inferenceExtraction {
+                              prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+                              deconstruction {
+                                prove ∧ binaryOperation +ℤ = baseSet +ℤ ℤ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (+ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.0.3.9.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                prove = ℤ baseSet +ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet +ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.0.3.9.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                              }
+                            }
+                          }
+                          prove ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 baseSet +ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 $$$$$$$$0) (ℤ, baseSet +ℤ) 0.0.4.0.3.0.1.1.0.0.0.3.9 0.0.4.0.3.0.1.1.0.0.0.3.8
+                        }
+                        inferenceExtraction {
+                          prove associativeBinaryOperation +ℤ 3e3fc459075c2281fc9138c2e9c0abf5de97f270802d2a9e617042e21cc5cef8 () ()
+                          deconstruction {
+                            prove ∧ binaryOperation +ℤ ∀ a → ∈ $0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair $$$0 $$0 $0 90e46944e122122962891880cf53e6d74cc8c024a01f64fa70528b4ed52cc6cb () (+ℤ) 0.0.4.0.3.0.1.1.0.0.0.3.11.0
+                            prove → ∈ $0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair $$$0 $$0 $0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$$$$$$$$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair $$$$$$$$$$0 $$0 $0) ($0) 0.0.4.0.3.0.1.1.0.0.0.3.11.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                            prove ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair $$$0 $$0 $0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $0 baseSet +ℤ, ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair $$$0 $$0 $0) () 0.0.4.0.3.0.1.1.0.0.0.3.11.1.1 0.0.4.0.3.0.1.1.0.0.0.3.1
+                            prove → ∈ apply ×ℤ orderedPair $$0 $$$$$0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair $$$0 $$$$$$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair $$0 apply ×ℤ orderedPair $$$0 $$$$$$0 $0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$0 apply +ℤ orderedPair $$$$$$$$$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair $$0 $$$$$$$$$0 $0) (apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.1.1.0.0.0.3.11.1.2
+                            prove ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair $$$0 $$$$$$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair $$0 apply ×ℤ orderedPair $$$0 $$$$$$0 $0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ apply ×ℤ orderedPair $$0 $$$$$0 baseSet +ℤ, ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair $$$0 $$$$$$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair $$0 apply ×ℤ orderedPair $$$0 $$$$$$0 $0) () 0.0.4.0.3.0.1.1.0.0.0.3.11.1.3 0.0.4.0.3.0.1.1.0.0.0.3.5
+                            prove → ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 baseSet +ℤ = apply +ℤ orderedPair $0 apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair apply +ℤ orderedPair $0 apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 baseSet +ℤ = apply +ℤ orderedPair $0 apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 $$$$$$$$0 apply +ℤ orderedPair apply +ℤ orderedPair $0 apply ×ℤ orderedPair $$0 $$$$$0 $$$$$$$$0) (negatedZ apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.1.1.0.0.0.3.11.1.4
+                            prove = apply +ℤ orderedPair $0 apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair apply +ℤ orderedPair $0 apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ negatedZ apply ×ℤ orderedPair $$0 $$$$$0 baseSet +ℤ, = apply +ℤ orderedPair $0 apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair apply +ℤ orderedPair $0 apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0) () 0.0.4.0.3.0.1.1.0.0.0.3.11.1.5 0.0.4.0.3.0.1.1.0.0.0.3.10
+                          }
+                        }
+                      }
+                      prove = $0 apply +ℤ orderedPair apply +ℤ orderedPair $0 apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 4d294cd8ce2d316264853ed793d2a0aea267db95a20130ad5f0f7c0540ae5e83 () ($0, apply +ℤ orderedPair $0 apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0, apply +ℤ orderedPair apply +ℤ orderedPair $0 apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.1.1.0.0.0.2 0.0.4.0.3.0.1.1.0.0.0.3
+                      elided b299b9542a16d348ab2f5b22f6673052ceec7e1cfd9ef2b885155fcfb00f8687 {
+                        inferenceWithPremiseDerivations {
+                          substituted {
+                            known ∈ $0 ℤ
+                            asserted {
+                              inferenceExtraction {
+                                prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+                                deconstruction {
+                                  prove ∧ binaryOperation +ℤ = baseSet +ℤ ℤ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (+ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.0.5.0.0.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                  prove = ℤ baseSet +ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet +ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.0.5.0.0.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                }
+                              }
+                            }
+                            prove ∈ $0 baseSet +ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ $0 $$$$$$$$0) (ℤ, baseSet +ℤ) 0.0.4.0.3.0.1.1.0.0.0.5.0.0 0.0.4.0.3.0.1.1.0a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                          }
+                          substituted {
+                            composed {
+                              known ∈ $$0 ℤ
+                              relationRewritten {
+                                known ∈ $$$$$0 $$$$$$0
+                                known ⊆ $$$$$$0 ℤ
+                                inferenceExtraction {
+                                  prove ∀ x → ∈ $0 $$$$$$$0 ∈ $0 ℤ 59a7a75a2feae42c0d95e4e9d96bef2181b841b7cb7cf9f053067278ac132833 () ($$$$$$0, ℤ) 0.0.0
+                                  prove → ∈ $$$$$0 $$$$$$0 ∈ $$$$$0 ℤ b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 $$$$$$0 ∈ $$$$$$$$0 ℤ) ($$$$$0) 0.0.4.0.3.0.1.1.0.0.0.5.0.2.0
+                                  prove ∈ $$$$$0 ℤ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $$$$$0 $$$$$$0, ∈ $$$$$0 ℤ) () 0.0.4.0.3.0.1.1.0.0.0.5.0.2.1 0.0.4a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                                }
+                              }
+                              prove ∈ apply ×ℤ orderedPair $$0 $$$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () ($$0, $$$$$0) 0.0.4.0.3.0.1.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.4.0.3.0.1.1.0.0.0.5.0.2
+                            }
+                            asserted {
+                              inferenceExtraction {
+                                prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+                                deconstruction {
+                                  prove ∧ binaryOperation +ℤ = baseSet +ℤ ℤ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (+ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.0.5.0.4.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                  prove = ℤ baseSet +ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet +ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.0.5.0.4.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                }
+                              }
+                            }
+                            prove ∈ apply ×ℤ orderedPair $$0 $$$$$0 baseSet +ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ apply ×ℤ orderedPair $$0 $$$$$0 $$$$$$$$0) (ℤ, baseSet +ℤ) 0.0.4.0.3.0.1.1.0.0.0.5.0.4 0.0.4.0.3.0.1.1.0.0.0.5.0.3
+                          }
+                          inferenceExtraction {
+                            prove commutativeBinaryOperation +ℤ b299b9542a16d348ab2f5b22f6673052ceec7e1cfd9ef2b885155fcfb00f8687 () ()
+                            deconstruction {
+                              prove ∧ binaryOperation +ℤ ∀ a → ∈ $0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair $0 $$0 782bf7dfb5726a3972e07a38cf2218d635c499552a812ce9cf87cdf23696b312 () (+ℤ) 0.0.4.0.3.0.1.1.0.0.0.5.0.6.0
+                              prove → ∈ $0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair $0 $$0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$$$$$$$$0 $0 apply +ℤ orderedPair $0 $$$$$$$$$0) ($0) 0.0.4.0.3.0.1.1.0.0.0.5.0.6.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                              prove ∀ b → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair $0 $$0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $0 baseSet +ℤ, ∀ b → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair $0 $$0) () 0.0.4.0.3.0.1.1.0.0.0.5.0.6.1.1 0.0.4.0.3.0.1.1.0.0.0.5.0.1
+                              prove → ∈ apply ×ℤ orderedPair $$0 $$$$$0 baseSet +ℤ = apply +ℤ orderedPair $0 apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 $0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 baseSet +ℤ = apply +ℤ orderedPair $0 $$$$$$$$0 apply +ℤ orderedPair $$$$$$$$0 $0) (apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.1.1.0.0.0.5.0.6.1.2
+                              prove = apply +ℤ orderedPair $0 apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 $0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ apply ×ℤ orderedPair $$0 $$$$$0 baseSet +ℤ, = apply +ℤ orderedPair $0 apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 $0) () 0.0.4.0.3.0.1.1.0.0.0.5.0.6.1.3 0.0.4.0.3.0.1.1.0.0.0.5.0.5
+                            }
+                          }
                         }
                         prove = apply +ℤ orderedPair apply +ℤ orderedPair $0 apply ×ℤ orderedPair $$0 $$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 $0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0 b3cf65da10b2d31bf0e17308e57437ad84e56e1c8aa7bf0e452b4577173e2f54 () (apply +ℤ orderedPair $0 apply ×ℤ orderedPair $$0 $$$$$0, apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$$0 $0, apply +ℤ orderedPair $$$$$$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$$0) 0.0.4.0.3.0.1.1.0.0.0.5.0
                       }
@@ -1522,43 +1781,77 @@ let S = $0 replacementSet2 x y product ℤ ℤ apply +ℤ orderedPair apply ×�
                         }
                       }
                       inferenceWithPremiseDerivations {
-                        composed {
-                          composed {
-                            known ∈ $$0 ℤ
-                            composed {
-                              asserted {
-                                inferenceExtraction {
-                                  prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
-                                  deconstruction {
-                                    prove ∧ function +ℤ functionFrom +ℤ product ℤ ℤ ℤ f0eafa8dba0de6cbdca2a9f36d832cba2f92bd0ae48df25a013f7099af97e983 () (+ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.3.1.0.0
-                                  }
-                                }
-                              }
-                              composed {
-                                composed {
-                                  known ∈ t0 ℤ
-                                  known ∈ $$$$0 ℤ
-                                  prove ∈ apply ×ℤ orderedPair t0 $$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (t0, $$$$0) p0 0.0.4.0.3a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
-                                }
-                                composed {
-                                  known ∈ t1 ℤ
-                                  known ∈ $$$0 ℤ
-                                  prove ∈ apply ×ℤ orderedPair t1 $$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (t1, $$$0) p1 0.0.4.0.3.0a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
-                                }
-                                prove ∈ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 product ℤ ℤ 3983cfbab853e4ac07fdadf0b3ef348485c84f8649c119dd45bbaa849af44c7b () (apply ×ℤ orderedPair t0 $$$$0, ℤ, apply ×ℤ orderedPair t1 $$$0, ℤ) 0.0.4.0.3.0.1.1.0.0.3.1.1 0.0.4.0.3.0.1.1.0.0.3.1.2
-                              }
-                              inferenceExtraction {
-                                prove ∈ apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 ℤ 5565cf3b6aaa18ace381f021cc46cc1327bf2c32e1dbcb5e70e2725f02d78e43 () (+ℤ, product ℤ ℤ, ℤ, orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0) 0.0.4.0.3.0.1.1.0.0.3.1.0 0.0.4.0.3.0.1.1.0.0.3.1.3
+                        substituted {
+                          known ∈ t1 ℤ
+                          asserted {
+                            inferenceExtraction {
+                              prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+                              deconstruction {
+                                prove ∧ binaryOperation +ℤ = baseSet +ℤ ℤ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (+ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.3.1.0.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                prove = ℤ baseSet +ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet +ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.3.1.0.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
                               }
                             }
-                            prove ∈ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () ($$0, apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0) 0.0.4.0.3.0.1.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.4.0.3.0.1.1.0.0.3.1.4
                           }
-                          inferenceExtraction {
-                            prove ∧ ∈ negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 ℤ ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 apply ⍳_ℤ 0ℕ a2f6760db55c25e5c58ee0dcaa7348559433bffec66501494169207af03c1416 () (apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0) 0.0.4.0.3.0.1.1.0.0.3.1.5
-                            prove ∈ negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 ℤ, ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 apply ⍳_ℤ 0ℕ) () 0.0.4.0.3.0.1.1.0.0.3.1.6.0
+                          prove ∈ t1 baseSet +ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ t1 $$$$$$$$0) (ℤ, baseSet +ℤ) 0.0.4.0.3.0.1.1.0.0.3.1.0 p1
+                        }
+                        substituted {
+                          composed {
+                            composed {
+                              known ∈ $$0 ℤ
+                              composed {
+                                asserted {
+                                  inferenceExtraction {
+                                    prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+                                    deconstruction {
+                                      prove ∧ function +ℤ functionFrom +ℤ product ℤ ℤ ℤ f0eafa8dba0de6cbdca2a9f36d832cba2f92bd0ae48df25a013f7099af97e983 () (+ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.3.1.2.0
+                                    }
+                                  }
+                                }
+                                composed {
+                                  composed {
+                                    known ∈ t0 ℤ
+                                    known ∈ $$$$0 ℤ
+                                    prove ∈ apply ×ℤ orderedPair t0 $$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (t0, $$$$0) p0 0.0.4.0.3a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                                  }
+                                  composed {
+                                    known ∈ t1 ℤ
+                                    known ∈ $$$0 ℤ
+                                    prove ∈ apply ×ℤ orderedPair t1 $$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (t1, $$$0) p1 0.0.4.0.3.0a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                                  }
+                                  prove ∈ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 product ℤ ℤ 3983cfbab853e4ac07fdadf0b3ef348485c84f8649c119dd45bbaa849af44c7b () (apply ×ℤ orderedPair t0 $$$$0, ℤ, apply ×ℤ orderedPair t1 $$$0, ℤ) 0.0.4.0.3.0.1.1.0.0.3.1.3 0.0.4.0.3.0.1.1.0.0.3.1.4
+                                }
+                                inferenceExtraction {
+                                  prove ∈ apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 ℤ 5565cf3b6aaa18ace381f021cc46cc1327bf2c32e1dbcb5e70e2725f02d78e43 () (+ℤ, product ℤ ℤ, ℤ, orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0) 0.0.4.0.3.0.1.1.0.0.3.1.2 0.0.4.0.3.0.1.1.0.0.3.1.5
+                                }
+                              }
+                              prove ∈ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () ($$0, apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0) 0.0.4.0.3.0.1.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.4.0.3.0.1.1.0.0.3.1.6
+                            }
+                            inferenceExtraction {
+                              prove ∧ ∈ negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 ℤ ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 apply ⍳_ℤ 0ℕ a2f6760db55c25e5c58ee0dcaa7348559433bffec66501494169207af03c1416 () (apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0) 0.0.4.0.3.0.1.1.0.0.3.1.7
+                              prove ∈ negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 ℤ, ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 apply ⍳_ℤ 0ℕ) () 0.0.4.0.3.0.1.1.0.0.3.1.8.0
+                            }
+                          }
+                          asserted {
+                            inferenceExtraction {
+                              prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+                              deconstruction {
+                                prove ∧ binaryOperation +ℤ = baseSet +ℤ ℤ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (+ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.3.1.9.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                prove = ℤ baseSet +ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet +ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.3.1.9.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                              }
+                            }
+                          }
+                          prove ∈ negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 baseSet +ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 $$$$$$$$0) (ℤ, baseSet +ℤ) 0.0.4.0.3.0.1.1.0.0.3.1.9 0.0.4.0.3.0.1.1.0.0.3.1.8
+                        }
+                        inferenceExtraction {
+                          prove commutativeBinaryOperation +ℤ b299b9542a16d348ab2f5b22f6673052ceec7e1cfd9ef2b885155fcfb00f8687 () ()
+                          deconstruction {
+                            prove ∧ binaryOperation +ℤ ∀ a → ∈ $0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair $0 $$0 782bf7dfb5726a3972e07a38cf2218d635c499552a812ce9cf87cdf23696b312 () (+ℤ) 0.0.4.0.3.0.1.1.0.0.3.1.11.0
+                            prove → ∈ t1 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair t1 $0 apply +ℤ orderedPair $0 t1 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$$$$$$$$0 $0 apply +ℤ orderedPair $0 $$$$$$$$$0) (t1) 0.0.4.0.3.0.1.1.0.0.3.1.11.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                            prove ∀ b → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair t1 $0 apply +ℤ orderedPair $0 t1 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ t1 baseSet +ℤ, ∀ b → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair t1 $0 apply +ℤ orderedPair $0 t1) () 0.0.4.0.3.0.1.1.0.0.3.1.11.1.1 0.0.4.0.3.0.1.1.0.0.3.1.1
+                            prove → ∈ negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 baseSet +ℤ = apply +ℤ orderedPair t1 negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 t1 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 baseSet +ℤ = apply +ℤ orderedPair t1 $$$$$$$$0 apply +ℤ orderedPair $$$$$$$$0 t1) (negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0) 0.0.4.0.3.0.1.1.0.0.3.1.11.1.2
+                            prove = apply +ℤ orderedPair t1 negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 t1 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 baseSet +ℤ, = apply +ℤ orderedPair t1 negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 t1) () 0.0.4.0.3.0.1.1.0.0.3.1.11.1.3 0.0.4.0.3.0.1.1.0.0.3.1.10
                           }
                         }
-                        prove = apply +ℤ orderedPair t1 negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 t1 28d4c12613cf502aa8f4f2570c328c98e13bdd0a1db7d07e1bff00c8d8778e06 () (t1, negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0) p1 0.0.4.0.3.0.1.1.0.0.3.1.6
                       }
                       prove = apply -ℤ orderedPair t1 apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 t1 4d294cd8ce2d316264853ed793d2a0aea267db95a20130ad5f0f7c0540ae5e83 () (apply -ℤ orderedPair t1 apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0, apply +ℤ orderedPair t1 negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0, apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 t1) 0.0.4.0.3.0.1.1.0.0.3.0 0.0.4.0.3.0.1.1.0.0.3.1
                       elided 33d303eb36e1f0c8ae85e83f637002d074711dec9399fa4bfcac48d4a8b814d1 {
@@ -1669,61 +1962,143 @@ let S = $0 replacementSet2 x y product ℤ ℤ apply +ℤ orderedPair apply ×�
                         prove = apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$$$0 $$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1 b3cf65da10b2d31bf0e17308e57437ad84e56e1c8aa7bf0e452b4577173e2f54 () (apply ×ℤ orderedPair $$$$0 $$0, apply ×ℤ orderedPair $$0 $$$$0, apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ $$$$$$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1) 0.0.4.0.3.0.1.1.0.0.3.13.0
                       }
                       prove = apply -ℤ orderedPair t1 apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1 4d294cd8ce2d316264853ed793d2a0aea267db95a20130ad5f0f7c0540ae5e83 () (apply -ℤ orderedPair t1 apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0, apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$$$0 $$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1, apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1) 0.0.4.0.3.0.1.1.0.0.3.12 0.0.4.0.3.0.1.1.0.0.3.13
-                      elided e3d1fb30e9c464132544cd71d958b4c744ee32e31e8a3cbf805da2d9f91bd9a1 {
+                      elided 3e3fc459075c2281fc9138c2e9c0abf5de97f270802d2a9e617042e21cc5cef8 {
                         inferenceWithPremiseDerivations {
-                          composed {
-                            known ∈ t0 ℤ
+                          substituted {
+                            composed {
+                              known ∈ t0 ℤ
+                              composed {
+                                composed {
+                                  known ∈ $$0 ℤ
+                                  known ∈ $$$$0 ℤ
+                                  prove ∈ apply ×ℤ orderedPair $$0 $$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () ($$0, $$$$0) 0.0.4.0.3.0.1.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.4.0.3a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                                }
+                                inferenceExtraction {
+                                  prove ∧ ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$0 ℤ ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair $$0 $$$$0 apply ⍳_ℤ 0ℕ a2f6760db55c25e5c58ee0dcaa7348559433bffec66501494169207af03c1416 () (apply ×ℤ orderedPair $$0 $$$$0) 0.0.4.0.3.0.1.1.0.0.3.15.0.0
+                                  prove ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ negatedZ apply ×ℤ orderedPair $$0 $$$$0 ℤ, ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair $$0 $$$$0 apply ⍳_ℤ 0ℕ) () 0.0.4.0.3.0.1.1.0.0.3.15.0.1.0
+                                }
+                              }
+                              prove ∈ apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (t0, negatedZ apply ×ℤ orderedPair $$0 $$$$0) p0 0.0.4.0.3.0.1.1.0.0.3.15.0.1
+                            }
+                            asserted {
+                              inferenceExtraction {
+                                prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+                                deconstruction {
+                                  prove ∧ binaryOperation +ℤ = baseSet +ℤ ℤ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (+ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.3.15.0.3.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                  prove = ℤ baseSet +ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet +ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.3.15.0.3.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                }
+                              }
+                            }
+                            prove ∈ apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 baseSet +ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 $$$$$$$$0) (ℤ, baseSet +ℤ) 0.0.4.0.3.0.1.1.0.0.3.15.0.3 0.0.4.0.3.0.1.1.0.0.3.15.0.2
+                          }
+                          substituted {
                             composed {
                               composed {
                                 known ∈ $$0 ℤ
-                                known ∈ $$$$0 ℤ
-                                prove ∈ apply ×ℤ orderedPair $$0 $$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () ($$0, $$$$0) 0.0.4.0.3.0.1.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.4.0.3a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                                inferenceExtraction {
+                                  prove ∧ ∈ negatedZ $$0 ℤ ∧ = apply +ℤ orderedPair $$0 negatedZ $$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ $$0 $$0 apply ⍳_ℤ 0ℕ a2f6760db55c25e5c58ee0dcaa7348559433bffec66501494169207af03c1416 () ($$0) 0.0.4.0.3.0.1.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                                  prove ∈ negatedZ $$0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ negatedZ $$0 ℤ, ∧ = apply +ℤ orderedPair $$0 negatedZ $$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ $$0 $$0 apply ⍳_ℤ 0ℕ) () 0.0.4.0.3.0.1.1.0.0.3.15.0.5.0
+                                }
                               }
+                              composed {
+                                known ∈ t1 ℤ
+                                known ∈ $$$0 ℤ
+                                prove ∈ apply ×ℤ orderedPair t1 $$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (t1, $$$0) p1 0.0.4.0.3.0a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                              }
+                              prove ∈ apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (negatedZ $$0, apply ×ℤ orderedPair t1 $$$0) 0.0.4.0.3.0.1.1.0.0.3.15.0.5 0.0.4.0.3.0.1.1.0.0.3.15.0.6
+                            }
+                            asserted {
                               inferenceExtraction {
-                                prove ∧ ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$0 ℤ ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair $$0 $$$$0 apply ⍳_ℤ 0ℕ a2f6760db55c25e5c58ee0dcaa7348559433bffec66501494169207af03c1416 () (apply ×ℤ orderedPair $$0 $$$$0) 0.0.4.0.3.0.1.1.0.0.3.15.0.0
-                                prove ∈ negatedZ apply ×ℤ orderedPair $$0 $$$$0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ negatedZ apply ×ℤ orderedPair $$0 $$$$0 ℤ, ∧ = apply +ℤ orderedPair apply ×ℤ orderedPair $$0 $$$$0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair $$0 $$$$0 apply ⍳_ℤ 0ℕ) () 0.0.4.0.3.0.1.1.0.0.3.15.0.1.0
+                                prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+                                deconstruction {
+                                  prove ∧ binaryOperation +ℤ = baseSet +ℤ ℤ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (+ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.3.15.0.8.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                  prove = ℤ baseSet +ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet +ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.3.15.0.8.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                }
                               }
                             }
-                            prove ∈ apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (t0, negatedZ apply ×ℤ orderedPair $$0 $$$$0) p0 0.0.4.0.3.0.1.1.0.0.3.15.0.1
+                            prove ∈ apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 baseSet +ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 $$$$$$$$0) (ℤ, baseSet +ℤ) 0.0.4.0.3.0.1.1.0.0.3.15.0.8 0.0.4.0.3.0.1.1.0.0.3.15.0.7
                           }
-                          composed {
-                            composed {
-                              known ∈ $$0 ℤ
+                          substituted {
+                            known ∈ t1 ℤ
+                            asserted {
                               inferenceExtraction {
-                                prove ∧ ∈ negatedZ $$0 ℤ ∧ = apply +ℤ orderedPair $$0 negatedZ $$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ $$0 $$0 apply ⍳_ℤ 0ℕ a2f6760db55c25e5c58ee0dcaa7348559433bffec66501494169207af03c1416 () ($$0) 0.0.4.0.3.0.1.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
-                                prove ∈ negatedZ $$0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ negatedZ $$0 ℤ, ∧ = apply +ℤ orderedPair $$0 negatedZ $$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ $$0 $$0 apply ⍳_ℤ 0ℕ) () 0.0.4.0.3.0.1.1.0.0.3.15.0.3.0
+                                prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+                                deconstruction {
+                                  prove ∧ binaryOperation +ℤ = baseSet +ℤ ℤ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (+ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.3.15.0.10.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                  prove = ℤ baseSet +ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet +ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.3.15.0.10.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                }
                               }
                             }
-                            composed {
-                              known ∈ t1 ℤ
-                              known ∈ $$$0 ℤ
-                              prove ∈ apply ×ℤ orderedPair t1 $$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (t1, $$$0) p1 0.0.4.0.3.0a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
-                            }
-                            prove ∈ apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (negatedZ $$0, apply ×ℤ orderedPair t1 $$$0) 0.0.4.0.3.0.1.1.0.0.3.15.0.3 0.0.4.0.3.0.1.1.0.0.3.15.0.4
+                            prove ∈ t1 baseSet +ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ t1 $$$$$$$$0) (ℤ, baseSet +ℤ) 0.0.4.0.3.0.1.1.0.0.3.15.0.10 p1
                           }
-                          prove = apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply +ℤ orderedPair apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1 e3d1fb30e9c464132544cd71d958b4c744ee32e31e8a3cbf805da2d9f91bd9a1 () (apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0, apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0, t1) 0.0.4.0.3.0.1.1.0.0.3.15.0.2 0.0.4.0.3.0.1.1.0.0.3.15.0.5 p1
+                          inferenceExtraction {
+                            prove associativeBinaryOperation +ℤ 3e3fc459075c2281fc9138c2e9c0abf5de97f270802d2a9e617042e21cc5cef8 () ()
+                            deconstruction {
+                              prove ∧ binaryOperation +ℤ ∀ a → ∈ $0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair $$$0 $$0 $0 90e46944e122122962891880cf53e6d74cc8c024a01f64fa70528b4ed52cc6cb () (+ℤ) 0.0.4.0.3.0.1.1.0.0.3.15.0.12.0
+                              prove → ∈ apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$$$0 $$$$$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$$$0 $$$$$$0 $$0 $0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$$$$$$$$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair $$$$$$$$$$0 $$0 $0) (apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0) 0.0.4.0.3.0.1.1.0.0.3.15.0.12.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                              prove ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$$$0 $$$$$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$$$0 $$$$$$0 $$0 $0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 baseSet +ℤ, ∀ b → ∈ $0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$$$0 $$$$$$0 apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$$$0 $$$$$$0 $$0 $0) () 0.0.4.0.3.0.1.1.0.0.3.15.0.12.1.1 0.0.4.0.3.0.1.1.0.0.3.15.0.4
+                              prove → ∈ apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$$0 $$$$$0 apply +ℤ orderedPair apply ×ℤ orderedPair negatedZ $$$0 apply ×ℤ orderedPair t1 $$$$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$$0 $$$$$0 apply ×ℤ orderedPair negatedZ $$$0 apply ×ℤ orderedPair t1 $$$$0 $0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 baseSet +ℤ ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$$0 $$$$$0 apply +ℤ orderedPair $$$$$$$$$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$$0 $$$$$0 $$$$$$$$$0 $0) (apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0) 0.0.4.0.3.0.1.1.0.0.3.15.0.12.1.2
+                              prove ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$$0 $$$$$0 apply +ℤ orderedPair apply ×ℤ orderedPair negatedZ $$$0 apply ×ℤ orderedPair t1 $$$$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$$0 $$$$$0 apply ×ℤ orderedPair negatedZ $$$0 apply ×ℤ orderedPair t1 $$$$0 $0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 baseSet +ℤ, ∀ c → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$$0 $$$$$0 apply +ℤ orderedPair apply ×ℤ orderedPair negatedZ $$$0 apply ×ℤ orderedPair t1 $$$$0 $0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$$0 $$$$$0 apply ×ℤ orderedPair negatedZ $$$0 apply ×ℤ orderedPair t1 $$$$0 $0) () 0.0.4.0.3.0.1.1.0.0.3.15.0.12.1.3 0.0.4.0.3.0.1.1.0.0.3.15.0.9
+                              prove → ∈ t1 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply +ℤ orderedPair apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply +ℤ orderedPair apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 $$$$$$$$0 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 $$$$$$$$0) (t1) 0.0.4.0.3.0.1.1.0.0.3.15.0.12.1.4
+                              prove = apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply +ℤ orderedPair apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ t1 baseSet +ℤ, = apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply +ℤ orderedPair apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1 apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1) () 0.0.4.0.3.0.1.1.0.0.3.15.0.12.1.5 0.0.4.0.3.0.1.1.0.0.3.15.0.11
+                            }
+                          }
                         }
                         prove = apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1 apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply +ℤ orderedPair apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1 da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply +ℤ orderedPair apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1, apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1) 0.0.4.0.3.0.1.1.0.0.3.15.0
                       }
                       prove = apply -ℤ orderedPair t1 apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply +ℤ orderedPair apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1 4d294cd8ce2d316264853ed793d2a0aea267db95a20130ad5f0f7c0540ae5e83 () (apply -ℤ orderedPair t1 apply ×ℤ orderedPair $$0 apply +ℤ orderedPair apply ×ℤ orderedPair t0 $$$$0 apply ×ℤ orderedPair t1 $$$0, apply +ℤ orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1, apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply +ℤ orderedPair apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1) 0.0.4.0.3.0.1.1.0.0.3.14 0.0.4.0.3.0.1.1.0.0.3.15
-                      elided 28d4c12613cf502aa8f4f2570c328c98e13bdd0a1db7d07e1bff00c8d8778e06 {
+                      elided b299b9542a16d348ab2f5b22f6673052ceec7e1cfd9ef2b885155fcfb00f8687 {
                         inferenceWithPremiseDerivations {
-                          composed {
+                          substituted {
                             composed {
-                              known ∈ $$0 ℤ
+                              composed {
+                                known ∈ $$0 ℤ
+                                inferenceExtraction {
+                                  prove ∧ ∈ negatedZ $$0 ℤ ∧ = apply +ℤ orderedPair $$0 negatedZ $$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ $$0 $$0 apply ⍳_ℤ 0ℕ a2f6760db55c25e5c58ee0dcaa7348559433bffec66501494169207af03c1416 () ($$0) 0.0.4.0.3.0.1.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                                  prove ∈ negatedZ $$0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ negatedZ $$0 ℤ, ∧ = apply +ℤ orderedPair $$0 negatedZ $$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ $$0 $$0 apply ⍳_ℤ 0ℕ) () 0.0.4.0.3.0.1.1.0.0.3.17.0.0.0
+                                }
+                              }
+                              composed {
+                                known ∈ t1 ℤ
+                                known ∈ $$$0 ℤ
+                                prove ∈ apply ×ℤ orderedPair t1 $$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (t1, $$$0) p1 0.0.4.0.3.0a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                              }
+                              prove ∈ apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (negatedZ $$0, apply ×ℤ orderedPair t1 $$$0) 0.0.4.0.3.0.1.1.0.0.3.17.0.0 0.0.4.0.3.0.1.1.0.0.3.17.0.1
+                            }
+                            asserted {
                               inferenceExtraction {
-                                prove ∧ ∈ negatedZ $$0 ℤ ∧ = apply +ℤ orderedPair $$0 negatedZ $$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ $$0 $$0 apply ⍳_ℤ 0ℕ a2f6760db55c25e5c58ee0dcaa7348559433bffec66501494169207af03c1416 () ($$0) 0.0.4.0.3.0.1.1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
-                                prove ∈ negatedZ $$0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ negatedZ $$0 ℤ, ∧ = apply +ℤ orderedPair $$0 negatedZ $$0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ $$0 $$0 apply ⍳_ℤ 0ℕ) () 0.0.4.0.3.0.1.1.0.0.3.17.0.0.0
+                                prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+                                deconstruction {
+                                  prove ∧ binaryOperation +ℤ = baseSet +ℤ ℤ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (+ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.3.17.0.3.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                  prove = ℤ baseSet +ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet +ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.3.17.0.3.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                }
                               }
                             }
-                            composed {
-                              known ∈ t1 ℤ
-                              known ∈ $$$0 ℤ
-                              prove ∈ apply ×ℤ orderedPair t1 $$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (t1, $$$0) p1 0.0.4.0.3.0a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
-                            }
-                            prove ∈ apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (negatedZ $$0, apply ×ℤ orderedPair t1 $$$0) 0.0.4.0.3.0.1.1.0.0.3.17.0.0 0.0.4.0.3.0.1.1.0.0.3.17.0.1
+                            prove ∈ apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 baseSet +ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 $$$$$$$$0) (ℤ, baseSet +ℤ) 0.0.4.0.3.0.1.1.0.0.3.17.0.3 0.0.4.0.3.0.1.1.0.0.3.17.0.2
                           }
-                          prove = apply +ℤ orderedPair apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1 apply +ℤ orderedPair t1 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 28d4c12613cf502aa8f4f2570c328c98e13bdd0a1db7d07e1bff00c8d8778e06 () (apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0, t1) 0.0.4.0.3.0.1.1.0.0.3.17.0.2 p1
+                          substituted {
+                            known ∈ t1 ℤ
+                            asserted {
+                              inferenceExtraction {
+                                prove ∧ binaryOperation +ℤ binaryOperationOn +ℤ ℤ 697d2caaac5ee5e1e513b2c20aa5172266dc452e4cb51d5afb863efb8c8cce4b () ()
+                                deconstruction {
+                                  prove ∧ binaryOperation +ℤ = baseSet +ℤ ℤ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (+ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.3.17.0.5.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                  prove = ℤ baseSet +ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet +ℤ, ℤ) 0.0.4.0.3.0.1.1.0.0.3.17.0.5.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                                }
+                              }
+                            }
+                            prove ∈ t1 baseSet +ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ t1 $$$$$$$$0) (ℤ, baseSet +ℤ) 0.0.4.0.3.0.1.1.0.0.3.17.0.5 p1
+                          }
+                          inferenceExtraction {
+                            prove commutativeBinaryOperation +ℤ b299b9542a16d348ab2f5b22f6673052ceec7e1cfd9ef2b885155fcfb00f8687 () ()
+                            deconstruction {
+                              prove ∧ binaryOperation +ℤ ∀ a → ∈ $0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$0 $0 apply +ℤ orderedPair $0 $$0 782bf7dfb5726a3972e07a38cf2218d635c499552a812ce9cf87cdf23696b312 () (+ℤ) 0.0.4.0.3.0.1.1.0.0.3.17.0.7.0
+                              prove → ∈ apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair negatedZ $$$0 apply ×ℤ orderedPair t1 $$$$0 $0 apply +ℤ orderedPair $0 apply ×ℤ orderedPair negatedZ $$$0 apply ×ℤ orderedPair t1 $$$$0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 baseSet +ℤ ∀ b → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair $$$$$$$$$0 $0 apply +ℤ orderedPair $0 $$$$$$$$$0) (apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0) 0.0.4.0.3.0.1.1.0.0.3.17.0.7.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                              prove ∀ b → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair negatedZ $$$0 apply ×ℤ orderedPair t1 $$$$0 $0 apply +ℤ orderedPair $0 apply ×ℤ orderedPair negatedZ $$$0 apply ×ℤ orderedPair t1 $$$$0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 baseSet +ℤ, ∀ b → ∈ $0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair negatedZ $$$0 apply ×ℤ orderedPair t1 $$$$0 $0 apply +ℤ orderedPair $0 apply ×ℤ orderedPair negatedZ $$$0 apply ×ℤ orderedPair t1 $$$$0) () 0.0.4.0.3.0.1.1.0.0.3.17.0.7.1.1 0.0.4.0.3.0.1.1.0.0.3.17.0.4
+                              prove → ∈ t1 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1 apply +ℤ orderedPair t1 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$$$$0 baseSet +ℤ = apply +ℤ orderedPair apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 $$$$$$$$0 apply +ℤ orderedPair $$$$$$$$0 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0) (t1) 0.0.4.0.3.0.1.1.0.0.3.17.0.7.1.2
+                              prove = apply +ℤ orderedPair apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1 apply +ℤ orderedPair t1 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ t1 baseSet +ℤ, = apply +ℤ orderedPair apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1 apply +ℤ orderedPair t1 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0) () 0.0.4.0.3.0.1.1.0.0.3.17.0.7.1.3 0.0.4.0.3.0.1.1.0.0.3.17.0.6
+                            }
+                          }
                         }
                         prove = apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply +ℤ orderedPair apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1 apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 apply +ℤ orderedPair t1 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 b3cf65da10b2d31bf0e17308e57437ad84e56e1c8aa7bf0e452b4577173e2f54 () (apply +ℤ orderedPair apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0 t1, apply +ℤ orderedPair t1 apply ×ℤ orderedPair negatedZ $$0 apply ×ℤ orderedPair t1 $$$0, apply +ℤ orderedPair apply ×ℤ orderedPair t0 negatedZ apply ×ℤ orderedPair $$0 $$$$0 $$$$$$$$0) 0.0.4.0.3.0.1.1.0.0.3.17.0
                       }
