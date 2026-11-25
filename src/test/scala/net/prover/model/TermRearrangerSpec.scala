@@ -3,14 +3,29 @@ package net.prover.model
 import net.prover.{ContextHelper, StepBuilderHelper}
 import net.prover.model.TestDefinitions.*
 import net.prover.model.expressions.{Statement, Term}
-import net.prover.model.proof.{Step, StepContext, TermRearranger}
+import net.prover.model.proof.{Premise, Step, StepContext, TermRearranger}
+import net.prover.proving.structure.definitions.{DeductionDefinition, GeneralizationDefinition}
 import net.prover.theorems.RecalculateReferences
+import net.prover.theorems.steps.RecursiveStepFinder
 import net.prover.util.Direction
+import scalaz.Scalaz.*
 import org.specs2.execute.Result
 import org.specs2.mutable.Specification
 import org.specs2.specification.core.Fragments
 
 class TermRearrangerSpec extends Specification with StepBuilderHelper {
+
+  // The ids of the inferences cited by assertions in a step, once per citation
+  object GetCitedInferenceIds extends RecursiveStepFinder[List[String]] {
+    override def apply(statement: Statement): List[String] = Nil
+    override def apply(inference: Inference.Summary): List[String] = List(inference.id)
+    override def apply(premise: Premise): List[String] = Nil
+    override def apply(substitutions: Substitutions): List[String] = Nil
+    override def apply(deductionDefinition: DeductionDefinition): List[String] = Nil
+    override def apply(generalizationDefinition: GeneralizationDefinition): List[String] = Nil
+    // An elided step's highlighted inference is also cited by one of its substeps
+    override def apply(step: Step.ElidedStep): List[String] = apply(step.substeps)
+  }
 
   given availableEntries: AvailableEntries = defaultAvailableEntries
   val e = TermVariablePlaceholder("e", 4)
@@ -148,6 +163,23 @@ class TermRearrangerSpec extends Specification with StepBuilderHelper {
       val step = rearrange(statement, premises)
       step must beSome(beStepThatMakesValidAndCompleteTheorem(premises, statement))
       step.get.serializedLines.mkString("\n") must not(contain(integerSubtraction.id))
+    }
+
+    def testUnfoldingCount(statement: Statement, expectedNumberOfUnfoldings: Int): Result = {
+      val premises = Seq(a, b, c).map(ElementOf(_, Integers))
+      val step = rearrange(statement, premises)
+      step must beSome(beStepThatMakesValidAndCompleteTheorem(premises, statement))
+      GetCitedInferenceIds(step.get).count(_ == integerSubtraction.id) must beEqualTo(expectedNumberOfUnfoldings)
+    }
+
+    "only unfold the subtraction that needs unfolding" in {
+      // a - b = ((a - b) + -c) + c, keeping a - b whole, rather than a + -b = ((a + -b) + -c) + c
+      testUnfoldingCount(Equals(subZ(a, b), addZ(subZ(subZ(a, b), c), c)), 1)
+    }
+
+    "unfold every subtraction when they all need unfolding" in {
+      // a + -c = ((a + -b) + -c) + b
+      testUnfoldingCount(Equals(subZ(a, c), addZ(subZ(subZ(a, b), c), b)), 3)
     }
 
     "rearrange using inverse with extraction" in {

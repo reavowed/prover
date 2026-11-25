@@ -498,29 +498,91 @@ case class TermRearranger[T <: Expression](
       result <- rearrangeUsingPremise(premiseLhs, premiseRhs)
     } yield result).headOption
 
-    // e.g. `(a - b) + b = a` by unfolding it to `(a + -b) + b = a`
+    // e.g. `(a - b) + b = a` by unfolding it to `(a + -b) + b = a`. Only as much is unfolded as is needed - e.g.
+    // `a - b = ((a - b) - c) + c` keeps `a - b` whole, and is rearranged as `a - b = ((a - b) + -c) + c`.
     def rearrangeByUnfoldingDerivedOperators: Option[Seq[RearrangementStep[T]]] = {
-      val (unfoldedLhs, lhsSteps) = unfoldDerivedOperators(baseLhs, mainWrapper, Direction.Forward)
-      val (unfoldedRhs, rhsSteps) = unfoldDerivedOperators(baseRhs, mainWrapper, Direction.Reverse)
-      if (lhsSteps.isEmpty && rhsSteps.isEmpty)
-        None
-      else
+      // Identical terms are kept whole or unfolded together, as the sides couldn't match if only one copy were unfolded
+      val derivedTerms = (derivedOperatorSubterms(baseLhs) ++ derivedOperatorSubterms(baseRhs)).distinct
+      val choicesOfTermsToKeep = {
+        if (derivedTerms.length <= TermRearranger.MaximumDerivedTermsToChooseBetween)
+          derivedTerms.toSet.subsets().toSeq
+        else
+          Seq(Set.empty[Term])
+      }
+      // The choices whose unfolded sides could match, judged by their canonical forms so that no steps are needed, with
+      // the ones needing the fewest unfolding steps first - full unfolding comes last, as it unfolds everything
+      val possibleUnfoldings = choicesOfTermsToKeep
+        .map { termsToKeep =>
+          val (unfoldedLhs, lhsCount) = getUnfoldedTerm(baseLhs, termsToKeep)
+          val (unfoldedRhs, rhsCount) = getUnfoldedTerm(baseRhs, termsToKeep)
+          (termsToKeep, unfoldedLhs, unfoldedRhs, lhsCount + rhsCount)
+        }
+        .filter { case (_, unfoldedLhs, unfoldedRhs, numberOfUnfoldings) =>
+          numberOfUnfoldings > 0 && OperatorTree.parse(unfoldedLhs).canonicalForm == OperatorTree.parse(unfoldedRhs).canonicalForm
+        }
+        .distinctBy { case (_, unfoldedLhs, unfoldedRhs, _) => (unfoldedLhs, unfoldedRhs) }
+        .sortBy(_._4)
+      // Matching canonical forms don't guarantee that the trees can be matched, so try each in turn
+      possibleUnfoldings.iterator.map { case (termsToKeep, _, _, _) =>
+        val (unfoldedLhs, lhsSteps) = unfoldDerivedOperators(baseLhs, termsToKeep, mainWrapper, Direction.Forward)
+        val (unfoldedRhs, rhsSteps) = unfoldDerivedOperators(baseRhs, termsToKeep, mainWrapper, Direction.Reverse)
         matchTrees(unfoldedLhs, unfoldedRhs).map(lhsSteps ++ _ ++ rhsSteps)
+      }.collectFirst { case Some(steps) => steps }
     }
 
     // Unfolding is a last resort, so that terms that can already be rearranged keep their simpler proofs
     rearrangeDirectly orElse rearrangeUsingPremises orElse rearrangeByUnfoldingDerivedOperators
   }
 
+  /** Every use of a derived operator in the term that rearranging can see, including ones inside each other. */
+  private def derivedOperatorSubterms(term: Term): Seq[Term] = {
+    def binary(left: Term, right: Term): Seq[Term] = derivedOperatorSubterms(left) ++ derivedOperatorSubterms(right)
+    provingContext.derivedOperators.mapFind(_.operator.unapply(term).map { case (left, right) => term +: binary(left, right) }) orElse
+      provingContext.rearrangeableOperators.mapFind(_.unapply(term).map { case (left, right) => binary(left, right) }) orElse
+      provingContext.unaryOperators.mapFind(_.unapply(term).map(derivedOperatorSubterms)) getOrElse
+      Nil
+  }
+
+  /**
+    * The term that [[unfoldDerivedOperators]] would produce, and the number of definition steps it would take, without
+    * working out the steps.
+    */
+  private def getUnfoldedTerm(term: Term, termsToKeep: Set[Term]): (Term, Int) = {
+    def binary(left: Term, right: Term): (Term, Term, Int) = {
+      val (unfoldedLeft, leftCount) = getUnfoldedTerm(left, termsToKeep)
+      val (unfoldedRight, rightCount) = getUnfoldedTerm(right, termsToKeep)
+      (unfoldedLeft, unfoldedRight, leftCount + rightCount)
+    }
+    if (termsToKeep.contains(term))
+      (term, 0)
+    else provingContext.derivedOperators.mapFind { derivedOperator =>
+      derivedOperator.operator.unapply(term).map { case (left, right) =>
+        val (unfoldedLeft, unfoldedRight, count) = binary(left, right)
+        (derivedOperator.result(unfoldedLeft, unfoldedRight), count + 1)
+      }
+    } orElse provingContext.rearrangeableOperators.mapFind { rearrangeableOperator =>
+      rearrangeableOperator.unapply(term).map { case (left, right) =>
+        val (unfoldedLeft, unfoldedRight, count) = binary(left, right)
+        (rearrangeableOperator(unfoldedLeft, unfoldedRight), count)
+      }
+    } orElse provingContext.unaryOperators.mapFind { unaryOperator =>
+      unaryOperator.unapply(term).map { inner =>
+        val (unfoldedInner, count) = getUnfoldedTerm(inner, termsToKeep)
+        (unaryOperator(unfoldedInner), count)
+      }
+    } getOrElse (term, 0)
+  }
+
   /**
     * Rewrites each use of a derived operator in the term (e.g. `a - b`) using its base operator (`a + -b`), innermost
-    * first, looking through the operators that rearranging can see inside. Returns the unfolded term, and the steps from
-    * the term to it if the direction is forward, or from it back to the term if the direction is reverse.
+    * first, looking through the operators that rearranging can see inside, but leaving the given terms whole. Returns the
+    * unfolded term, and the steps from the term to it if the direction is forward, or from it back to the term if the
+    * direction is reverse.
     */
-  private def unfoldDerivedOperators(term: Term, wrapper: Wrapper[Term, T], direction: Direction): (Term, Seq[RearrangementStep[T]]) = {
+  private def unfoldDerivedOperators(term: Term, termsToKeep: Set[Term], wrapper: Wrapper[Term, T], direction: Direction): (Term, Seq[RearrangementStep[T]]) = {
     def unfoldBinary(operator: BinaryOperator, left: Term, right: Term): (Term, Term, Seq[RearrangementStep[T]]) = {
-      val (unfoldedLeft, leftSteps) = unfoldDerivedOperators(left, wrapper.insert(operator(_, right)(_)), direction)
-      val (unfoldedRight, rightSteps) = unfoldDerivedOperators(right, wrapper.insert(operator(unfoldedLeft, _)(_)), direction)
+      val (unfoldedLeft, leftSteps) = unfoldDerivedOperators(left, termsToKeep, wrapper.insert(operator(_, right)(_)), direction)
+      val (unfoldedRight, rightSteps) = unfoldDerivedOperators(right, termsToKeep, wrapper.insert(operator(unfoldedLeft, _)(_)), direction)
       (unfoldedLeft, unfoldedRight, direction.concat(leftSteps, rightSteps))
     }
     def byDerivedOperator = provingContext.derivedOperators.mapFind { derivedOperator =>
@@ -538,16 +600,26 @@ case class TermRearranger[T <: Expression](
     }
     def byUnaryOperator = provingContext.unaryOperators.mapFind { unaryOperator =>
       unaryOperator.unapply(term).map { inner =>
-        val (unfoldedInner, innerSteps) = unfoldDerivedOperators(inner, wrapper.insert(unaryOperator(_)(_)), direction)
+        val (unfoldedInner, innerSteps) = unfoldDerivedOperators(inner, termsToKeep, wrapper.insert(unaryOperator(_)(_)), direction)
         (unaryOperator(unfoldedInner), innerSteps)
       }
     }
-    byDerivedOperator orElse byRearrangeableOperator orElse byUnaryOperator getOrElse (term, Nil)
+    if (termsToKeep.contains(term))
+      (term, Nil)
+    else
+      byDerivedOperator orElse byRearrangeableOperator orElse byUnaryOperator getOrElse (term, Nil)
   }
 }
 
 
 object TermRearranger {
+  /**
+    * When rearranging by unfolding derived operators, every choice of which of their terms to keep whole is tried, so
+    * that as few unfolding steps as possible are used. Past this many terms, there are too many choices, so everything is
+    * unfolded instead.
+    */
+  val MaximumDerivedTermsToChooseBetween = 8
+
   def rearrangeTerm[T <: Expression](
     lhs: Term,
     rhs: Term,
