@@ -30,13 +30,6 @@ conclusion commutativeBinaryOperation +ℤ
 theorem Integer Addition Is Associative
 conclusion associativeBinaryOperation +ℤ
 
-theorem Integer Addition Is Associative (old)
-termVariables(a 0, b 0, c 0)
-premise ∈ t0 ℤ
-premise ∈ t1 ℤ
-premise ∈ t2 ℤ
-conclusion = apply +ℤ orderedPair t0 apply +ℤ orderedPair t1 t2 apply +ℤ orderedPair apply +ℤ orderedPair t0 t1 t2
-
 theorem Integer Addition Is Cancellable
 termVariables(a 0, b 0, c 0)
 premise ∈ t0 ℤ

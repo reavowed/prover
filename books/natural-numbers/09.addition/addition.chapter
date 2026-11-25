@@ -37,19 +37,8 @@ conclusion commutativeBinaryOperation +ℕ
 theorem Natural Addition is Associative
 conclusion associativeBinaryOperation +ℕ
 
-theorem Natural Addition is Right-Cancellable
-termVariables(n 0, m 0, r 0)
-premise ∈ t0 ℕ
-premise ∈ t1 ℕ
-premise ∈ t2 ℕ
-conclusion ↔ = apply +ℕ orderedPair t0 t2 apply +ℕ orderedPair t1 t2 = t0 t1
-
-theorem Natural Addition is Left-Cancellable
-termVariables(n 0, m 0, r 0)
-premise ∈ t0 ℕ
-premise ∈ t1 ℕ
-premise ∈ t2 ℕ
-conclusion ↔ = apply +ℕ orderedPair t2 t0 apply +ℕ orderedPair t2 t1 = t0 t1
+theorem Natural Addition is Cancellable
+conclusion cancellableBinaryOperation +ℕ
 
 theorem Natural Addition Preserves Strict Order (Left)
 termVariables(n 0, m 0, r 0)
