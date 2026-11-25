@@ -120,7 +120,12 @@ case class BinaryOperatorTree(operator: RearrangeableOperator, left: OperatorTre
     absorbers.find(canonicalComponents.contains) getOrElse {
       val collapsedComponents = Seq(removeIdentities _, collapseInverses _).foldLeft(canonicalComponents) { case (c, f) => f(c) }
       val (unaryOperators, finalComponents) = extractInverses(collapsedComponents)
-      val baseOperatorTree = OperatorTree.rebuild(canonicalOperator, finalComponents.sortBy(_.term.serialized))
+      val baseOperatorTree = {
+        val rebuiltTree = OperatorTree.rebuild(canonicalOperator, finalComponents.sortBy(_.term.serialized))
+        // Extracting an operator can uncover components that need combining again - e.g. `a × -(b × c)` gives `a` and
+        // `b × c`, which must be flattened to `a × b × c` to match the canonical form of `-(a × (b × c))`
+        if (unaryOperators.exists(_._2 > 0)) rebuiltTree.canonicalForm else rebuiltTree
+      }
       unaryOperators.foldLeft(baseOperatorTree) { case (operatorTree, (unaryOperator, count)) =>
         (1 to count).foldLeft(operatorTree) { case (operatorTree, _) => UnaryOperatorTree(unaryOperator, operatorTree)}
       }

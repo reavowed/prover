@@ -182,6 +182,11 @@ class TermRearrangerSpec extends Specification with StepBuilderHelper {
       testUnfoldingCount(Equals(subZ(a, c), addZ(subZ(subZ(a, b), c), b)), 3)
     }
 
+    "rearrange a product with an inverse extracted from a nested product" in {
+      // a × -(b × c) = -((a × b) × c) - the canonical form of the LHS must flatten b × c once the inverse is extracted
+      testRearranging(Equals(mulZ(a, IntegerNegation(mulZ(b, c))), IntegerNegation(mulZ(mulZ(a, b), c))), Seq(a, b, c).map(ElementOf(_, Integers)))
+    }
+
     "rearrange using inverse with extraction" in {
       testRearranging(
         Equals(addZ(mulZ(a, b), mulZ(b, IntegerNegation(a))), toZ(Zero)),
