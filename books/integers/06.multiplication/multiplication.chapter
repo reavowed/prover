@@ -84,13 +84,13 @@ theorem Integer Multiplication of Negative
 termVariables(a 0, b 0)
 premise ∈ t0 ℤ
 premise ∈ t1 ℤ
-conclusion ∧ = apply ×ℤ orderedPair t0 negatedZ t1 negatedZ apply ×ℤ orderedPair t0 t1 = apply ×ℤ orderedPair negatedZ t0 t1 negatedZ apply ×ℤ orderedPair t0 t1
+conclusion ∧ = apply ×ℤ orderedPair t0 negativeℤ t1 negativeℤ apply ×ℤ orderedPair t0 t1 = apply ×ℤ orderedPair negativeℤ t0 t1 negativeℤ apply ×ℤ orderedPair t0 t1
 
 theorem Integer Multiplication of Two Negatives
 termVariables(a 0, b 0)
 premise ∈ t0 ℤ
 premise ∈ t1 ℤ
-conclusion = apply ×ℤ orderedPair negatedZ t0 negatedZ t1 apply ×ℤ orderedPair t0 t1
+conclusion = apply ×ℤ orderedPair negativeℤ t0 negativeℤ t1 apply ×ℤ orderedPair t0 t1
 
 theorem Positive Integer Multiplication Preserves Strict Order
 termVariables(a 0, b 0, c 0)

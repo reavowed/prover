@@ -52,14 +52,14 @@ take d {
   assume ∈ $0 ℤ {
     assume ∧ ∈ orderedPair $0 apply ⍳_ℤ t0 |ℤ ∈ orderedPair $0 apply ⍳_ℤ t1 |ℤ {
       inferenceExtraction {
-        prove ∧ ∈ absZ $0 ℤ ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ $0 ≤ℤ ∨ = absZ $0 $0 = absZ $0 negatedZ $0 d53ef4699e0989a437e85a80b6fce3cb511c37741cc2aeb641e9a7258f58366d () ($0) 5.0a
-        prove ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ $0 ≤ℤ ∨ = absZ $0 $0 = absZ $0 negatedZ $0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29 (∈ absZ $0 ℤ, ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ $0 ≤ℤ ∨ = absZ $0 $0 = absZ $0 negatedZ $0) () 5.0.0.0.0
-        prove ∈ orderedPair apply ⍳_ℤ 0ℕ absZ $0 ≤ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ orderedPair apply ⍳_ℤ 0ℕ absZ $0 ≤ℤ, ∨ = absZ $0 $0 = absZ $0 negatedZ $0) () 5.0.0.0.1
+        prove ∧ ∈ absZ $0 ℤ ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ $0 ≤ℤ ∨ = absZ $0 $0 = absZ $0 negativeℤ $0 76be83918bcfbee90b909d7562c1f3353842fa5186c758f41b55f8657ddc3aa6 () ($0) 5.0a
+        prove ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ $0 ≤ℤ ∨ = absZ $0 $0 = absZ $0 negativeℤ $0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29 (∈ absZ $0 ℤ, ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ $0 ≤ℤ ∨ = absZ $0 $0 = absZ $0 negativeℤ $0) () 5.0.0.0.0
+        prove ∈ orderedPair apply ⍳_ℤ 0ℕ absZ $0 ≤ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ orderedPair apply ⍳_ℤ 0ℕ absZ $0 ≤ℤ, ∨ = absZ $0 $0 = absZ $0 negativeℤ $0) () 5.0.0.0.1
       }
       elided aa500dd0926346f7a688bb1a3f73f66f6b8af8c7e3748b2e3a81ec314c86cb21 {
         inferenceExtraction {
-          prove ∧ ∈ absZ $0 ℤ ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ $0 ≤ℤ ∨ = absZ $0 $0 = absZ $0 negatedZ $0 d53ef4699e0989a437e85a80b6fce3cb511c37741cc2aeb641e9a7258f58366d () ($0) 5.0a
-          prove ∈ absZ $0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ absZ $0 ℤ, ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ $0 ≤ℤ ∨ = absZ $0 $0 = absZ $0 negatedZ $0) () 5.0.0.1.0.0
+          prove ∧ ∈ absZ $0 ℤ ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ $0 ≤ℤ ∨ = absZ $0 $0 = absZ $0 negativeℤ $0 76be83918bcfbee90b909d7562c1f3353842fa5186c758f41b55f8657ddc3aa6 () ($0) 5.0a
+          prove ∈ absZ $0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ absZ $0 ℤ, ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ $0 ≤ℤ ∨ = absZ $0 $0 = absZ $0 negativeℤ $0) () 5.0.0.1.0.0
         }
         prove ∧ ∈ absZ $0 ℤ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ $0 ≤ℤ 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∈ absZ $0 ℤ, ∈ orderedPair apply ⍳_ℤ 0ℕ absZ $0 ≤ℤ) () 5.0.0.1.0 5.0.0.0
         inferenceExtraction {

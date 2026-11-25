@@ -1,6 +1,6 @@
 prove ∃ a_1 ∧ ∈ $0 ℕ ∃ a_2 ∧ ∈ $0 ℕ = t0 equivalenceClass orderedPair $$0 $0 ~_ℤ 3a53fff51a8f47341a0977758a5264738cecbe589e7194b474163a6a6f006ea2 () (t0) p0
-let a_1 ∧ ∈ $0 ℕ ∃ a_2 ∧ ∈ $0 ℕ = t0 equivalenceClass orderedPair $$0 $0 ~_ℤ 30412315b8eb88fa8dd1fa23362d9aea6a428afe70be747bb9e02eea9ec6b3f7 (∧ ∈ $0 ℕ ∃ a_2 ∧ ∈ $0 ℕ = t0 equivalenceClass orderedPair $$0 $0 ~_ℤ, ↔ ∈ orderedPair apply ⍳_ℤ 0ℕ t0 <ℤ ∈ orderedPair negatedZ t0 apply ⍳_ℤ 0ℕ <ℤ) () 0 {
-  let a_2 ∧ ∈ $0 ℕ = t0 equivalenceClass orderedPair $$0 $0 ~_ℤ 30412315b8eb88fa8dd1fa23362d9aea6a428afe70be747bb9e02eea9ec6b3f7 (∧ ∈ $$0 ℕ = t0 equivalenceClass orderedPair $0 $$0 ~_ℤ, ↔ ∈ orderedPair apply ⍳_ℤ 0ℕ t0 <ℤ ∈ orderedPair negatedZ t0 apply ⍳_ℤ 0ℕ <ℤ) () 1a 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29 {
+let a_1 ∧ ∈ $0 ℕ ∃ a_2 ∧ ∈ $0 ℕ = t0 equivalenceClass orderedPair $$0 $0 ~_ℤ 30412315b8eb88fa8dd1fa23362d9aea6a428afe70be747bb9e02eea9ec6b3f7 (∧ ∈ $0 ℕ ∃ a_2 ∧ ∈ $0 ℕ = t0 equivalenceClass orderedPair $$0 $0 ~_ℤ, ↔ ∈ orderedPair apply ⍳_ℤ 0ℕ t0 <ℤ ∈ orderedPair negativeℤ t0 apply ⍳_ℤ 0ℕ <ℤ) () 0 {
+  let a_2 ∧ ∈ $0 ℕ = t0 equivalenceClass orderedPair $$0 $0 ~_ℤ 30412315b8eb88fa8dd1fa23362d9aea6a428afe70be747bb9e02eea9ec6b3f7 (∧ ∈ $$0 ℕ = t0 equivalenceClass orderedPair $0 $$0 ~_ℤ, ↔ ∈ orderedPair apply ⍳_ℤ 0ℕ t0 <ℤ ∈ orderedPair negativeℤ t0 apply ⍳_ℤ 0ℕ <ℤ) () 1a 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29 {
     assume ∈ orderedPair apply ⍳_ℤ 0ℕ t0 <ℤ {
       elided (Rewritten) {
         elided 679687fe62398f602d2928419898f0ea5fc7a1d945121cb455ca1e356a99ef8a {
@@ -113,12 +113,12 @@ let a_1 ∧ ∈ $0 ℕ ∃ a_2 ∧ ∈ $0 ℕ = t0 equivalenceClass orderedPair 
           prove ∈ orderedPair equivalenceClass orderedPair $0 $$0 ~_ℤ equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ <ℤ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ orderedPair apply +ℕ orderedPair $0 0ℕ apply +ℕ orderedPair $$0 0ℕ <ℕ, ∈ orderedPair equivalenceClass orderedPair $0 $$0 ~_ℤ equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ <ℤ) () 1.0.0.3.2.9 1.0.0.2
         }
       }
-      elided b34175d29d4eab981b8fa9105b52c815b5b0fd99d5ed22d76b278aef3204ba43 {
+      elided 725fef111e0f332d1afb7315eb565f7c8cc105403c065508d26aca9376da9f17 {
         inferenceExtraction {
-          prove = negatedZ equivalenceClass orderedPair $$0 $0 ~_ℤ equivalenceClass orderedPair $0 $$0 ~_ℤ b34175d29d4eab981b8fa9105b52c815b5b0fd99d5ed22d76b278aef3204ba43 () ($$0, $0) 1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 1.0a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
-          prove = equivalenceClass orderedPair $0 $$0 ~_ℤ negatedZ equivalenceClass orderedPair $$0 $0 ~_ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (negatedZ equivalenceClass orderedPair $$0 $0 ~_ℤ, equivalenceClass orderedPair $0 $$0 ~_ℤ) 1.0.0.4.0.0
+          prove = negativeℤ equivalenceClass orderedPair $$0 $0 ~_ℤ equivalenceClass orderedPair $0 $$0 ~_ℤ 725fef111e0f332d1afb7315eb565f7c8cc105403c065508d26aca9376da9f17 () ($$0, $0) 1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 1.0a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+          prove = equivalenceClass orderedPair $0 $$0 ~_ℤ negativeℤ equivalenceClass orderedPair $$0 $0 ~_ℤ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (negativeℤ equivalenceClass orderedPair $$0 $0 ~_ℤ, equivalenceClass orderedPair $0 $$0 ~_ℤ) 1.0.0.4.0.0
         }
-        prove ∈ orderedPair negatedZ equivalenceClass orderedPair $$0 $0 ~_ℤ equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ <ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ orderedPair $$$0 equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ <ℤ) (equivalenceClass orderedPair $0 $$0 ~_ℤ, negatedZ equivalenceClass orderedPair $$0 $0 ~_ℤ) 1.0.0.4.0 1.0.0.3
+        prove ∈ orderedPair negativeℤ equivalenceClass orderedPair $$0 $0 ~_ℤ equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ <ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ orderedPair $$$0 equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ <ℤ) (equivalenceClass orderedPair $0 $$0 ~_ℤ, negativeℤ equivalenceClass orderedPair $$0 $0 ~_ℤ) 1.0.0.4.0 1.0.0.3
       }
       elided (Rewritten) {
         rewrite {
@@ -126,7 +126,7 @@ let a_1 ∧ ∈ $0 ℕ ∃ a_2 ∧ ∈ $0 ℕ = t0 equivalenceClass orderedPair 
             known = t0 equivalenceClass orderedPair $$0 $0 ~_ℤ
             prove = equivalenceClass orderedPair $$0 $0 ~_ℤ t0 da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (t0, equivalenceClass orderedPair $$0 $0 ~_ℤ) 1.0a 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
           }
-          prove ∈ orderedPair negatedZ t0 equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ <ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ orderedPair negatedZ $$$0 equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ <ℤ) (equivalenceClass orderedPair $$0 $0 ~_ℤ, t0) 1.0.0.5.0.0 1.0.0.4
+          prove ∈ orderedPair negativeℤ t0 equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ <ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ orderedPair negativeℤ $$$0 equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ <ℤ) (equivalenceClass orderedPair $$0 $0 ~_ℤ, t0) 1.0.0.5.0.0 1.0.0.4
         }
         elided 679687fe62398f602d2928419898f0ea5fc7a1d945121cb455ca1e356a99ef8a {
           elided 679687fe62398f602d2928419898f0ea5fc7a1d945121cb455ca1e356a99ef8a {
@@ -138,13 +138,13 @@ let a_1 ∧ ∈ $0 ℕ ∃ a_2 ∧ ∈ $0 ℕ = t0 equivalenceClass orderedPair 
               prove = equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ apply ⍳_ℤ 0ℕ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (apply ⍳_ℤ 0ℕ, equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ) 1.0.0.5.1.0.1.2
             }
           }
-          prove ∈ orderedPair negatedZ t0 apply ⍳_ℤ 0ℕ <ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ orderedPair negatedZ t0 $$$0 <ℤ) (equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ, apply ⍳_ℤ 0ℕ) 1.0.0.5.1.0 1.0.0.5.0
+          prove ∈ orderedPair negativeℤ t0 apply ⍳_ℤ 0ℕ <ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ orderedPair negativeℤ t0 $$$0 <ℤ) (equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ, apply ⍳_ℤ 0ℕ) 1.0.0.5.1.0 1.0.0.5.0
         }
       }
     }
-    assume ∈ orderedPair negatedZ t0 apply ⍳_ℤ 0ℕ <ℤ {
+    assume ∈ orderedPair negativeℤ t0 apply ⍳_ℤ 0ℕ <ℤ {
       elided (Rewritten) {
-        prove ∈ orderedPair negatedZ equivalenceClass orderedPair $$0 $0 ~_ℤ apply ⍳_ℤ 0ℕ <ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ orderedPair negatedZ $$$0 apply ⍳_ℤ 0ℕ <ℤ) (t0, equivalenceClass orderedPair $$0 $0 ~_ℤ) 1.0a 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29 1.0.1a
+        prove ∈ orderedPair negativeℤ equivalenceClass orderedPair $$0 $0 ~_ℤ apply ⍳_ℤ 0ℕ <ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ orderedPair negativeℤ $$$0 apply ⍳_ℤ 0ℕ <ℤ) (t0, equivalenceClass orderedPair $$0 $0 ~_ℤ) 1.0a 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29 1.0.1a
         elided 679687fe62398f602d2928419898f0ea5fc7a1d945121cb455ca1e356a99ef8a {
           elided 679687fe62398f602d2928419898f0ea5fc7a1d945121cb455ca1e356a99ef8a {
             prove ∈ 0ℕ ℕ f56991e51255376ac081a0af39f0f270d768d6be56bb97a0d11cbeb56d7ce753 () ()
@@ -154,16 +154,16 @@ let a_1 ∧ ∈ $0 ℕ ∃ a_2 ∧ ∈ $0 ℕ = t0 equivalenceClass orderedPair 
               prove = apply ⍳_ℤ 0ℕ equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ 0ℕ ℕ, = apply ⍳_ℤ 0ℕ equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ) () 1.0.1.0.1.0.1.1 1.0.1.0.1.0.0
             }
           }
-          prove ∈ orderedPair negatedZ equivalenceClass orderedPair $$0 $0 ~_ℤ equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ <ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ orderedPair negatedZ equivalenceClass orderedPair $$0 $0 ~_ℤ $$$0 <ℤ) (apply ⍳_ℤ 0ℕ, equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ) 1.0.1.0.1.0 1.0.1.0.0
+          prove ∈ orderedPair negativeℤ equivalenceClass orderedPair $$0 $0 ~_ℤ equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ <ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ orderedPair negativeℤ equivalenceClass orderedPair $$0 $0 ~_ℤ $$$0 <ℤ) (apply ⍳_ℤ 0ℕ, equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ) 1.0.1.0.1.0 1.0.1.0.0
         }
       }
       rewrite {
         byInference {
           inferenceExtraction {
-            prove = negatedZ equivalenceClass orderedPair $$0 $0 ~_ℤ equivalenceClass orderedPair $0 $$0 ~_ℤ b34175d29d4eab981b8fa9105b52c815b5b0fd99d5ed22d76b278aef3204ba43 () ($$0, $0) 1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 1.0a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+            prove = negativeℤ equivalenceClass orderedPair $$0 $0 ~_ℤ equivalenceClass orderedPair $0 $$0 ~_ℤ 725fef111e0f332d1afb7315eb565f7c8cc105403c065508d26aca9376da9f17 () ($$0, $0) 1a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 1.0a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
           }
         }
-        prove ∈ orderedPair equivalenceClass orderedPair $0 $$0 ~_ℤ equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ <ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ orderedPair $$$0 equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ <ℤ) (negatedZ equivalenceClass orderedPair $$0 $0 ~_ℤ, equivalenceClass orderedPair $0 $$0 ~_ℤ) 1.0.1.1.0 1.0.1.0
+        prove ∈ orderedPair equivalenceClass orderedPair $0 $$0 ~_ℤ equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ <ℤ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ orderedPair $$$0 equivalenceClass orderedPair 0ℕ 0ℕ ~_ℤ <ℤ) (negativeℤ equivalenceClass orderedPair $$0 $0 ~_ℤ, equivalenceClass orderedPair $0 $$0 ~_ℤ) 1.0.1.1.0 1.0.1.0
       }
       elided 099e2609908d9688a62987a8fa7f613209d3ca6cfe5a832d431504424c0a5f0e {
         prove ∈ 0ℕ ℕ f56991e51255376ac081a0af39f0f270d768d6be56bb97a0d11cbeb56d7ce753 () ()
@@ -285,6 +285,6 @@ let a_1 ∧ ∈ $0 ℕ ∃ a_2 ∧ ∈ $0 ℕ = t0 equivalenceClass orderedPair 
         }
       }
     }
-    prove ↔ ∈ orderedPair apply ⍳_ℤ 0ℕ t0 <ℤ ∈ orderedPair negatedZ t0 apply ⍳_ℤ 0ℕ <ℤ df9994032af3276a9a030eb7b809e059dd53a14d6de2e12273242729e90a2a91 (∈ orderedPair apply ⍳_ℤ 0ℕ t0 <ℤ, ∈ orderedPair negatedZ t0 apply ⍳_ℤ 0ℕ <ℤ) () 1.0.0 1.0.1
+    prove ↔ ∈ orderedPair apply ⍳_ℤ 0ℕ t0 <ℤ ∈ orderedPair negativeℤ t0 apply ⍳_ℤ 0ℕ <ℤ df9994032af3276a9a030eb7b809e059dd53a14d6de2e12273242729e90a2a91 (∈ orderedPair apply ⍳_ℤ 0ℕ t0 <ℤ, ∈ orderedPair negativeℤ t0 apply ⍳_ℤ 0ℕ <ℤ) () 1.0.0 1.0.1
   }
 }

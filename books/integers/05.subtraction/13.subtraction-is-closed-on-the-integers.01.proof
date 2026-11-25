@@ -4,7 +4,7 @@ inferenceExtraction {
     prove ∧ function +ℤ functionFrom +ℤ product ℤ ℤ ℤ f0eafa8dba0de6cbdca2a9f36d832cba2f92bd0ae48df25a013f7099af97e983 () (+ℤ, ℤ) 0.0
   }
 }
-prove = -ℤ functionMap2 a b ℤ ℤ apply +ℤ orderedPair $0 negatedZ $1 5f45ff7aba9947d9ab3bb4ebfb3956b5194295927d317c42b3b7de9614368973 () ()
+prove = -ℤ functionMap2 a b ℤ ℤ apply +ℤ orderedPair $0 negativeℤ $1 3c5e136d7bb508e4c7d9cceef9c3e31f3d961ea6d131b8fb12768c2d55b1cfc5 () ()
 take a {
   assume ∈ $0 ℤ {
     take b {
@@ -15,19 +15,19 @@ take a {
             composed {
               known ∈ $0 ℤ
               inferenceExtraction {
-                prove ∧ ∈ negatedZ $0 ℤ ∧ = apply +ℤ orderedPair $0 negatedZ $0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ $0 $0 apply ⍳_ℤ 0ℕ a2f6760db55c25e5c58ee0dcaa7348559433bffec66501494169207af03c1416 () ($0) 2.0.0.0a
-                prove ∈ negatedZ $0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ negatedZ $0 ℤ, ∧ = apply +ℤ orderedPair $0 negatedZ $0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ $0 $0 apply ⍳_ℤ 0ℕ) () 2.0.0.0.0.0.0
+                prove ∧ ∈ negativeℤ $0 ℤ ∧ = apply +ℤ orderedPair $0 negativeℤ $0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negativeℤ $0 $0 apply ⍳_ℤ 0ℕ e86910b867fc0561f88c3b82ff4b3f6441b6b2af4f0d328c525b37f9649134c1 () ($0) 2.0.0.0a
+                prove ∈ negativeℤ $0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ negativeℤ $0 ℤ, ∧ = apply +ℤ orderedPair $0 negativeℤ $0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negativeℤ $0 $0 apply ⍳_ℤ 0ℕ) () 2.0.0.0.0.0.0
               }
             }
-            prove ∈ orderedPair $$0 negatedZ $0 product ℤ ℤ 3983cfbab853e4ac07fdadf0b3ef348485c84f8649c119dd45bbaa849af44c7b () ($$0, ℤ, negatedZ $0, ℤ) 2.0a 2.0.0.0.0.0
+            prove ∈ orderedPair $$0 negativeℤ $0 product ℤ ℤ 3983cfbab853e4ac07fdadf0b3ef348485c84f8649c119dd45bbaa849af44c7b () ($$0, ℤ, negativeℤ $0, ℤ) 2.0a 2.0.0.0.0.0
           }
-          prove ∈ apply +ℤ orderedPair $$0 negatedZ $0 ℤ 5565cf3b6aaa18ace381f021cc46cc1327bf2c32e1dbcb5e70e2725f02d78e43 () (+ℤ, product ℤ ℤ, ℤ, orderedPair $$0 negatedZ $0) 0 2.0.0.0.0.1
+          prove ∈ apply +ℤ orderedPair $$0 negativeℤ $0 ℤ 5565cf3b6aaa18ace381f021cc46cc1327bf2c32e1dbcb5e70e2725f02d78e43 () (+ℤ, product ℤ ℤ, ℤ, orderedPair $$0 negativeℤ $0) 0 2.0.0.0.0.1
         }
       }
     }
   }
 }
-prove ∧ function -ℤ functionFrom -ℤ product ℤ ℤ ℤ 723f4ecbdb9794317f2b63eb8b47a852f49f47ddfb89fe5c3484a35766b96a5b () (-ℤ, ℤ, ℤ, apply +ℤ orderedPair $0 negatedZ $1, ℤ) 1 2
+prove ∧ function -ℤ functionFrom -ℤ product ℤ ℤ ℤ 723f4ecbdb9794317f2b63eb8b47a852f49f47ddfb89fe5c3484a35766b96a5b () (-ℤ, ℤ, ℤ, apply +ℤ orderedPair $0 negativeℤ $1, ℤ) 1 2
 inferenceWithPremiseDerivations {
   composed {
     known ∈ t0 ℤ

@@ -30,13 +30,13 @@ theorem Negated Divisor Is Divisor
 termVariables(a 0, b 0)
 premise ∈ t0 ℤ
 premise ∈ t1 ℤ
-conclusion ↔ ∈ orderedPair t0 t1 |ℤ ∈ orderedPair negatedZ t0 t1 |ℤ
+conclusion ↔ ∈ orderedPair t0 t1 |ℤ ∈ orderedPair negativeℤ t0 t1 |ℤ
 
 theorem Negated Dividend Is Dividend
 termVariables(a 0, b 0)
 premise ∈ t0 ℤ
 premise ∈ t1 ℤ
-conclusion ↔ ∈ orderedPair t0 t1 |ℤ ∈ orderedPair t0 negatedZ t1 |ℤ
+conclusion ↔ ∈ orderedPair t0 t1 |ℤ ∈ orderedPair t0 negativeℤ t1 |ℤ
 
 theorem Absolute Value of Divisor Is Divisor
 termVariables(a 0, b 0)
@@ -50,7 +50,7 @@ premise ∈ t0 ℤ
 premise ∈ t1 ℤ
 premise ∈ orderedPair t0 t1 |ℤ
 premise ¬ = t1 apply ⍳_ℤ 0ℕ
-conclusion ∧ ∈ orderedPair negatedZ absZ t1 t0 ≤ℤ ∈ orderedPair t0 absZ t1 ≤ℤ
+conclusion ∧ ∈ orderedPair negativeℤ absZ t1 t0 ≤ℤ ∈ orderedPair t0 absZ t1 ≤ℤ
 
 theorem Divisibility of Sum of Integers
 termVariables(a 0, b 0, c 0)

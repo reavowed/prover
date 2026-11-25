@@ -3,16 +3,16 @@ assume ∈ orderedPair apply ⍳_ℤ 0ℕ t0 ≤ℤ {
   inferenceWithPremiseDerivations {
     combined {
       known = t0 t0
-      prove ∨ = t0 t0 = t0 negatedZ t0 6ccfde38da3fbc5937d0be48df56b30e7fce440242958bd0ca09d3eb86c6fda3 (= t0 t0, = t0 negatedZ t0) () 0.0
+      prove ∨ = t0 t0 = t0 negativeℤ t0 6ccfde38da3fbc5937d0be48df56b30e7fce440242958bd0ca09d3eb86c6fda3 (= t0 t0, = t0 negativeℤ t0) () 0.0
     }
-    prove = t0 absZ t0 67b7ad54221f99c690a841d9b3d0dd2bc8da51d735b4b19655114da4a0237b35 () (t0, t0) p0 p0 0a 0.1.0
+    prove = t0 absZ t0 21bc155f2e8af12126767c5ddccdba69ccdda0018453939796984cdb4e030fbb () (t0, t0) p0 p0 0a 0.1.0
   }
 }
 assume = t0 absZ t0 {
   inferenceExtraction {
-    prove ∧ ∈ absZ t0 ℤ ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ t0 ≤ℤ ∨ = absZ t0 t0 = absZ t0 negatedZ t0 d53ef4699e0989a437e85a80b6fce3cb511c37741cc2aeb641e9a7258f58366d () (t0) p0
-    prove ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ t0 ≤ℤ ∨ = absZ t0 t0 = absZ t0 negatedZ t0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29 (∈ absZ t0 ℤ, ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ t0 ≤ℤ ∨ = absZ t0 t0 = absZ t0 negatedZ t0) () 1.0.0
-    prove ∈ orderedPair apply ⍳_ℤ 0ℕ absZ t0 ≤ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ orderedPair apply ⍳_ℤ 0ℕ absZ t0 ≤ℤ, ∨ = absZ t0 t0 = absZ t0 negatedZ t0) () 1.0.1
+    prove ∧ ∈ absZ t0 ℤ ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ t0 ≤ℤ ∨ = absZ t0 t0 = absZ t0 negativeℤ t0 76be83918bcfbee90b909d7562c1f3353842fa5186c758f41b55f8657ddc3aa6 () (t0) p0
+    prove ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ t0 ≤ℤ ∨ = absZ t0 t0 = absZ t0 negativeℤ t0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29 (∈ absZ t0 ℤ, ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ t0 ≤ℤ ∨ = absZ t0 t0 = absZ t0 negativeℤ t0) () 1.0.0
+    prove ∈ orderedPair apply ⍳_ℤ 0ℕ absZ t0 ≤ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ orderedPair apply ⍳_ℤ 0ℕ absZ t0 ≤ℤ, ∨ = absZ t0 t0 = absZ t0 negativeℤ t0) () 1.0.1
   }
   rewrite {
     reversed {

@@ -3,20 +3,20 @@ Define the absolute value of an integer.
 theorem Existence of Absolute Value
 termVariables(a 0)
 premise ∈ t0 ℤ
-conclusion ∃! b ∧ ∈ $0 ℤ ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ $0 ≤ℤ ∨ = $0 t0 = $0 negatedZ t0
+conclusion ∃! b ∧ ∈ $0 ℤ ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ $0 ≤ℤ ∨ = $0 t0 = $0 negativeℤ t0
 
 term absZ (a)
   name (absolute value of integer)
   format (|a|) no-component-brackets
   premises (∈ t0 ℤ)
-  (∧ ∈ $0 ℤ ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ $0 ≤ℤ ∨ = $0 t0 = $0 negatedZ t0)
+  (∧ ∈ $0 ℤ ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ $0 ≤ℤ ∨ = $0 t0 = $0 negativeℤ t0)
 
 theorem Absolute Value Is Unique
 termVariables(a 0, b 0)
 premise ∈ t0 ℤ
 premise ∈ t1 ℤ
 premise ∈ orderedPair apply ⍳_ℤ 0ℕ t1 ≤ℤ
-premise ∨ = t1 t0 = t1 negatedZ t0
+premise ∨ = t1 t0 = t1 negativeℤ t0
 conclusion = t1 absZ t0
 
 theorem Non-Negative Integer Is Its Own Absolute Value
@@ -27,7 +27,7 @@ conclusion ↔ ∈ orderedPair apply ⍳_ℤ 0ℕ t0 ≤ℤ = t0 absZ t0
 theorem Absolute Value of Negation
 termVariables(a 0)
 premise ∈ t0 ℤ
-conclusion = absZ negatedZ t0 absZ t0
+conclusion = absZ negativeℤ t0 absZ t0
 
 theorem Absolute Value of Multiplication
 termVariables(a 0, b 0)

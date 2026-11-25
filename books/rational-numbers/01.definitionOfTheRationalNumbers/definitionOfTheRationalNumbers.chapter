@@ -43,7 +43,7 @@ conclusion ⊕ ∈ orderedPair apply ⍳_ℤ 0ℕ t0 <ℤ ∈ orderedPair t0 app
 theorem Negative of Non-Zero is Non-Zero
 termVariables(a 0)
 premise ∈ t0 diff ℤ singleton apply ⍳_ℤ 0ℕ
-conclusion ∈ negatedZ t0 diff ℤ singleton apply ⍳_ℤ 0ℕ
+conclusion ∈ negativeℤ t0 diff ℤ singleton apply ⍳_ℤ 0ℕ
 
 theorem Positive Integers Are a Subset of the Non-Zero Integers
 conclusion ⊆ ℤ^+ diff ℤ singleton apply ⍳_ℤ 0ℕ

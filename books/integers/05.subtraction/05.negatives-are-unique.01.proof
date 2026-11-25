@@ -1,5 +1,5 @@
 prove ∃! c ∧ ∈ $0 ℤ ∧ = apply +ℤ orderedPair t1 $0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair $0 t1 apply ⍳_ℤ 0ℕ c186607b0c66bf2f22efac5abf07ea607364c75eb6041e672fa04101b8437b27 () (t1) p1
-prove ∧ ∈ negatedZ t1 ℤ ∧ = apply +ℤ orderedPair t1 negatedZ t1 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ t1 t1 apply ⍳_ℤ 0ℕ a2f6760db55c25e5c58ee0dcaa7348559433bffec66501494169207af03c1416 () (t1) p1
+prove ∧ ∈ negativeℤ t1 ℤ ∧ = apply +ℤ orderedPair t1 negativeℤ t1 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negativeℤ t1 t1 apply ⍳_ℤ 0ℕ e86910b867fc0561f88c3b82ff4b3f6441b6b2af4f0d328c525b37f9649134c1 () (t1) p1
 rewrite {
   byInference {
     asserted {
@@ -36,5 +36,5 @@ inferenceWithPremiseDerivations {
     }
     prove ∧ ∈ t0 ℤ ∧ = apply +ℤ orderedPair t1 t0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair t0 t1 apply ⍳_ℤ 0ℕ 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∈ t0 ℤ, ∧ = apply +ℤ orderedPair t1 t0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair t0 t1 apply ⍳_ℤ 0ℕ) () p0 3.0
   }
-  prove = t0 negatedZ t1 4898cb54a63080b480e002526e9d67618f5f4426ba100ecd74ec34f1143c110d (∧ ∈ $0 ℤ ∧ = apply +ℤ orderedPair t1 $0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair $0 t1 apply ⍳_ℤ 0ℕ) (t0, negatedZ t1) 0 3.1 1
+  prove = t0 negativeℤ t1 4898cb54a63080b480e002526e9d67618f5f4426ba100ecd74ec34f1143c110d (∧ ∈ $0 ℤ ∧ = apply +ℤ orderedPair t1 $0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair $0 t1 apply ⍳_ℤ 0ℕ) (t0, negativeℤ t1) 0 3.1 1
 }

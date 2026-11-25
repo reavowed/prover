@@ -91,7 +91,7 @@ elided 4898cb54a63080b480e002526e9d67618f5f4426ba100ecd74ec34f1143c110d {
     composed {
       known ∈ equivalenceClass orderedPair t0 t1 ~_ℤ ℤ
       inferenceExtraction {
-        prove ∧ ∈ negatedZ equivalenceClass orderedPair t0 t1 ~_ℤ ℤ ∧ = apply +ℤ orderedPair equivalenceClass orderedPair t0 t1 ~_ℤ negatedZ equivalenceClass orderedPair t0 t1 ~_ℤ apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negatedZ equivalenceClass orderedPair t0 t1 ~_ℤ equivalenceClass orderedPair t0 t1 ~_ℤ apply ⍳_ℤ 0ℕ a2f6760db55c25e5c58ee0dcaa7348559433bffec66501494169207af03c1416 () (equivalenceClass orderedPair t0 t1 ~_ℤ) 8.0
+        prove ∧ ∈ negativeℤ equivalenceClass orderedPair t0 t1 ~_ℤ ℤ ∧ = apply +ℤ orderedPair equivalenceClass orderedPair t0 t1 ~_ℤ negativeℤ equivalenceClass orderedPair t0 t1 ~_ℤ apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair negativeℤ equivalenceClass orderedPair t0 t1 ~_ℤ equivalenceClass orderedPair t0 t1 ~_ℤ apply ⍳_ℤ 0ℕ e86910b867fc0561f88c3b82ff4b3f6441b6b2af4f0d328c525b37f9649134c1 () (equivalenceClass orderedPair t0 t1 ~_ℤ) 8.0
       }
     }
     combined {
@@ -103,6 +103,6 @@ elided 4898cb54a63080b480e002526e9d67618f5f4426ba100ecd74ec34f1143c110d {
       }
       prove ∧ ∈ equivalenceClass orderedPair t1 t0 ~_ℤ ℤ ∧ = apply +ℤ orderedPair equivalenceClass orderedPair t0 t1 ~_ℤ equivalenceClass orderedPair t1 t0 ~_ℤ apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair equivalenceClass orderedPair t1 t0 ~_ℤ equivalenceClass orderedPair t0 t1 ~_ℤ apply ⍳_ℤ 0ℕ 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∈ equivalenceClass orderedPair t1 t0 ~_ℤ ℤ, ∧ = apply +ℤ orderedPair equivalenceClass orderedPair t0 t1 ~_ℤ equivalenceClass orderedPair t1 t0 ~_ℤ apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair equivalenceClass orderedPair t1 t0 ~_ℤ equivalenceClass orderedPair t0 t1 ~_ℤ apply ⍳_ℤ 0ℕ) () 8.1 8.2.1
     }
-    prove = negatedZ equivalenceClass orderedPair t0 t1 ~_ℤ equivalenceClass orderedPair t1 t0 ~_ℤ 4898cb54a63080b480e002526e9d67618f5f4426ba100ecd74ec34f1143c110d (∧ ∈ $0 ℤ ∧ = apply +ℤ orderedPair equivalenceClass orderedPair t0 t1 ~_ℤ $0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair $0 equivalenceClass orderedPair t0 t1 ~_ℤ apply ⍳_ℤ 0ℕ) (negatedZ equivalenceClass orderedPair t0 t1 ~_ℤ, equivalenceClass orderedPair t1 t0 ~_ℤ) 0 8.2.0 8.2.2
+    prove = negativeℤ equivalenceClass orderedPair t0 t1 ~_ℤ equivalenceClass orderedPair t1 t0 ~_ℤ 4898cb54a63080b480e002526e9d67618f5f4426ba100ecd74ec34f1143c110d (∧ ∈ $0 ℤ ∧ = apply +ℤ orderedPair equivalenceClass orderedPair t0 t1 ~_ℤ $0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair $0 equivalenceClass orderedPair t0 t1 ~_ℤ apply ⍳_ℤ 0ℕ) (negativeℤ equivalenceClass orderedPair t0 t1 ~_ℤ, equivalenceClass orderedPair t1 t0 ~_ℤ) 0 8.2.0 8.2.2
   }
 }

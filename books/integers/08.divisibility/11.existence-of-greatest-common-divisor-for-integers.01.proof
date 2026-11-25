@@ -27,7 +27,7 @@ let D = $0 comprehension z ℤ ∧ ∈ orderedPair $0 t0 |ℤ ∈ orderedPair $0
             prove ∧ ∈ $0 ℤ ∧ ∈ orderedPair $0 t0 |ℤ ∈ orderedPair $0 t1 |ℤ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $0 $$0, ∧ ∈ $0 ℤ ∧ ∈ orderedPair $0 t0 |ℤ ∈ orderedPair $0 t1 |ℤ) () 0.2.0.0.0.0.2 0.2.0.0.0a
             prove ∧ ∈ orderedPair $0 t0 |ℤ ∈ orderedPair $0 t1 |ℤ 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29 (∈ $0 ℤ, ∧ ∈ orderedPair $0 t0 |ℤ ∈ orderedPair $0 t1 |ℤ) () 0.2.0.0.0.0.3
           }
-          elided d02bc693aae45ecce1c53a5e5073f1cbfd4e813c0911b3236b4db68ccca25c45 {
+          elided dd60760d40cd3b9c0ceacfc20dcb0d539536878697661b30a5cce65d3f159f06 {
             prove ⊆ $$0 ℤ a80a890bab96f7eb21ca7668b9d322f51718750d9bfc2c0e86b271897879763b (∧ ∈ orderedPair $$$0 t0 |ℤ ∈ orderedPair $$$0 t1 |ℤ) ($$0, ℤ) 0a
             inferenceExtraction {
               prove ∀ x → ∈ $0 $$$0 ∈ $0 ℤ 59a7a75a2feae42c0d95e4e9d96bef2181b841b7cb7cf9f053067278ac132833 () ($$0, ℤ) 0.2.0.0.0.1.0
@@ -35,16 +35,16 @@ let D = $0 comprehension z ℤ ∧ ∈ orderedPair $0 t0 |ℤ ∈ orderedPair $0
               prove ∈ $0 ℤ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $0 $$0, ∈ $0 ℤ) () 0.2.0.0.0.1.1.1 0.2.0.0.0a
             }
             inferenceExtraction {
-              prove ∧ ∈ orderedPair negatedZ absZ t0 $0 ≤ℤ ∈ orderedPair $0 absZ t0 ≤ℤ d02bc693aae45ecce1c53a5e5073f1cbfd4e813c0911b3236b4db68ccca25c45 () ($0, t0) 0.2.0.0.0.1.1 p0 0.2.0.0.0.0 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.2.0a
-              prove ∈ orderedPair $0 absZ t0 ≤ℤ 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29 (∈ orderedPair negatedZ absZ t0 $0 ≤ℤ, ∈ orderedPair $0 absZ t0 ≤ℤ) () 0.2.0.0.0.1.2.0
+              prove ∧ ∈ orderedPair negativeℤ absZ t0 $0 ≤ℤ ∈ orderedPair $0 absZ t0 ≤ℤ dd60760d40cd3b9c0ceacfc20dcb0d539536878697661b30a5cce65d3f159f06 () ($0, t0) 0.2.0.0.0.1.1 p0 0.2.0.0.0.0 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.2.0a
+              prove ∈ orderedPair $0 absZ t0 ≤ℤ 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29 (∈ orderedPair negativeℤ absZ t0 $0 ≤ℤ, ∈ orderedPair $0 absZ t0 ≤ℤ) () 0.2.0.0.0.1.2.0
             }
           }
         }
       }
       elided 0de244e67f8bd3b7ed1f30bff6577fb62d16c4e035fb38e91455fabc625f43f2 {
         inferenceExtraction {
-          prove ∧ ∈ absZ t0 ℤ ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ t0 ≤ℤ ∨ = absZ t0 t0 = absZ t0 negatedZ t0 d53ef4699e0989a437e85a80b6fce3cb511c37741cc2aeb641e9a7258f58366d () (t0) p0
-          prove ∈ absZ t0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ absZ t0 ℤ, ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ t0 ≤ℤ ∨ = absZ t0 t0 = absZ t0 negatedZ t0) () 0.2.0.1.0.0
+          prove ∧ ∈ absZ t0 ℤ ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ t0 ≤ℤ ∨ = absZ t0 t0 = absZ t0 negativeℤ t0 76be83918bcfbee90b909d7562c1f3353842fa5186c758f41b55f8657ddc3aa6 () (t0) p0
+          prove ∈ absZ t0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ absZ t0 ℤ, ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ t0 ≤ℤ ∨ = absZ t0 t0 = absZ t0 negativeℤ t0) () 0.2.0.1.0.0
         }
         prove ∧ ∈ absZ t0 ℤ ∀ d → ∈ $0 $$0 ∈ orderedPair $0 absZ t0 ≤ℤ 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∈ absZ t0 ℤ, ∀ d → ∈ $0 $$0 ∈ orderedPair $0 absZ t0 ≤ℤ) () 0.2.0.1.0 0.2.0.0
         prove ∃ b ∧ ∈ $0 ℤ ∀ d → ∈ $0 $$$0 ∈ orderedPair $0 $$0 ≤ℤ 0de244e67f8bd3b7ed1f30bff6577fb62d16c4e035fb38e91455fabc625f43f2 (∧ ∈ $$0 ℤ ∀ d → ∈ $0 $$0 ∈ orderedPair $0 $$$0 ≤ℤ) (absZ t0) 0.2.0.1.1
@@ -60,7 +60,7 @@ let D = $0 comprehension z ℤ ∧ ∈ orderedPair $0 t0 |ℤ ∈ orderedPair $0
             prove ∧ ∈ $0 ℤ ∧ ∈ orderedPair $0 t0 |ℤ ∈ orderedPair $0 t1 |ℤ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $0 $$0, ∧ ∈ $0 ℤ ∧ ∈ orderedPair $0 t0 |ℤ ∈ orderedPair $0 t1 |ℤ) () 0.2.1.0.0.0.2 0.2.1.0.0a
             prove ∧ ∈ orderedPair $0 t0 |ℤ ∈ orderedPair $0 t1 |ℤ 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29 (∈ $0 ℤ, ∧ ∈ orderedPair $0 t0 |ℤ ∈ orderedPair $0 t1 |ℤ) () 0.2.1.0.0.0.3
           }
-          elided d02bc693aae45ecce1c53a5e5073f1cbfd4e813c0911b3236b4db68ccca25c45 {
+          elided dd60760d40cd3b9c0ceacfc20dcb0d539536878697661b30a5cce65d3f159f06 {
             prove ⊆ $$0 ℤ a80a890bab96f7eb21ca7668b9d322f51718750d9bfc2c0e86b271897879763b (∧ ∈ orderedPair $$$0 t0 |ℤ ∈ orderedPair $$$0 t1 |ℤ) ($$0, ℤ) 0a
             inferenceExtraction {
               prove ∀ x → ∈ $0 $$$0 ∈ $0 ℤ 59a7a75a2feae42c0d95e4e9d96bef2181b841b7cb7cf9f053067278ac132833 () ($$0, ℤ) 0.2.1.0.0.1.0
@@ -68,16 +68,16 @@ let D = $0 comprehension z ℤ ∧ ∈ orderedPair $0 t0 |ℤ ∈ orderedPair $0
               prove ∈ $0 ℤ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $0 $$0, ∈ $0 ℤ) () 0.2.1.0.0.1.1.1 0.2.1.0.0a
             }
             inferenceExtraction {
-              prove ∧ ∈ orderedPair negatedZ absZ t1 $0 ≤ℤ ∈ orderedPair $0 absZ t1 ≤ℤ d02bc693aae45ecce1c53a5e5073f1cbfd4e813c0911b3236b4db68ccca25c45 () ($0, t1) 0.2.1.0.0.1.1 p1 0.2.1.0.0.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29 0.2.1a
-              prove ∈ orderedPair $0 absZ t1 ≤ℤ 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29 (∈ orderedPair negatedZ absZ t1 $0 ≤ℤ, ∈ orderedPair $0 absZ t1 ≤ℤ) () 0.2.1.0.0.1.2.0
+              prove ∧ ∈ orderedPair negativeℤ absZ t1 $0 ≤ℤ ∈ orderedPair $0 absZ t1 ≤ℤ dd60760d40cd3b9c0ceacfc20dcb0d539536878697661b30a5cce65d3f159f06 () ($0, t1) 0.2.1.0.0.1.1 p1 0.2.1.0.0.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29 0.2.1a
+              prove ∈ orderedPair $0 absZ t1 ≤ℤ 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29 (∈ orderedPair negativeℤ absZ t1 $0 ≤ℤ, ∈ orderedPair $0 absZ t1 ≤ℤ) () 0.2.1.0.0.1.2.0
             }
           }
         }
       }
       elided 0de244e67f8bd3b7ed1f30bff6577fb62d16c4e035fb38e91455fabc625f43f2 {
         inferenceExtraction {
-          prove ∧ ∈ absZ t1 ℤ ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ t1 ≤ℤ ∨ = absZ t1 t1 = absZ t1 negatedZ t1 d53ef4699e0989a437e85a80b6fce3cb511c37741cc2aeb641e9a7258f58366d () (t1) p1
-          prove ∈ absZ t1 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ absZ t1 ℤ, ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ t1 ≤ℤ ∨ = absZ t1 t1 = absZ t1 negatedZ t1) () 0.2.1.1.0.0
+          prove ∧ ∈ absZ t1 ℤ ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ t1 ≤ℤ ∨ = absZ t1 t1 = absZ t1 negativeℤ t1 76be83918bcfbee90b909d7562c1f3353842fa5186c758f41b55f8657ddc3aa6 () (t1) p1
+          prove ∈ absZ t1 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ absZ t1 ℤ, ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ t1 ≤ℤ ∨ = absZ t1 t1 = absZ t1 negativeℤ t1) () 0.2.1.1.0.0
         }
         prove ∧ ∈ absZ t1 ℤ ∀ d → ∈ $0 $$0 ∈ orderedPair $0 absZ t1 ≤ℤ 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∈ absZ t1 ℤ, ∀ d → ∈ $0 $$0 ∈ orderedPair $0 absZ t1 ≤ℤ) () 0.2.1.1.0 0.2.1.0
         prove ∃ b ∧ ∈ $0 ℤ ∀ d → ∈ $0 $$$0 ∈ orderedPair $0 $$0 ≤ℤ 0de244e67f8bd3b7ed1f30bff6577fb62d16c4e035fb38e91455fabc625f43f2 (∧ ∈ $$0 ℤ ∀ d → ∈ $0 $$0 ∈ orderedPair $0 $$$0 ≤ℤ) (absZ t1) 0.2.1.1.1
