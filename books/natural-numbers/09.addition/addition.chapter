@@ -11,22 +11,14 @@ term + ()
 
 write apply +ℕ orderedPair a b as addN
 
-theorem Successor of Addition (Right)
-termVariables(n 0, m 0)
-premise ∈ t0 ℕ
-premise ∈ t1 ℕ
-conclusion = apply +ℕ orderedPair t0 successor t1 successor apply +ℕ orderedPair t0 t1
-
 theorem Identity for Addition
-termVariables(n 0)
-premise ∈ t0 ℕ
-conclusion ∧ = apply +ℕ orderedPair t0 0ℕ t0 = apply +ℕ orderedPair 0ℕ t0 t0
+conclusion identityBinaryOperation 0ℕ +ℕ
 
-theorem Successor of Addition (Left)
+theorem Sucessor of Addition
 termVariables(n 0, m 0)
 premise ∈ t0 ℕ
 premise ∈ t1 ℕ
-conclusion = apply +ℕ orderedPair successor t0 t1 successor apply +ℕ orderedPair t0 t1
+conclusion ∧ = apply +ℕ orderedPair t0 successor t1 successor apply +ℕ orderedPair t0 t1 = apply +ℕ orderedPair successor t0 t1 successor apply +ℕ orderedPair t0 t1
 
 theorem Addition is Closed on the Natural Numbers
 termVariables(n 0, m 0)

@@ -17,8 +17,8 @@ take x {
           prove ∈ orderedPair t0 successor apply +ℕ orderedPair t0 $0 <ℕ 1f7bb894b49d0cb9296bcce3d3321d832f8c11b832e53955c1976ca28a712ac7 () (t0, apply +ℕ orderedPair t0 $0, successor apply +ℕ orderedPair t0 $0) 3.0.0.0a 3.0.0.0.0.0
         }
         inferenceExtraction {
-          prove = apply +ℕ orderedPair t0 successor $0 successor apply +ℕ orderedPair t0 $0 19af20346e55e7be0bee3e2b54ee8b8bfb6732f353116541ad85779abf763904 () (t0, $0) p0 3.0a
-          prove = successor apply +ℕ orderedPair t0 $0 apply +ℕ orderedPair t0 successor $0 da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (apply +ℕ orderedPair t0 successor $0, successor apply +ℕ orderedPair t0 $0) 3.0.0.0.1.0
+          prove ∧ = apply +ℕ orderedPair t0 successor $0 successor apply +ℕ orderedPair t0 $0 = apply +ℕ orderedPair successor t0 $0 successor apply +ℕ orderedPair t0 $0 15afcd4f64ea7a3bb18951e941d12de674d3a737fd1f07ead1ca98ae18bd0fbc () (t0, $0) p0 3.0a
+          prove = successor apply +ℕ orderedPair t0 $0 apply +ℕ orderedPair t0 successor $0 da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (apply +ℕ orderedPair t0 successor $0, successor apply +ℕ orderedPair t0 $0) 3.0.0.0.1.0 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
         }
         prove ∈ orderedPair t0 apply +ℕ orderedPair t0 successor $0 <ℕ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ orderedPair t0 $$0 <ℕ) (successor apply +ℕ orderedPair t0 $0, apply +ℕ orderedPair t0 successor $0) 3.0.0.0.1 3.0.0.0.0
       }

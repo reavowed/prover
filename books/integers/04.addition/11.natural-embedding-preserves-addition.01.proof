@@ -6,12 +6,28 @@ elided 679687fe62398f602d2928419898f0ea5fc7a1d945121cb455ca1e356a99ef8a {
     prove = apply ⍳_ℤ apply +ℕ orderedPair t0 t1 equivalenceClass orderedPair apply +ℕ orderedPair t0 t1 0ℕ ~_ℤ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ apply +ℕ orderedPair t0 t1 ℕ, = apply ⍳_ℤ apply +ℕ orderedPair t0 t1 equivalenceClass orderedPair apply +ℕ orderedPair t0 t1 0ℕ ~_ℤ) () 0.1.1 0.0
   }
 }
-elided ecccf1f0d20ae05007cadb6977d0e60a075e9ab584049e623a06cbd43ca194ef {
-  elided ecccf1f0d20ae05007cadb6977d0e60a075e9ab584049e623a06cbd43ca194ef {
+elided f0b551bf6ea4e852a3357591cf540fbbc44bb53e2bddbd0de2e77fda587cf68d {
+  elided f0b551bf6ea4e852a3357591cf540fbbc44bb53e2bddbd0de2e77fda587cf68d {
     prove ∈ 0ℕ ℕ f56991e51255376ac081a0af39f0f270d768d6be56bb97a0d11cbeb56d7ce753 () ()
-    inferenceExtraction {
-      prove ∧ = apply +ℕ orderedPair 0ℕ 0ℕ 0ℕ = apply +ℕ orderedPair 0ℕ 0ℕ 0ℕ ecccf1f0d20ae05007cadb6977d0e60a075e9ab584049e623a06cbd43ca194ef () (0ℕ) 1.0.0
-      prove = 0ℕ apply +ℕ orderedPair 0ℕ 0ℕ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (apply +ℕ orderedPair 0ℕ 0ℕ, 0ℕ) 1.0.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+    inferenceWithPremiseDerivations {
+      asserted {
+        inferenceExtraction {
+          prove ∧ ∧ binaryOperation +ℕ binaryOperationOn +ℕ ℕ ∧ ∀ n → ∈ $0 ℕ = apply +ℕ orderedPair $0 0ℕ $0 ∀ n → ∈ $0 ℕ ∀ m → ∈ $0 ℕ = apply +ℕ orderedPair $$0 successor $0 successor apply +ℕ orderedPair $$0 $0 5edc5b479c27eac21b022bac74ecceeef88c26fba2275c0b334641ddb91844a7 () ()
+          prove ∧ binaryOperation +ℕ binaryOperationOn +ℕ ℕ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ binaryOperation +ℕ binaryOperationOn +ℕ ℕ, ∧ ∀ n → ∈ $0 ℕ = apply +ℕ orderedPair $0 0ℕ $0 ∀ n → ∈ $0 ℕ ∀ m → ∈ $0 ℕ = apply +ℕ orderedPair $$0 successor $0 successor apply +ℕ orderedPair $$0 $0) () 1.0.1.0.0
+        }
+      }
+      inferenceExtraction {
+        prove identityBinaryOperation 0ℕ +ℕ f0b551bf6ea4e852a3357591cf540fbbc44bb53e2bddbd0de2e77fda587cf68d () ()
+        rearrangement {
+          prove ∧ ∧ binaryOperation +ℕ binaryOperationOn +ℕ ℕ identityBinaryOperation 0ℕ +ℕ 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∧ binaryOperation +ℕ binaryOperationOn +ℕ ℕ, identityBinaryOperation 0ℕ +ℕ) () 1.0.1.0 1.0.1.1.0
+        }
+        deconstruction {
+          prove ∧ ∈ 0ℕ ℕ ∀ a → ∈ $0 ℕ ∧ = apply +ℕ orderedPair $0 0ℕ $0 = apply +ℕ orderedPair 0ℕ $0 $0 63089102e7edfe4937c28c8c523c49a44c870648502361305496c8072279be55 () (0ℕ, +ℕ, ℕ) 1.0.1.1.1
+          prove → ∈ 0ℕ ℕ ∧ = apply +ℕ orderedPair 0ℕ 0ℕ 0ℕ = apply +ℕ orderedPair 0ℕ 0ℕ 0ℕ b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $0 ℕ ∧ = apply +ℕ orderedPair $0 0ℕ $0 = apply +ℕ orderedPair 0ℕ $0 $0) (0ℕ) 1.0.1.1.2.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+          prove ∧ = apply +ℕ orderedPair 0ℕ 0ℕ 0ℕ = apply +ℕ orderedPair 0ℕ 0ℕ 0ℕ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ 0ℕ ℕ, ∧ = apply +ℕ orderedPair 0ℕ 0ℕ 0ℕ = apply +ℕ orderedPair 0ℕ 0ℕ 0ℕ) () 1.0.1.1.2.1 1.0.1.1.2.0 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+          prove = 0ℕ apply +ℕ orderedPair 0ℕ 0ℕ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (apply +ℕ orderedPair 0ℕ 0ℕ, 0ℕ) 1.0.1.1.2.2 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+        }
+      }
     }
   }
   prove = equivalenceClass orderedPair apply +ℕ orderedPair t0 t1 0ℕ ~_ℤ equivalenceClass orderedPair apply +ℕ orderedPair t0 t1 apply +ℕ orderedPair 0ℕ 0ℕ ~_ℤ b3cf65da10b2d31bf0e17308e57437ad84e56e1c8aa7bf0e452b4577173e2f54 () (0ℕ, apply +ℕ orderedPair 0ℕ 0ℕ, equivalenceClass orderedPair apply +ℕ orderedPair t0 t1 $0 ~_ℤ) 1.0

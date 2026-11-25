@@ -1,15 +1,47 @@
-elided ecccf1f0d20ae05007cadb6977d0e60a075e9ab584049e623a06cbd43ca194ef {
-  elided ecccf1f0d20ae05007cadb6977d0e60a075e9ab584049e623a06cbd43ca194ef {
-    inferenceExtraction {
-      prove ∧ = apply +ℕ orderedPair t0 0ℕ t0 = apply +ℕ orderedPair 0ℕ t0 t0 ecccf1f0d20ae05007cadb6977d0e60a075e9ab584049e623a06cbd43ca194ef () (t0) p0
-      prove = t0 apply +ℕ orderedPair t0 0ℕ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (apply +ℕ orderedPair t0 0ℕ, t0) 0.0.0.0 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+elided f0b551bf6ea4e852a3357591cf540fbbc44bb53e2bddbd0de2e77fda587cf68d {
+  elided f0b551bf6ea4e852a3357591cf540fbbc44bb53e2bddbd0de2e77fda587cf68d {
+    inferenceWithPremiseDerivations {
+      asserted {
+        inferenceExtraction {
+          prove ∧ ∧ binaryOperation +ℕ binaryOperationOn +ℕ ℕ ∧ ∀ n → ∈ $0 ℕ = apply +ℕ orderedPair $0 0ℕ $0 ∀ n → ∈ $0 ℕ ∀ m → ∈ $0 ℕ = apply +ℕ orderedPair $$0 successor $0 successor apply +ℕ orderedPair $$0 $0 5edc5b479c27eac21b022bac74ecceeef88c26fba2275c0b334641ddb91844a7 () ()
+          prove ∧ binaryOperation +ℕ binaryOperationOn +ℕ ℕ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ binaryOperation +ℕ binaryOperationOn +ℕ ℕ, ∧ ∀ n → ∈ $0 ℕ = apply +ℕ orderedPair $0 0ℕ $0 ∀ n → ∈ $0 ℕ ∀ m → ∈ $0 ℕ = apply +ℕ orderedPair $$0 successor $0 successor apply +ℕ orderedPair $$0 $0) () 0.0.0.0.0
+        }
+      }
+      inferenceExtraction {
+        prove identityBinaryOperation 0ℕ +ℕ f0b551bf6ea4e852a3357591cf540fbbc44bb53e2bddbd0de2e77fda587cf68d () ()
+        rearrangement {
+          prove ∧ ∧ binaryOperation +ℕ binaryOperationOn +ℕ ℕ identityBinaryOperation 0ℕ +ℕ 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∧ binaryOperation +ℕ binaryOperationOn +ℕ ℕ, identityBinaryOperation 0ℕ +ℕ) () 0.0.0.0 0.0.0.1.0
+        }
+        deconstruction {
+          prove ∧ ∈ 0ℕ ℕ ∀ a → ∈ $0 ℕ ∧ = apply +ℕ orderedPair $0 0ℕ $0 = apply +ℕ orderedPair 0ℕ $0 $0 63089102e7edfe4937c28c8c523c49a44c870648502361305496c8072279be55 () (0ℕ, +ℕ, ℕ) 0.0.0.1.1
+          prove → ∈ t0 ℕ ∧ = apply +ℕ orderedPair t0 0ℕ t0 = apply +ℕ orderedPair 0ℕ t0 t0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $0 ℕ ∧ = apply +ℕ orderedPair $0 0ℕ $0 = apply +ℕ orderedPair 0ℕ $0 $0) (t0) 0.0.0.1.2.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+          prove ∧ = apply +ℕ orderedPair t0 0ℕ t0 = apply +ℕ orderedPair 0ℕ t0 t0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ t0 ℕ, ∧ = apply +ℕ orderedPair t0 0ℕ t0 = apply +ℕ orderedPair 0ℕ t0 t0) () 0.0.0.1.2.1 p0
+          prove = t0 apply +ℕ orderedPair t0 0ℕ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (apply +ℕ orderedPair t0 0ℕ, t0) 0.0.0.1.2.2 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+        }
+      }
     }
     prove ↔ ∈ orderedPair t0 t1 <ℕ ∈ orderedPair apply +ℕ orderedPair t0 0ℕ t1 <ℕ 9d5c51d3c2270f1c21ab063bf535d1cd662da1ef9b422e06d3ee956705cffa58 (∈ orderedPair $0 t1 <ℕ) (t0, apply +ℕ orderedPair t0 0ℕ) 0.0.0
   }
-  elided ecccf1f0d20ae05007cadb6977d0e60a075e9ab584049e623a06cbd43ca194ef {
-    inferenceExtraction {
-      prove ∧ = apply +ℕ orderedPair t1 0ℕ t1 = apply +ℕ orderedPair 0ℕ t1 t1 ecccf1f0d20ae05007cadb6977d0e60a075e9ab584049e623a06cbd43ca194ef () (t1) p1
-      prove = t1 apply +ℕ orderedPair 0ℕ t1 da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (apply +ℕ orderedPair 0ℕ t1, t1) 0.1.0.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+  elided f0b551bf6ea4e852a3357591cf540fbbc44bb53e2bddbd0de2e77fda587cf68d {
+    inferenceWithPremiseDerivations {
+      asserted {
+        inferenceExtraction {
+          prove ∧ ∧ binaryOperation +ℕ binaryOperationOn +ℕ ℕ ∧ ∀ n → ∈ $0 ℕ = apply +ℕ orderedPair $0 0ℕ $0 ∀ n → ∈ $0 ℕ ∀ m → ∈ $0 ℕ = apply +ℕ orderedPair $$0 successor $0 successor apply +ℕ orderedPair $$0 $0 5edc5b479c27eac21b022bac74ecceeef88c26fba2275c0b334641ddb91844a7 () ()
+          prove ∧ binaryOperation +ℕ binaryOperationOn +ℕ ℕ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ binaryOperation +ℕ binaryOperationOn +ℕ ℕ, ∧ ∀ n → ∈ $0 ℕ = apply +ℕ orderedPair $0 0ℕ $0 ∀ n → ∈ $0 ℕ ∀ m → ∈ $0 ℕ = apply +ℕ orderedPair $$0 successor $0 successor apply +ℕ orderedPair $$0 $0) () 0.1.0.0.0
+        }
+      }
+      inferenceExtraction {
+        prove identityBinaryOperation 0ℕ +ℕ f0b551bf6ea4e852a3357591cf540fbbc44bb53e2bddbd0de2e77fda587cf68d () ()
+        rearrangement {
+          prove ∧ ∧ binaryOperation +ℕ binaryOperationOn +ℕ ℕ identityBinaryOperation 0ℕ +ℕ 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∧ binaryOperation +ℕ binaryOperationOn +ℕ ℕ, identityBinaryOperation 0ℕ +ℕ) () 0.1.0.0 0.1.0.1.0
+        }
+        deconstruction {
+          prove ∧ ∈ 0ℕ ℕ ∀ a → ∈ $0 ℕ ∧ = apply +ℕ orderedPair $0 0ℕ $0 = apply +ℕ orderedPair 0ℕ $0 $0 63089102e7edfe4937c28c8c523c49a44c870648502361305496c8072279be55 () (0ℕ, +ℕ, ℕ) 0.1.0.1.1
+          prove → ∈ t1 ℕ ∧ = apply +ℕ orderedPair t1 0ℕ t1 = apply +ℕ orderedPair 0ℕ t1 t1 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $0 ℕ ∧ = apply +ℕ orderedPair $0 0ℕ $0 = apply +ℕ orderedPair 0ℕ $0 $0) (t1) 0.1.0.1.2.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+          prove ∧ = apply +ℕ orderedPair t1 0ℕ t1 = apply +ℕ orderedPair 0ℕ t1 t1 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ t1 ℕ, ∧ = apply +ℕ orderedPair t1 0ℕ t1 = apply +ℕ orderedPair 0ℕ t1 t1) () 0.1.0.1.2.1 p1
+          prove = t1 apply +ℕ orderedPair 0ℕ t1 da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (apply +ℕ orderedPair 0ℕ t1, t1) 0.1.0.1.2.2 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+        }
+      }
     }
     prove ↔ ∈ orderedPair apply +ℕ orderedPair t0 0ℕ t1 <ℕ ∈ orderedPair apply +ℕ orderedPair t0 0ℕ apply +ℕ orderedPair 0ℕ t1 <ℕ 9d5c51d3c2270f1c21ab063bf535d1cd662da1ef9b422e06d3ee956705cffa58 (∈ orderedPair apply +ℕ orderedPair t0 0ℕ $0 <ℕ) (t1, apply +ℕ orderedPair 0ℕ t1) 0.1.0
   }
