@@ -32,7 +32,8 @@ export default function InputWithShorthandReplacement({value, onChange, ...input
   }
 
   function isMatch(key, searchText) {
-    const keyWords = key.split(/(?=[A-Z])/);
+    // Split on capitals and dots, so e.g. "binaryOperation.commutative" matches "binOp.comm" or "bo.c"
+    const keyWords = key.split(/(?=[A-Z.])/);
     return matchWords(keyWords, searchText);
   }
 
@@ -47,7 +48,13 @@ export default function InputWithShorthandReplacement({value, onChange, ...input
         .map((value) => value.symbol)
         .value();
       const matchingTypes = _.chain(context.typeDefinitions)
-        .flatMap((value, key) => [key, ..._.values(value.properties).map(p => p.symbol)])
+        .flatMap((value, key) => [
+          key,
+          ..._.values(value.properties).map(p => p.symbol),
+          // Dotted forms accepted by Statement.typeOrPropertyStatementParser, e.g. "is x binaryOperation.commutative"
+          ..._.values(value.properties).map(p => `${key}.${p.symbol}`),
+          ..._.values(value.relatedObjects).map(o => `${key}.${o.symbol}`)
+        ])
         .filter(key => isMatch(key, lastWord))
         .value();
       const matchingShorthands = _.chain(context.definitionShorthands)
