@@ -5,6 +5,7 @@ import PrettifiedAutosuggest from "./PrettifiedAutosuggest";
 export default function PrettifiedAutosuggestOnIndividualWords({value, onChange, getSuggestions, replaceCompletedWord, inputProps}) {
   const ref = useRef(null);
   const [suggestions, setSuggestions] = useState([]);
+  const keyUpToSwallow = useRef(null);
 
   function replaceCompletedWordIfApplicable(text, selectionPosition, requireWhitespace) {
     const initialText = text.substring(0, selectionPosition);
@@ -66,10 +67,46 @@ export default function PrettifiedAutosuggestOnIndividualWords({value, onChange,
   function onSuggestionsClearRequested() {
     setSuggestions([]);
   }
-  function onSuggestionSelected(event, {suggestion}) {
+  function selectSuggestion(suggestion) {
     replaceLastWord(suggestion);
+    // Clear the suggestions so that react-autosuggest (with highlightFirstSuggestion) doesn't keep a hidden
+    // suggestion highlighted, which would make the next Enter re-select it instead of submitting.
+    setSuggestions([]);
+  }
+  function onSuggestionSelected(event, {suggestion, method}) {
+    selectSuggestion(suggestion);
+    if (method === "enter") {
+      keyUpToSwallow.current = "Enter";
+    }
     event.preventDefault();
     event.stopPropagation();
+  }
+  function onKeyDown(event) {
+    const autosuggest = ref.current;
+    if (event.key === "Tab" && !event.shiftKey && !event.isDefaultPrevented() &&
+      autosuggest && autosuggest.state.isFocused && !autosuggest.state.isCollapsed && suggestions.length > 0) {
+      const highlightedSuggestion = autosuggest.getHighlightedSuggestion();
+      if (highlightedSuggestion != null) {
+        selectSuggestion(highlightedSuggestion);
+        autosuggest.closeSuggestions();
+        keyUpToSwallow.current = "Tab";
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+    }
+    inputProps?.onKeyDown && inputProps.onKeyDown(event);
+  }
+  function onKeyUp(event) {
+    // Callers that submit on Enter keyup shouldn't see the keyup from an Enter that selected a suggestion
+    if (keyUpToSwallow.current && event.key === keyUpToSwallow.current) {
+      keyUpToSwallow.current = null;
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    keyUpToSwallow.current = null;
+    inputProps?.onKeyUp && inputProps.onKeyUp(event);
   }
   function renderInputComponent(inputProps) {
     return <Form.Control {...inputProps}/>
@@ -77,10 +114,11 @@ export default function PrettifiedAutosuggestOnIndividualWords({value, onChange,
 
   return <PrettifiedAutosuggest ref={ref}
                                 suggestions={suggestions}
+                                highlightFirstSuggestion
                                 onSuggestionsFetchRequested={onSuggestionsFetchRequested}
                                 onSuggestionsClearRequested={onSuggestionsClearRequested}
                                 onSuggestionSelected={onSuggestionSelected}
                                 renderInputComponent={renderInputComponent}
                                 getSuggestionValue={x => x}
-                                inputProps={{...inputProps, value: value, onChange: onInnerChange, onBlur}}  />;
+                                inputProps={{...inputProps, value: value, onChange: onInnerChange, onBlur, onKeyDown, onKeyUp}}  />;
 };
