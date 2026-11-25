@@ -45,6 +45,12 @@ function getAllRequiredPaths(variableDefinitions) {
   ];
 }
 
+// Conclusions fetched without premise matches carry their premises directly; those with matches carry them inside
+// possiblePremises
+function getPremiseStatements(possibleConclusion) {
+  return possibleConclusion.premises || _.map(possibleConclusion.possiblePremises, p => p.premise);
+}
+
 let nextChooserId = 0;
 
 export default class ConclusionChooser extends React.Component {
@@ -304,9 +310,19 @@ export default class ConclusionChooser extends React.Component {
                           value={selectedConclusion && _.includes(visibleConclusions, selectedConclusion) ? _.indexOf(visibleConclusions, selectedConclusion) : ""}
                           onChange={e => this.setSelectedConclusion(visibleConclusions[e.target.value], e.target.value)} readOnly={disabled}>
               <option value="" />
-              {visibleConclusions.map(({conclusion, additionalVariableNames, isBareDuplicate}, index) => {
+              {visibleConclusions.map((possibleConclusion, index) => {
+                const {conclusion, additionalVariableNames, isBareDuplicate} = possibleConclusion;
+                // Show the premises too, since several extractions can reach the same (or a very similar) conclusion
+                const premises = getPremiseStatements(possibleConclusion);
+                const optionDisplaySettings = conclusionDisplaySettings.addTermVariables(additionalVariableNames);
+                const renderExpression = (expression, key) => <ExpressionComponent key={key} expression={expression} boundVariableLists={boundVariableListsForPremises} availableEntries={availableEntries} displaySettings={optionDisplaySettings}/>;
                 return <option key={index} value={index} dangerouslySetInnerHTML={{__html: renderToString(<>
-                    <ExpressionComponent expression={conclusion} boundVariableLists={boundVariableListsForPremises} availableEntries={availableEntries} displaySettings={conclusionDisplaySettings.addTermVariables(additionalVariableNames)}/>
+                    {renderExpression(conclusion)}
+                    {premises.length > 0 && <>
+                      {" (from "}
+                      {premises.map((p, i) => <React.Fragment key={i}>{i > 0 && ", "}{renderExpression(p)}</React.Fragment>)}
+                      {")"}
+                    </>}
                     {isBareDuplicate && " (bare)"}
                   </>)}}/>
               })}

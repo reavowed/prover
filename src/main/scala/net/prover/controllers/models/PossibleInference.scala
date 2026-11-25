@@ -24,6 +24,7 @@ sealed trait PossibleConclusion {
 
 case class PossibleConclusionWithoutPremises(
   conclusion: Statement,
+  premises: Seq[Statement],
   extractionDefinition: ExtractionDefinition.Serialized,
   additionalVariableNames: Seq[String],
   isBareDuplicate: Boolean = false

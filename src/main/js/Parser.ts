@@ -383,6 +383,7 @@ export class Parser {
   };
   parsePossibleConclusion = (possibleConclusion: any) => {
     possibleConclusion.conclusion = this.parseExpression(possibleConclusion.conclusion);
+    possibleConclusion.premises = possibleConclusion.premises && _.map(possibleConclusion.premises, this.parseExpression);
     possibleConclusion.substitutions = possibleConclusion.substitutions && this.parseSubstitutions(possibleConclusion.substitutions);
     _.forEach(possibleConclusion.possiblePremises, p => {
       p.premise = this.parseExpression(p.premise);

@@ -27,7 +27,7 @@ object SuggestInferencesForExistingTarget {
           possibleUnwrappedTargetStatement <- possibleUnwrappedTargetStatements
           possibleConclusions = Extraction.markBareDuplicates(stepWithContext.provingContext.inferenceExtractionsByInferenceId(inference.id))(using stepWithContext.provingContext)
             .filter(_._1.conclusion.calculateSubstitutions(possibleUnwrappedTargetStatement.statement).nonEmpty)
-            .map { case (e, isBareDuplicate) => PossibleConclusionWithoutPremises(e.conclusion, e.extractionDefinition.serialized, e.additionalVariableNames, isBareDuplicate) }
+            .map { case (e, isBareDuplicate) => PossibleConclusionWithoutPremises(e.conclusion, e.premises, e.extractionDefinition.serialized, e.additionalVariableNames, isBareDuplicate) }
           if possibleConclusions.nonEmpty
         } yield PossibleTarget(
           possibleUnwrappedTargetStatement.statement,
