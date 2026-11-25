@@ -19,7 +19,11 @@ case class AvailableEntries(entriesWithContexts: Seq[EntryWithContext])
     entryWithContext <- entriesWithContexts
     inference <- entryWithContext.entry.inferences
   } yield (inference, entryWithContext)
-  lazy val allInferences: Seq[Inference.FromEntry] = allInferencesWithContext.map(_._1)
+  // Inferences usable by proving functionality - excludes theorems marked as ignored. Ignored theorems are still
+  // included in inferencesById (and allInferencesWithContext) so that existing proofs citing them continue to parse.
+  lazy val allInferences: Seq[Inference.FromEntry] = allInferencesWithContext.collect {
+    case (inference, entryWithContext) if !entryWithContext.entry.asOptionalInstanceOf[Theorem].exists(_.ignored) => inference
+  }
   lazy val allInferenceIds: Set[String] = inferencesById.keySet
   lazy val statementDefinitions: Seq[StatementDefinition] = allEntries.mapCollect(AvailableEntries.getStatementDefinitionFromEntry)
   lazy val termDefinitions: Seq[TermDefinition] = allEntries.ofType[TermDefinition]

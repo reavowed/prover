@@ -59,7 +59,7 @@ object ClearInference {
     implicit bookStateManager: BookStateManager
   ): Unit = {
     UpdateTheorems(globalContext => {
-      val inference = globalContext.definitions.allInferences.find(_.id == inferenceId).get
+      val inference = globalContext.definitions.allAvailableEntries.inferencesById(inferenceId)
       ClearInference(inference)(_)
     })
   }

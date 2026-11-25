@@ -1,6 +1,7 @@
 import * as path from "path";
 import React, {useContext, useState} from "react";
 import Button from "react-bootstrap/Button";
+import Form from "react-bootstrap/Form";
 import {fetchJson} from "../../utils";
 import {DisplaySettingsContext} from "../DisplaySettings";
 import BoundVariableListContext from "../expressions/boundVariables/BoundVariableListContext";
@@ -27,9 +28,10 @@ export type InferencePageProps = EntryPageProps & {
   buttons: React.ReactNode
   createPremiseElement: PremiseRenderer
   editable: boolean
+  ignored?: boolean
 }
 
-export default function InferencePage({inference, title, url, bookLink, chapterLink, previous, next, usages, children, buttons, createPremiseElement, editable}: React.PropsWithChildren<InferencePageProps>) {
+export default function InferencePage({inference, title, url, bookLink, chapterLink, previous, next, usages, children, buttons, createPremiseElement, editable, ignored}: React.PropsWithChildren<InferencePageProps>) {
   const displaySettings = useContext(DisplaySettingsContext);
   const boundVariableLists = useContext(BoundVariableListContext) || [];
   const [editing, setEditing] = useState(false);
@@ -50,6 +52,14 @@ export default function InferencePage({inference, title, url, bookLink, chapterL
   const updateVariables = async (newVariables: string) => {
     await fetchJson(path.join(url, "variables"), {method: "PUT", body: newVariables});
     window.location.reload();
+  };
+  const updateIgnored = async (newIgnored: boolean) => {
+    try {
+      await fetchJson(path.join(url, "ignored"), {method: "PUT", body: newIgnored});
+      window.location.reload();
+    } catch (e: any) {
+      setError(e);
+    }
   };
   function serializeVariables(prefix: string, variables: VariableDefinition[]) {
     if (variables.length > 0) {
@@ -73,6 +83,12 @@ export default function InferencePage({inference, title, url, bookLink, chapterL
           <EditableProperty label="Variables" initialValue={initialVariablesText} onSave={updateVariables} onError={setError} inputType={InputWithShorthandReplacement} inputProps={{as: "textarea"}} />
           <EditableProperty label="Premises" initialValue={_.map(inference.premises, p => p.serializeNicely(boundVariableLists, displaySettings.variableDefinitions)).join("\n")} onSave={updatePremises} onError={setError} inputType={InputWithShorthandReplacement} inputProps={{as: "textarea"}} />
           <EditableProperty label="Conclusion" initialValue={inference.conclusion.serializeNicely(boundVariableLists, displaySettings.variableDefinitions)} onSave={updateConclusion} onError={setError} inputType={InputWithShorthandReplacement} />
+          {ignored !== undefined && <Form.Check type="checkbox"
+                                                id="inference-ignored"
+                                                className="mb-2"
+                                                label="Ignored (hide from proving functionality)"
+                                                checked={ignored}
+                                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateIgnored(e.target.checked)}/>}
         </> :
         <>
           {editable && <Button variant="primary" size="sm" className="float-right ml-1" onClick={() => setEditing(true)}>Edit</Button>}

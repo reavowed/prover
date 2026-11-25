@@ -198,7 +198,7 @@ export default function TheoremPage(props: TheoremPageProps) {
   return <AvailableEntriesContext.Provider value={availableEntries}>
     <TheoremContext.Provider value={theoremContext}>
       <DisplaySettingsContext.Provider value={displaySettings}>
-        <InferencePage inference={theorem} createPremiseElement={createPremiseElement} title="Theorem" buttons={settingsDropdown} editable {...props}>
+        <InferencePage inference={theorem} createPremiseElement={createPremiseElement} title="Theorem" buttons={settingsDropdown} editable ignored={!!props.theorem.ignored} {...props}>
           <Proofs proofs={theorem.proofs} />
         </InferencePage>
       </DisplaySettingsContext.Provider>

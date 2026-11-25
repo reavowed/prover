@@ -15,7 +15,8 @@ case class Theorem(
     variableDefinitions: VariableDefinitions,
     @JsonIgnore premises: Seq[Statement],
     conclusion: Statement,
-    proofs: Seq[Proof])
+    proofs: Seq[Proof],
+    ignored: Boolean = false)
   extends Inference.Entry
 {
   override def withName(newName: String): Theorem = copy(name = newName)
@@ -31,7 +32,8 @@ case class Theorem(
   override def serializedLines: Seq[String] = Seq(s"theorem $name") ++
     variableDefinitions.serializedLines ++
     premises.map("premise " + _.serialized) ++
-    Seq("conclusion " + conclusion.serialized)
+    Seq("conclusion " + conclusion.serialized) ++
+    (if (ignored) Seq("ignored") else Nil)
 
   override def replaceDefinitions(
     entryReplacements: Map[ChapterEntry, ChapterEntry],
@@ -77,8 +79,9 @@ object Theorem extends Inference.EntryParser {
       expressionParsingContext = ExpressionParsingContext.withDefinitions(variableDefinitions)
       premises <- premisesParser(expressionParsingContext)
       conclusion <- conclusionParser(expressionParsingContext)
+      ignored <- Parser.optionalWord("ignored").isDefined
       serializedProofs = proofFileReader.getSerializedProofs(name)
       proofs = serializedProofs.mapWithIndex((proof, i) => proofParser(name, variableDefinitions, premises, conclusion).parseFromString(proof, s"Book '${bookTitle}' chapter '${chapterTitle}' theorem ${name} proof ${i + 1}"))
-    } yield Theorem(name, variableDefinitions, premises, conclusion, proofs)
+    } yield Theorem(name, variableDefinitions, premises, conclusion, proofs, ignored)
   }
 }

@@ -20,7 +20,8 @@ abstract class CompoundTheoremUpdater[F[+_] : Monad] extends CompoundStepUpdater
         theorem.variableDefinitions,
         newPremises,
         newConclusion,
-        newProofs)
+        newProofs,
+        theorem.ignored)
     } yield newTheorem
   }
   protected def apply(proofWithContext: ProofWithContext): F[Proof] = {

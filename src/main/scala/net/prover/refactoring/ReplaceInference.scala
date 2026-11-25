@@ -229,8 +229,8 @@ object ReplaceInference {
     implicit bookStateManager: BookStateManager
   ): Unit = {
     UpdateTheorems(globalContext => {
-      val oldInference = globalContext.definitions.allInferences.find(_.id == oldInferenceId).get
-      val newInference = globalContext.definitions.allInferences.find(_.id == newInferenceId).get
+      val oldInference = globalContext.definitions.allAvailableEntries.inferencesById(oldInferenceId)
+      val newInference = globalContext.definitions.allAvailableEntries.inferencesById(newInferenceId)
       ReplaceInference(oldInference, newInference)(_).get
     })
   }
@@ -239,8 +239,8 @@ object ReplaceInference {
     oldInferenceId: String,
     newInferenceId: String
   ): Try[Theorem] = {
-    val oldInference = theoremWithContext.globalContext.definitions.allInferences.find(_.id == oldInferenceId).get
-    val newInference = theoremWithContext.globalContext.definitions.allInferences.find(_.id == newInferenceId).get
+    val oldInference = theoremWithContext.globalContext.definitions.allAvailableEntries.inferencesById(oldInferenceId)
+    val newInference = theoremWithContext.globalContext.definitions.allAvailableEntries.inferencesById(newInferenceId)
     ReplaceInference(oldInference, newInference)(theoremWithContext)
   }
 }

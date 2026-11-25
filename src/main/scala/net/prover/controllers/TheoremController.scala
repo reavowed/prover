@@ -61,6 +61,18 @@ class TheoremController @Autowired() (val bookService: BookService) extends Para
     }.toResponseEntity
   }
 
+  @PutMapping(value = Array("/ignored"))
+  def updateIgnored(
+    @PathVariable("bookKey") bookKey: String,
+    @PathVariable("chapterKey") chapterKey: String,
+    @PathVariable("theoremKey") theoremKey: String,
+    @RequestBody ignored: Boolean
+  ): ResponseEntity[_] = {
+    bookService.modifyTheorem[Id](bookKey, chapterKey, theoremKey) { theoremWithContext =>
+      Success(theoremWithContext.theorem.copy(ignored = ignored))
+    }.toResponseEntity
+  }
+
   @PostMapping(value = Array("/proofs"))
   def createProof(
     @PathVariable("bookKey") bookKey: String,
