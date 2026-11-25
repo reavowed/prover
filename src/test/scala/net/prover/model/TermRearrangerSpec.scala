@@ -78,16 +78,17 @@ class TermRearrangerSpec extends Specification with StepBuilderHelper {
       b: Term,
       result: Term,
       premises: Seq[Statement] = Nil
-    ): Fragments = {
-      Fragments.foreach(Seq((Direction.Forward, "left"), (Direction.Reverse, "right"))) { case (interiorDirection, directionDescription) =>
-        Fragments.foreach(Seq((Direction.Forward, "LHS"), (Direction.Reverse, "RHS"))) { case (sideDirection, sideDescription) =>
-          Fragments.foreach(Seq[(Term => Term, Term => Term, String)]((identity[Term], identity[Term], "main"), (add(_, multiply(d, e)), add(multiply(e, d), _), "inner"))) { case (sourceWrapper, resultWrapper, wrapperDescription) =>
-            fragmentFactory.example(s"rearrange using $directionDescription $description on $wrapperDescription $sideDescription", {
-              val source = f.tupled(interiorDirection.swapSourceAndResult(a, b))
-              val statement = (Equals.apply(_: Term, _: Term)).tupled(sideDirection.swapSourceAndResult(sourceWrapper(source), resultWrapper(result)))
-              testRearranging(statement, premises)
-            })
-          }
+    ): Unit = {
+      // Registered with `in`, as fragments that are only returned aren't added to a mutable specification
+      for {
+        (interiorDirection, directionDescription) <- Seq((Direction.Forward, "left"), (Direction.Reverse, "right"))
+        (sideDirection, sideDescription) <- Seq((Direction.Forward, "LHS"), (Direction.Reverse, "RHS"))
+        (sourceWrapper, resultWrapper, wrapperDescription) <- Seq[(Term => Term, Term => Term, String)]((identity[Term], identity[Term], "main"), (add(_, multiply(d, e)), add(multiply(e, d), _), "inner"))
+      } {
+        s"rearrange using $directionDescription $description on $wrapperDescription $sideDescription" in {
+          val source = f.tupled(interiorDirection.swapSourceAndResult(a, b))
+          val statement = (Equals.apply(_: Term, _: Term)).tupled(sideDirection.swapSourceAndResult(sourceWrapper(source), resultWrapper(result)))
+          testRearranging(statement, premises)
         }
       }
     }
@@ -124,6 +125,8 @@ class TermRearrangerSpec extends Specification with StepBuilderHelper {
     testReversableOperationMultipleWays("inverse extraction", mulZ, a, IntegerNegation(b), IntegerNegation(mulZ(a, b)), Seq(a, b).map(ElementOf(_, Integers)))
     testReversableOperationMultipleWays("inverse cancellation to identity with extraction", addZ, mulZ(IntegerNegation(b), a), mulZ(a, b), toZ(Zero), Seq(a, b).map(ElementOf(_, Integers)))
     testReversableOperationMultipleWays("hidden inverse cancellation with extraction", addZ, addZ(mulZ(IntegerNegation(b), a), c), mulZ(a, b), c, Seq(a, b, c).map(ElementOf(_, Integers)))
+    // ((a + -b) + -c) + b = a + -c - the cancelling pair isn't adjacent
+    testReversableOperationMultipleWays("separated inverse cancellation", addZ, addZ(addZ(a, IntegerNegation(b)), IntegerNegation(c)), b, addZ(a, IntegerNegation(c)), Seq(a, b, c).map(ElementOf(_, Integers)))
 
     "rearrange using inverse with extraction" in {
       testRearranging(

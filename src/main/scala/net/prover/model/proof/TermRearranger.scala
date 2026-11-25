@@ -428,6 +428,15 @@ case class TermRearranger[T <: Expression](
         (targetAfterRemovingInverse, stepsToRemoveInverse) <- removeLeftmostInverse(target, deconstruction, Direction.Reverse)
         stepsToMatch <- matchTrees(base, targetAfterRemovingInverse, deconstruction)
       } yield stepsToMatch ++ stepsToRemoveInverse
+      // Match "a" to "a + b" by pulling "a" out of the target and building "b" from "0" - the reverse of
+      // matchByPullingAndIdentity, for when the target rather than the base contains the extra terms that cancel out
+      def byPullingBaseFromTargetAndIdentity = (for {
+        direction <- Seq(Direction.Forward, Direction.Reverse)
+        identity <- direction.getSource(target.operator.rightIdentities, target.operator.leftIdentities)
+        (remainder, stepsToPull) <- pullTargetInBase(target, base, deconstruction, target.operator, Direction.Reverse, direction)
+        identityStep <- identity.reversedRearrangementStep(base, getWrapper(deconstruction), expansion, reversal)
+        stepsToMatch <- matchTrees(Leaf(identity.identityTerm), remainder, deconstruction :+ BinaryDeconstructionStep(target.operator, base, direction))
+      } yield (identityStep +: stepsToMatch) ++ stepsToPull).minByLength
       def byAbsorber = matchByAbsorber(base, target, deconstruction)
       def byDistributing = (for {
         distributivityOperator <- (provingContext.leftDistributivities ++ provingContext.rightDistributivities).filter(_.distributor == target.operator).map(_.distributee).distinct
@@ -435,7 +444,7 @@ case class TermRearranger[T <: Expression](
         (distributedTarget, targetDistributionSteps) <- findDistributivity(target, deconstruction, distributivityOperator, Direction.Reverse)
         innerSteps <- matchTreeWithBinaryTarget(base, distributedTarget, deconstruction, alreadyDistributedOperators :+ target.operator)
       } yield innerSteps ++ targetDistributionSteps).headOption
-      byPullingLeft orElse byPullingAndIdentity orElse byMatchingAndIdentity orElse byRemovingLeftmostIdentity orElse byRemovingLeftmostInverse orElse byAbsorber /*orElse byInverses*/ orElse byDistributing
+      byPullingLeft orElse byPullingAndIdentity orElse byMatchingAndIdentity orElse byRemovingLeftmostIdentity orElse byRemovingLeftmostInverse orElse byPullingBaseFromTargetAndIdentity orElse byAbsorber orElse byDistributing
     }
   }
 
