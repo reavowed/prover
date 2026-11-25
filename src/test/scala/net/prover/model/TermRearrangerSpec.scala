@@ -68,6 +68,18 @@ class TermRearrangerSpec extends Specification with StepBuilderHelper {
       testRearranging(conclusion, Seq(premise))
     }
 
+    "rearrange using a premise inside an equivalence" in {
+      val premise = Equals(add(a, b), add(c, d))
+      val conclusion = Equivalence(Equals(add(b, a), e), Equals(add(d, c), e))
+      testRearranging(conclusion, Seq(premise))
+    }
+
+    "rearrange using a reversed premise inside an equivalence" in {
+      val premise = Equals(add(a, b), add(c, d))
+      val conclusion = Equivalence(Equals(add(d, c), e), Equals(add(b, a), e))
+      testRearranging(conclusion, Seq(premise))
+    }
+
     "rearrange inside a function" in {
       val F = TermVariablePlaceholder("F", 4)
       given variableDefinitions: VariableDefinitions = getVariableDefinitions(Nil, Seq(a -> 0, b -> 0, c -> 0, d -> 0, F -> 2))
@@ -207,6 +219,33 @@ class TermRearrangerSpec extends Specification with StepBuilderHelper {
       subZ(a, mulZ(c, addZ(mulZ(a, d), mulZ(b, e)))),
       addZ(mulZ(a, subZ(toZ(One), mulZ(c, d))), mulZ(b, IntegerNegation(mulZ(c, e)))),
       integerPremises)
+
+    // a = b - cd from b = cd + a, as in Bezout's Lemma, by substituting the premise into the target
+    "rearrange by substituting a premise into the RHS" in {
+      testRearranging(Equals(a, subZ(b, mulZ(c, d))), integerPremises :+ Equals(b, addZ(mulZ(c, d), a)))
+    }
+    "rearrange by substituting a premise into the LHS" in {
+      testRearranging(Equals(subZ(b, mulZ(c, d)), a), integerPremises :+ Equals(b, addZ(mulZ(c, d), a)))
+    }
+    "rearrange by substituting a reversed premise into the RHS" in {
+      testRearranging(Equals(a, subZ(b, mulZ(c, d))), integerPremises :+ Equals(addZ(mulZ(c, d), a), b))
+    }
+    "rearrange by substituting a reversed premise into the LHS" in {
+      testRearranging(Equals(subZ(b, mulZ(c, d)), a), integerPremises :+ Equals(addZ(mulZ(c, d), a), b))
+    }
+    "rearrange by substituting a premise inside an equivalence" in {
+      // (a = b - cd) ↔ (a = a), so that the premise is substituted inside a wrapper around the terms
+      testRearranging(Equivalence(Equals(a, subZ(b, mulZ(c, d))), Equals(a, a)), integerPremises :+ Equals(b, addZ(mulZ(c, d), a)))
+    }
+
+    "cancel an inverse pair in the target by the shorter route" in {
+      // a = a + 0 = a + (cd + -cd) = (a + cd) + -cd = (cd + a) + -cd, rather than going via 0 + a, which needs a
+      // second associativity step to move a back to the right
+      val statement = Equals(a, addZ(addZ(mulZ(c, d), a), IntegerNegation(mulZ(c, d))))
+      val step = rearrange(statement, integerPremises)
+      step must beSome(beStepThatMakesValidAndCompleteTheorem(integerPremises, statement))
+      GetCitedInferenceIds(step.get).count(_ == integerAdditionIsAssociative.id) must beEqualTo(1)
+    }
 
     "rearrange using inverse with extraction" in {
       testRearranging(

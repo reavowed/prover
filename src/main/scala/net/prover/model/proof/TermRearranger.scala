@@ -471,6 +471,10 @@ case class TermRearranger[T <: Expression](
         identityStep <- identity.reversedRearrangementStep(base, getWrapper(deconstruction), expansion, reversal)
         stepsToMatch <- matchTrees(Leaf(identity.identityTerm), remainder, deconstruction :+ BinaryDeconstructionStep(target.operator, base, direction))
       } yield (identityStep +: stepsToMatch) ++ stepsToPull).minByLength
+      // Both handle an inverse pair in the target that cancels out, and either can be shorter - e.g. for
+      // `r = (qg + r) + -qg`, pulling `r` out gives `r + 0` and then just one commutation, whereas removing the leftmost
+      // inverse goes via `0 + r` and has to move `r` back to the right
+      def byCancellingInverseInTarget = (byRemovingLeftmostInverse.toSeq ++ byPullingBaseFromTargetAndIdentity.toSeq).minByLength
       def byAbsorber = matchByAbsorber(base, target, deconstruction)
       def byDistributing = (for {
         distributivityOperator <- (provingContext.leftDistributivities ++ provingContext.rightDistributivities).filter(_.distributor == target.operator).map(_.distributee).distinct
@@ -478,7 +482,7 @@ case class TermRearranger[T <: Expression](
         (distributedTarget, targetDistributionSteps) <- findDistributivity(target, deconstruction, distributivityOperator, Direction.Reverse)
         innerSteps <- matchTreeWithBinaryTarget(base, distributedTarget, deconstruction, alreadyDistributedOperators :+ target.operator)
       } yield innerSteps ++ targetDistributionSteps).headOption
-      byPullingLeft orElse byPullingAndIdentity orElse byMatchingAndIdentity orElse byRemovingLeftmostIdentity orElse byRemovingLeftmostInverse orElse byPullingBaseFromTargetAndIdentity orElse byAbsorber orElse byDistributing
+      byPullingLeft orElse byPullingAndIdentity orElse byMatchingAndIdentity orElse byRemovingLeftmostIdentity orElse byCancellingInverseInTarget orElse byAbsorber orElse byDistributing
     }
   }
 
@@ -529,12 +533,12 @@ case class TermRearranger[T <: Expression](
       (for {
         lhsMatch <- matchTrees(baseLhs, premiseLhs)
         rhsMatch <- matchTrees(premiseRhs, baseRhs)
-        joiner = RearrangementStep(mainWrapper(premiseRhs), Nil, _ => None)
+        joiner = premiseStep(premiseLhs, premiseLhs, premiseRhs, mainWrapper)
       } yield (lhsMatch :+ joiner) ++ rhsMatch) orElse
         (for {
           firstMatch <- matchTrees(baseLhs, premiseRhs)
           secondMatch <- matchTrees(premiseLhs, baseRhs)
-          joiner = equality.reversalRearrangementStep(premiseRhs, premiseLhs, mainWrapper, expansion)
+          joiner = premiseStep(premiseLhs, premiseRhs, premiseLhs, mainWrapper)
         } yield (firstMatch :+ joiner) ++ secondMatch)
     }
 
@@ -544,40 +548,121 @@ case class TermRearranger[T <: Expression](
       result <- rearrangeUsingPremise(premiseLhs, premiseRhs)
     } yield result).headOption
 
-    // e.g. `(a - b) + b = a` by unfolding it to `(a + -b) + b = a`. Only as much is unfolded as is needed - e.g.
-    // `a - b = ((a - b) - c) + c` keeps `a - b` whole, and is rearranged as `a - b = ((a - b) + -c) + c`.
-    def rearrangeByUnfoldingDerivedOperators: Option[Seq[RearrangementStep[T]]] = {
-      // Identical terms are kept whole or unfolded together, as the sides couldn't match if only one copy were unfolded
-      val derivedTerms = (derivedOperatorSubterms(baseLhs) ++ derivedOperatorSubterms(baseRhs)).distinct
-      val choicesOfTermsToKeep = {
-        if (derivedTerms.length <= TermRearranger.MaximumDerivedTermsToChooseBetween)
-          derivedTerms.toSet.subsets().toSeq
-        else
-          Seq(Set.empty[Term])
-      }
-      // The choices whose unfolded sides could match, judged by their canonical forms so that no steps are needed, with
-      // the ones needing the fewest unfolding steps first - full unfolding comes last, as it unfolds everything
-      val possibleUnfoldings = choicesOfTermsToKeep
-        .map { termsToKeep =>
-          val (unfoldedLhs, lhsCount) = getUnfoldedTerm(baseLhs, termsToKeep)
-          val (unfoldedRhs, rhsCount) = getUnfoldedTerm(baseRhs, termsToKeep)
-          (termsToKeep, unfoldedLhs, unfoldedRhs, lhsCount + rhsCount)
-        }
-        .filter { case (_, unfoldedLhs, unfoldedRhs, numberOfUnfoldings) =>
-          numberOfUnfoldings > 0 && OperatorTree.parse(unfoldedLhs).canonicalForm == OperatorTree.parse(unfoldedRhs).canonicalForm
-        }
-        .distinctBy { case (_, unfoldedLhs, unfoldedRhs, _) => (unfoldedLhs, unfoldedRhs) }
-        .sortBy(_._4)
-      // Matching canonical forms don't guarantee that the trees can be matched, so try each in turn
-      possibleUnfoldings.iterator.map { case (termsToKeep, _, _, _) =>
-        val (unfoldedLhs, lhsSteps) = unfoldDerivedOperators(baseLhs, termsToKeep, mainWrapper, Direction.Forward)
-        val (unfoldedRhs, rhsSteps) = unfoldDerivedOperators(baseRhs, termsToKeep, mainWrapper, Direction.Reverse)
-        matchTrees(unfoldedLhs, unfoldedRhs).map(lhsSteps ++ _ ++ rhsSteps)
-      }.collectFirst { case Some(steps) => steps }
-    }
+    // e.g. `r = b - qg` from the premise `b = qg + r`, by substituting it into the target to get `r = (qg + r) - qg`
+    def rearrangeBySubstitutingPremises: Option[Seq[RearrangementStep[T]]] = (for {
+      premise <- allPremises.iterator
+      (premiseLhs, premiseRhs) <- equality.unapply(premise.statement).iterator
+      if premiseLhs != premiseRhs
+      (termToReplace, replacement) <- Iterator((premiseLhs, premiseRhs), (premiseRhs, premiseLhs))
+      result <- rearrangeBySubstitutingPremise(baseLhs, baseRhs, premiseLhs, premiseRhs, termToReplace, replacement)
+    } yield result).nextOption()
 
-    // Unfolding is a last resort, so that terms that can already be rearranged keep their simpler proofs
-    rearrangeDirectly orElse rearrangeUsingPremises orElse rearrangeByUnfoldingDerivedOperators
+    // Unfolding and substituting are last resorts, so that terms that can already be rearranged keep their simpler proofs
+    rearrangeDirectly orElse rearrangeUsingPremises orElse rearrangeByUnfoldingDerivedOperators(baseLhs, baseRhs) orElse rearrangeBySubstitutingPremises
+  }
+
+  /**
+    * The step from wrapper(source) to wrapper(result), using a premise that says they're equal - `source = result` if
+    * source is the premise's LHS, or `result = source` otherwise.
+    */
+  private def premiseStep(premiseLhs: Term, source: Term, result: Term, wrapper: Wrapper[Term, T]): RearrangementStep[T] = {
+    if (source == premiseLhs)
+      // The premise itself needs no steps, but using it inside a wrapper needs an expansion
+      RearrangementStep(wrapper(result), expansion.assertionStepIfNecessary(source, result, wrapper).toSeq, Step.ElidedStep.ifNecessary(_, expansion.inference))
+    else
+      equality.reversalRearrangementStep(source, result, wrapper, expansion)
+  }
+
+  /** Rearranging that doesn't use any premises - i.e. directly, or by unfolding derived operators. */
+  private def rearrangeWithoutPremises(baseLhs: Term, baseRhs: Term): Option[Seq[RearrangementStep[T]]] = {
+    matchTrees(baseLhs, baseRhs) orElse rearrangeByUnfoldingDerivedOperators(baseLhs, baseRhs)
+  }
+
+  /**
+    * Rearranges by replacing each appearance of one side of a premise `premiseLhs = premiseRhs` in one side of the target
+    * with the other side, and then rearranging without premises.
+    */
+  private def rearrangeBySubstitutingPremise(
+    baseLhs: Term,
+    baseRhs: Term,
+    premiseLhs: Term,
+    premiseRhs: Term,
+    termToReplace: Term,
+    replacement: Term
+  ): Option[Seq[RearrangementStep[T]]] = {
+    def substitutionStep(source: Term, result: Term, wrapper: Wrapper[Term, T]): RearrangementStep[T] = premiseStep(premiseLhs, source, result, wrapper)
+    def inLhs = {
+      val (substitutedLhs, substitutionSteps) = substitute(baseLhs, termToReplace, replacement, mainWrapper, Direction.Forward, substitutionStep)
+      if (substitutionSteps.isEmpty) None else rearrangeWithoutPremises(substitutedLhs, baseRhs).map(substitutionSteps ++ _)
+    }
+    def inRhs = {
+      val (substitutedRhs, substitutionSteps) = substitute(baseRhs, termToReplace, replacement, mainWrapper, Direction.Reverse, substitutionStep)
+      if (substitutionSteps.isEmpty) None else rearrangeWithoutPremises(baseLhs, substitutedRhs).map(_ ++ substitutionSteps)
+    }
+    inLhs orElse inRhs
+  }
+
+  /**
+    * Replaces each appearance of a term that rearranging can see, returning the new term and the steps from the original
+    * term to it if the direction is forward, or from it back to the original term if the direction is reverse.
+    */
+  private def substitute(
+    term: Term,
+    termToReplace: Term,
+    replacement: Term,
+    wrapper: Wrapper[Term, T],
+    direction: Direction,
+    substitutionStep: (Term, Term, Wrapper[Term, T]) => RearrangementStep[T]
+  ): (Term, Seq[RearrangementStep[T]]) = {
+    def binary(operator: BinaryOperator, left: Term, right: Term): (Term, Seq[RearrangementStep[T]]) = {
+      val (newLeft, leftSteps) = substitute(left, termToReplace, replacement, wrapper.insert(operator(_, right)(_)), direction, substitutionStep)
+      val (newRight, rightSteps) = substitute(right, termToReplace, replacement, wrapper.insert(operator(newLeft, _)(_)), direction, substitutionStep)
+      (operator(newLeft, newRight), direction.concat(leftSteps, rightSteps))
+    }
+    if (term == termToReplace)
+      (replacement, Seq(direction.getSource(substitutionStep(termToReplace, replacement, wrapper), substitutionStep(replacement, termToReplace, wrapper))))
+    else provingContext.derivedOperators.mapFind { derivedOperator =>
+      derivedOperator.operator.unapply(term).map { case (left, right) => binary(derivedOperator.operator, left, right) }
+    } orElse provingContext.rearrangeableOperators.mapFind { rearrangeableOperator =>
+      rearrangeableOperator.unapply(term).map { case (left, right) => binary(rearrangeableOperator.operator, left, right) }
+    } orElse provingContext.unaryOperators.mapFind { unaryOperator =>
+      unaryOperator.unapply(term).map { inner =>
+        val (newInner, innerSteps) = substitute(inner, termToReplace, replacement, wrapper.insert(unaryOperator(_)(_)), direction, substitutionStep)
+        (unaryOperator(newInner), innerSteps)
+      }
+    } getOrElse (term, Nil)
+  }
+
+  // e.g. `(a - b) + b = a` by unfolding it to `(a + -b) + b = a`. Only as much is unfolded as is needed - e.g.
+  // `a - b = ((a - b) - c) + c` keeps `a - b` whole, and is rearranged as `a - b = ((a - b) + -c) + c`.
+  private def rearrangeByUnfoldingDerivedOperators(baseLhs: Term, baseRhs: Term): Option[Seq[RearrangementStep[T]]] = {
+    // Identical terms are kept whole or unfolded together, as the sides couldn't match if only one copy were unfolded
+    val derivedTerms = (derivedOperatorSubterms(baseLhs) ++ derivedOperatorSubterms(baseRhs)).distinct
+    val choicesOfTermsToKeep = {
+      if (derivedTerms.length <= TermRearranger.MaximumDerivedTermsToChooseBetween)
+        derivedTerms.toSet.subsets().toSeq
+      else
+        Seq(Set.empty[Term])
+    }
+    // The choices whose unfolded sides could match, judged by their canonical forms so that no steps are needed, with
+    // the ones needing the fewest unfolding steps first - full unfolding comes last, as it unfolds everything
+    val possibleUnfoldings = choicesOfTermsToKeep
+      .map { termsToKeep =>
+        val (unfoldedLhs, lhsCount) = getUnfoldedTerm(baseLhs, termsToKeep)
+        val (unfoldedRhs, rhsCount) = getUnfoldedTerm(baseRhs, termsToKeep)
+        (termsToKeep, unfoldedLhs, unfoldedRhs, lhsCount + rhsCount)
+      }
+      .filter { case (_, unfoldedLhs, unfoldedRhs, numberOfUnfoldings) =>
+        numberOfUnfoldings > 0 && OperatorTree.parse(unfoldedLhs).canonicalForm == OperatorTree.parse(unfoldedRhs).canonicalForm
+      }
+      .distinctBy { case (_, unfoldedLhs, unfoldedRhs, _) => (unfoldedLhs, unfoldedRhs) }
+      .sortBy(_._4)
+    // Matching canonical forms don't guarantee that the trees can be matched, so try each in turn
+    possibleUnfoldings.iterator.map { case (termsToKeep, _, _, _) =>
+      val (unfoldedLhs, lhsSteps) = unfoldDerivedOperators(baseLhs, termsToKeep, mainWrapper, Direction.Forward)
+      val (unfoldedRhs, rhsSteps) = unfoldDerivedOperators(baseRhs, termsToKeep, mainWrapper, Direction.Reverse)
+      matchTrees(unfoldedLhs, unfoldedRhs).map(lhsSteps ++ _ ++ rhsSteps)
+    }.collectFirst { case Some(steps) => steps }
   }
 
   /** Every use of a derived operator in the term that rearranging can see, including ones inside each other. */
