@@ -2,7 +2,7 @@ inferenceExtraction {
   prove ∧ ∧ binaryOperation +ℕ binaryOperationOn +ℕ ℕ ∧ ∀ n → ∈ $0 ℕ = apply +ℕ orderedPair $0 0ℕ $0 ∀ n → ∈ $0 ℕ ∀ m → ∈ $0 ℕ = apply +ℕ orderedPair $$0 successor $0 successor apply +ℕ orderedPair $$0 $0 5edc5b479c27eac21b022bac74ecceeef88c26fba2275c0b334641ddb91844a7 () ()
   prove ∧ binaryOperation +ℕ binaryOperationOn +ℕ ℕ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ binaryOperation +ℕ binaryOperationOn +ℕ ℕ, ∧ ∀ n → ∈ $0 ℕ = apply +ℕ orderedPair $0 0ℕ $0 ∀ n → ∈ $0 ℕ ∀ m → ∈ $0 ℕ = apply +ℕ orderedPair $$0 successor $0 successor apply +ℕ orderedPair $$0 $0) () 0.0
 }
-target ∧ function +ℕ functionFrom +ℕ product ℕ ℕ ℕ
+prove ∧ function +ℕ functionFrom +ℕ product ℕ ℕ ℕ f0eafa8dba0de6cbdca2a9f36d832cba2f92bd0ae48df25a013f7099af97e983 () (+ℕ, ℕ) 0
 inferenceWithPremiseDerivations {
   composed {
     known ∈ t0 ℕ

@@ -378,7 +378,7 @@ let f = $0 functionMap4 a b c d ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ ℤ di
       prove ∧ ∧ function ×ℚ functionFrom ×ℚ product ℚ ℚ ℚ ∀ a → ∈ $0 ℤ ∀ b → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ ∀ c → ∈ $0 ℤ ∀ d → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ = apply ×ℚ orderedPair equivalenceClass orderedPair $$$$0 $$$0 ~_ℚ equivalenceClass orderedPair $$0 $0 ~_ℚ apply $$$$$0 orderedPair orderedPair $$$$0 $$$0 orderedPair $$0 $0 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∧ ∧ function ×ℚ functionFrom ×ℚ product ℚ ℚ ℚ ∀ a → ∈ $0 ℤ ∀ b → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ ∀ c → ∈ $0 ℤ ∀ d → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ = apply $$$$$$0 orderedPair equivalenceClass orderedPair $$$$0 $$$0 ~_ℚ equivalenceClass orderedPair $$0 $0 ~_ℚ apply $$$$$0 orderedPair orderedPair $$$$0 $$$0 orderedPair $$0 $0) (quadrupleQuotientFunction $0 ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ ℚ ~_ℚ ~_ℚ, ×ℚ) 0.5.3.0 0.5.2
     }
   }
-  target ∧ binaryOperation ×ℚ binaryOperationOn ×ℚ ℚ
+  prove ∧ binaryOperation ×ℚ binaryOperationOn ×ℚ ℚ b294390d58562fae32101103f071d7839cdcc0eddec1051e9bd35faa63b20165 () (×ℚ, ℚ) 0.5 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
   take a {
     assume ∈ $0 ℤ {
       take b {

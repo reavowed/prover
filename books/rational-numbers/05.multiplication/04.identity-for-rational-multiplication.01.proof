@@ -90,70 +90,56 @@ take a {
         prove = apply ×ℚ orderedPair $$$0 apply ⍳_ℚ apply ⍳_ℤ 1ℕ $$$0 4d294cd8ce2d316264853ed793d2a0aea267db95a20130ad5f0f7c0540ae5e83 () (apply ×ℚ orderedPair $$$0 apply ⍳_ℚ apply ⍳_ℤ 1ℕ, equivalenceClass orderedPair $$0 $0 ~_ℚ, $$$0) 0.0.1.0.6 0.0.1.0.7
       }
     }
-    elided 84d34d30618e869c03d27050117173447358c00c190f4a70360f6e9b7ca61bc3 {
-      inferenceWithPremiseDerivations {
-        substituted {
-          known ∈ $0 ℚ
+    rewrite {
+      byInference {
+        asserted {
+          inferenceExtraction {
+            prove ∧ ∧ binaryOperation ×ℚ binaryOperationOn ×ℚ ℚ ∀ a → ∈ $0 ℤ ∀ b → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ ∀ c → ∈ $0 ℤ ∀ d → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ = apply ×ℚ orderedPair equivalenceClass orderedPair $$$$0 $$$0 ~_ℚ equivalenceClass orderedPair $$0 $0 ~_ℚ equivalenceClass orderedPair apply ×ℤ orderedPair $$$$0 $$0 apply ×ℤ orderedPair $$$0 $0 ~_ℚ a88751fd3ae7ff1f4a70b5c12beb820a00a6ec7166a61be8f257847d345e94ed () ()
+            prove ∧ binaryOperation ×ℚ binaryOperationOn ×ℚ ℚ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ binaryOperation ×ℚ binaryOperationOn ×ℚ ℚ, ∀ a → ∈ $0 ℤ ∀ b → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ ∀ c → ∈ $0 ℤ ∀ d → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ = apply ×ℚ orderedPair equivalenceClass orderedPair $$$$0 $$$0 ~_ℚ equivalenceClass orderedPair $$0 $0 ~_ℚ equivalenceClass orderedPair apply ×ℤ orderedPair $$$$0 $$0 apply ×ℤ orderedPair $$$0 $0 ~_ℚ) () 0.0.2.0.0.0
+          }
+        }
+        composed {
           asserted {
             inferenceExtraction {
-              prove ∧ ∧ binaryOperation ×ℚ binaryOperationOn ×ℚ ℚ ∀ a → ∈ $0 ℤ ∀ b → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ ∀ c → ∈ $0 ℤ ∀ d → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ = apply ×ℚ orderedPair equivalenceClass orderedPair $$$$0 $$$0 ~_ℚ equivalenceClass orderedPair $$0 $0 ~_ℚ equivalenceClass orderedPair apply ×ℤ orderedPair $$$$0 $$0 apply ×ℤ orderedPair $$$0 $0 ~_ℚ a88751fd3ae7ff1f4a70b5c12beb820a00a6ec7166a61be8f257847d345e94ed () ()
-              deconstruction {
-                prove ∧ binaryOperation ×ℚ = baseSet ×ℚ ℚ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (×ℚ, ℚ) 0.0.2.0.0.0 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
-                prove = ℚ baseSet ×ℚ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet ×ℚ, ℚ) 0.0.2.0.0.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
-              }
+              prove ∧ ∧ ∧ function ⍳_ℚ functionFrom ⍳_ℚ ℤ ℚ injectiveFunction ⍳_ℚ ∀ a → ∈ $0 ℤ = apply ⍳_ℚ $0 equivalenceClass orderedPair $0 apply ⍳_ℤ 1ℕ ~_ℚ f3211c65b173ad3cc352dcd5368af2a74c6d00cb8974ebdc0b831d35f7a31376 () ()
+              prove ∧ ∧ function ⍳_ℚ functionFrom ⍳_ℚ ℤ ℚ injectiveFunction ⍳_ℚ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ ∧ function ⍳_ℚ functionFrom ⍳_ℚ ℤ ℚ injectiveFunction ⍳_ℚ, ∀ a → ∈ $0 ℤ = apply ⍳_ℚ $0 equivalenceClass orderedPair $0 apply ⍳_ℤ 1ℕ ~_ℚ) () 0.0.2.0.1.0
+              prove ∧ function ⍳_ℚ functionFrom ⍳_ℚ ℤ ℚ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ function ⍳_ℚ functionFrom ⍳_ℚ ℤ ℚ, injectiveFunction ⍳_ℚ) () 0.0.2.0.1.1
             }
           }
-          prove ∈ $0 baseSet ×ℚ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ $0 $$0) (ℚ, baseSet ×ℚ) 0.0.2.0.0 0.0a
-        }
-        substituted {
           composed {
             asserted {
               inferenceExtraction {
-                prove ∧ ∧ ∧ function ⍳_ℚ functionFrom ⍳_ℚ ℤ ℚ injectiveFunction ⍳_ℚ ∀ a → ∈ $0 ℤ = apply ⍳_ℚ $0 equivalenceClass orderedPair $0 apply ⍳_ℤ 1ℕ ~_ℚ f3211c65b173ad3cc352dcd5368af2a74c6d00cb8974ebdc0b831d35f7a31376 () ()
-                prove ∧ ∧ function ⍳_ℚ functionFrom ⍳_ℚ ℤ ℚ injectiveFunction ⍳_ℚ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ ∧ function ⍳_ℚ functionFrom ⍳_ℚ ℤ ℚ injectiveFunction ⍳_ℚ, ∀ a → ∈ $0 ℤ = apply ⍳_ℚ $0 equivalenceClass orderedPair $0 apply ⍳_ℤ 1ℕ ~_ℚ) () 0.0.2.0.2.0
-                prove ∧ function ⍳_ℚ functionFrom ⍳_ℚ ℤ ℚ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ function ⍳_ℚ functionFrom ⍳_ℚ ℤ ℚ, injectiveFunction ⍳_ℚ) () 0.0.2.0.2.1
+                prove ∧ ∧ ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ injectiveFunction ⍳_ℤ ∀ n → ∈ $0 ℕ = apply ⍳_ℤ $0 equivalenceClass orderedPair $0 0ℕ ~_ℤ 679687fe62398f602d2928419898f0ea5fc7a1d945121cb455ca1e356a99ef8a () ()
+                prove ∧ ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ injectiveFunction ⍳_ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ injectiveFunction ⍳_ℤ, ∀ n → ∈ $0 ℕ = apply ⍳_ℤ $0 equivalenceClass orderedPair $0 0ℕ ~_ℤ) () 0.0.2.0.2.0
+                prove ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ, injectiveFunction ⍳_ℤ) () 0.0.2.0.2.1
               }
             }
-            composed {
-              asserted {
-                inferenceExtraction {
-                  prove ∧ ∧ ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ injectiveFunction ⍳_ℤ ∀ n → ∈ $0 ℕ = apply ⍳_ℤ $0 equivalenceClass orderedPair $0 0ℕ ~_ℤ 679687fe62398f602d2928419898f0ea5fc7a1d945121cb455ca1e356a99ef8a () ()
-                  prove ∧ ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ injectiveFunction ⍳_ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ injectiveFunction ⍳_ℤ, ∀ n → ∈ $0 ℕ = apply ⍳_ℤ $0 equivalenceClass orderedPair $0 0ℕ ~_ℤ) () 0.0.2.0.3.0
-                  prove ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ, injectiveFunction ⍳_ℤ) () 0.0.2.0.3.1
-                }
-              }
-              asserted {
-                inferenceExtraction {
-                  prove ∈ 1ℕ ℕ 39ef0412c9ccbdc46255baaa2cfcea99be39e4227b3bcaa662c767e76316d7ff () ()
-                }
-              }
+            asserted {
               inferenceExtraction {
-                prove ∈ apply ⍳_ℤ 1ℕ ℤ 5565cf3b6aaa18ace381f021cc46cc1327bf2c32e1dbcb5e70e2725f02d78e43 () (⍳_ℤ, ℕ, ℤ, 1ℕ) 0.0.2.0.3 0.0.2.0.4
+                prove ∈ 1ℕ ℕ 39ef0412c9ccbdc46255baaa2cfcea99be39e4227b3bcaa662c767e76316d7ff () ()
               }
             }
             inferenceExtraction {
-              prove ∈ apply ⍳_ℚ apply ⍳_ℤ 1ℕ ℚ 5565cf3b6aaa18ace381f021cc46cc1327bf2c32e1dbcb5e70e2725f02d78e43 () (⍳_ℚ, ℤ, ℚ, apply ⍳_ℤ 1ℕ) 0.0.2.0.2 0.0.2.0.5
+              prove ∈ apply ⍳_ℤ 1ℕ ℤ 5565cf3b6aaa18ace381f021cc46cc1327bf2c32e1dbcb5e70e2725f02d78e43 () (⍳_ℤ, ℕ, ℤ, 1ℕ) 0.0.2.0.2 0.0.2.0.3
             }
           }
-          asserted {
-            inferenceExtraction {
-              prove ∧ ∧ binaryOperation ×ℚ binaryOperationOn ×ℚ ℚ ∀ a → ∈ $0 ℤ ∀ b → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ ∀ c → ∈ $0 ℤ ∀ d → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ = apply ×ℚ orderedPair equivalenceClass orderedPair $$$$0 $$$0 ~_ℚ equivalenceClass orderedPair $$0 $0 ~_ℚ equivalenceClass orderedPair apply ×ℤ orderedPair $$$$0 $$0 apply ×ℤ orderedPair $$$0 $0 ~_ℚ a88751fd3ae7ff1f4a70b5c12beb820a00a6ec7166a61be8f257847d345e94ed () ()
-              deconstruction {
-                prove ∧ binaryOperation ×ℚ = baseSet ×ℚ ℚ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (×ℚ, ℚ) 0.0.2.0.7.0 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
-                prove = ℚ baseSet ×ℚ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet ×ℚ, ℚ) 0.0.2.0.7.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
-              }
-            }
+          inferenceExtraction {
+            prove ∈ apply ⍳_ℚ apply ⍳_ℤ 1ℕ ℚ 5565cf3b6aaa18ace381f021cc46cc1327bf2c32e1dbcb5e70e2725f02d78e43 () (⍳_ℚ, ℤ, ℚ, apply ⍳_ℤ 1ℕ) 0.0.2.0.1 0.0.2.0.4
           }
-          prove ∈ apply ⍳_ℚ apply ⍳_ℤ 1ℕ baseSet ×ℚ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ apply ⍳_ℚ apply ⍳_ℤ 1ℕ $$0) (ℚ, baseSet ×ℚ) 0.0.2.0.7 0.0.2.0.6
         }
+        known ∈ $0 ℚ
         inferenceExtraction {
           prove commutativeBinaryOperation ×ℚ 84d34d30618e869c03d27050117173447358c00c190f4a70360f6e9b7ca61bc3 () ()
+          rearrangement {
+            prove ∧ ∧ binaryOperation ×ℚ binaryOperationOn ×ℚ ℚ commutativeBinaryOperation ×ℚ 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∧ binaryOperation ×ℚ binaryOperationOn ×ℚ ℚ, commutativeBinaryOperation ×ℚ) () 0.0.2.0.0 0.0.2.0.6.0
+          }
           deconstruction {
-            prove ∧ binaryOperation ×ℚ ∀ a → ∈ $0 baseSet ×ℚ ∀ b → ∈ $0 baseSet ×ℚ = apply ×ℚ orderedPair $$0 $0 apply ×ℚ orderedPair $0 $$0 782bf7dfb5726a3972e07a38cf2218d635c499552a812ce9cf87cdf23696b312 () (×ℚ) 0.0.2.0.9.0
-            prove → ∈ $0 baseSet ×ℚ ∀ b → ∈ $0 baseSet ×ℚ = apply ×ℚ orderedPair $$0 $0 apply ×ℚ orderedPair $0 $$0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$0 baseSet ×ℚ ∀ b → ∈ $0 baseSet ×ℚ = apply ×ℚ orderedPair $$$0 $0 apply ×ℚ orderedPair $0 $$$0) ($0) 0.0.2.0.9.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
-            prove ∀ b → ∈ $0 baseSet ×ℚ = apply ×ℚ orderedPair $$0 $0 apply ×ℚ orderedPair $0 $$0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $0 baseSet ×ℚ, ∀ b → ∈ $0 baseSet ×ℚ = apply ×ℚ orderedPair $$0 $0 apply ×ℚ orderedPair $0 $$0) () 0.0.2.0.9.1.1 0.0.2.0.1
-            prove → ∈ apply ⍳_ℚ apply ⍳_ℤ 1ℕ baseSet ×ℚ = apply ×ℚ orderedPair $0 apply ⍳_ℚ apply ⍳_ℤ 1ℕ apply ×ℚ orderedPair apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$0 baseSet ×ℚ = apply ×ℚ orderedPair $0 $$0 apply ×ℚ orderedPair $$0 $0) (apply ⍳_ℚ apply ⍳_ℤ 1ℕ) 0.0.2.0.9.1.2
-            prove = apply ×ℚ orderedPair $0 apply ⍳_ℚ apply ⍳_ℤ 1ℕ apply ×ℚ orderedPair apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ apply ⍳_ℚ apply ⍳_ℤ 1ℕ baseSet ×ℚ, = apply ×ℚ orderedPair $0 apply ⍳_ℚ apply ⍳_ℤ 1ℕ apply ×ℚ orderedPair apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0) () 0.0.2.0.9.1.3 0.0.2.0.8
+            prove ∀ a → ∈ $0 ℚ ∀ b → ∈ $0 ℚ = apply ×ℚ orderedPair $$0 $0 apply ×ℚ orderedPair $0 $$0 b329ecbbaac80c1d30fb9fea43081a8c2a9c69bab08772c84678aa7e3a14e14b () (×ℚ, ℚ) 0.0.2.0.6.1
+            prove → ∈ apply ⍳_ℚ apply ⍳_ℤ 1ℕ ℚ ∀ b → ∈ $0 ℚ = apply ×ℚ orderedPair apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 apply ×ℚ orderedPair $0 apply ⍳_ℚ apply ⍳_ℤ 1ℕ b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$0 ℚ ∀ b → ∈ $0 ℚ = apply ×ℚ orderedPair $$$0 $0 apply ×ℚ orderedPair $0 $$$0) (apply ⍳_ℚ apply ⍳_ℤ 1ℕ) 0.0.2.0.6.2.0
+            prove ∀ b → ∈ $0 ℚ = apply ×ℚ orderedPair apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 apply ×ℚ orderedPair $0 apply ⍳_ℚ apply ⍳_ℤ 1ℕ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ apply ⍳_ℚ apply ⍳_ℤ 1ℕ ℚ, ∀ b → ∈ $0 ℚ = apply ×ℚ orderedPair apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 apply ×ℚ orderedPair $0 apply ⍳_ℚ apply ⍳_ℤ 1ℕ) () 0.0.2.0.6.2.1 0.0.2.0.5
+            prove → ∈ $0 ℚ = apply ×ℚ orderedPair apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 apply ×ℚ orderedPair $0 apply ⍳_ℚ apply ⍳_ℤ 1ℕ b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$0 ℚ = apply ×ℚ orderedPair apply ⍳_ℚ apply ⍳_ℤ 1ℕ $$0 apply ×ℚ orderedPair $$0 apply ⍳_ℚ apply ⍳_ℤ 1ℕ) ($0) 0.0.2.0.6.2.2
+            prove = apply ×ℚ orderedPair apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 apply ×ℚ orderedPair $0 apply ⍳_ℚ apply ⍳_ℤ 1ℕ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $0 ℚ, = apply ×ℚ orderedPair apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 apply ×ℚ orderedPair $0 apply ⍳_ℚ apply ⍳_ℤ 1ℕ) () 0.0.2.0.6.2.3 0.0a
+            prove = apply ×ℚ orderedPair $0 apply ⍳_ℚ apply ⍳_ℤ 1ℕ apply ×ℚ orderedPair apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (apply ×ℚ orderedPair apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0, apply ×ℚ orderedPair $0 apply ⍳_ℚ apply ⍳_ℤ 1ℕ) 0.0.2.0.6.2.4
           }
         }
       }
@@ -163,72 +149,44 @@ take a {
   }
 }
 inferenceWithPremiseDerivations {
-  combined {
-    asserted {
-      inferenceExtraction {
-        prove ∧ ∧ binaryOperation ×ℚ binaryOperationOn ×ℚ ℚ ∀ a → ∈ $0 ℤ ∀ b → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ ∀ c → ∈ $0 ℤ ∀ d → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ = apply ×ℚ orderedPair equivalenceClass orderedPair $$$$0 $$$0 ~_ℚ equivalenceClass orderedPair $$0 $0 ~_ℚ equivalenceClass orderedPair apply ×ℤ orderedPair $$$$0 $$0 apply ×ℤ orderedPair $$$0 $0 ~_ℚ a88751fd3ae7ff1f4a70b5c12beb820a00a6ec7166a61be8f257847d345e94ed () ()
-        prove ∧ binaryOperation ×ℚ binaryOperationOn ×ℚ ℚ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ binaryOperation ×ℚ binaryOperationOn ×ℚ ℚ, ∀ a → ∈ $0 ℤ ∀ b → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ ∀ c → ∈ $0 ℤ ∀ d → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ = apply ×ℚ orderedPair equivalenceClass orderedPair $$$$0 $$$0 ~_ℚ equivalenceClass orderedPair $$0 $0 ~_ℚ equivalenceClass orderedPair apply ×ℤ orderedPair $$$$0 $$0 apply ×ℤ orderedPair $$$0 $0 ~_ℚ) () 1.0.0
-        prove binaryOperation ×ℚ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (binaryOperation ×ℚ, binaryOperationOn ×ℚ ℚ) () 1.0.1
-      }
+  asserted {
+    inferenceExtraction {
+      prove ∧ ∧ binaryOperation ×ℚ binaryOperationOn ×ℚ ℚ ∀ a → ∈ $0 ℤ ∀ b → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ ∀ c → ∈ $0 ℤ ∀ d → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ = apply ×ℚ orderedPair equivalenceClass orderedPair $$$$0 $$$0 ~_ℚ equivalenceClass orderedPair $$0 $0 ~_ℚ equivalenceClass orderedPair apply ×ℤ orderedPair $$$$0 $$0 apply ×ℤ orderedPair $$$0 $0 ~_ℚ a88751fd3ae7ff1f4a70b5c12beb820a00a6ec7166a61be8f257847d345e94ed () ()
+      prove ∧ binaryOperation ×ℚ binaryOperationOn ×ℚ ℚ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ binaryOperation ×ℚ binaryOperationOn ×ℚ ℚ, ∀ a → ∈ $0 ℤ ∀ b → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ ∀ c → ∈ $0 ℤ ∀ d → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ = apply ×ℚ orderedPair equivalenceClass orderedPair $$$$0 $$$0 ~_ℚ equivalenceClass orderedPair $$0 $0 ~_ℚ equivalenceClass orderedPair apply ×ℤ orderedPair $$$$0 $$0 apply ×ℤ orderedPair $$$0 $0 ~_ℚ) () 1.0.0
     }
-    combined {
-      substituted {
-        composed {
-          asserted {
-            inferenceExtraction {
-              prove ∧ ∧ ∧ function ⍳_ℚ functionFrom ⍳_ℚ ℤ ℚ injectiveFunction ⍳_ℚ ∀ a → ∈ $0 ℤ = apply ⍳_ℚ $0 equivalenceClass orderedPair $0 apply ⍳_ℤ 1ℕ ~_ℚ f3211c65b173ad3cc352dcd5368af2a74c6d00cb8974ebdc0b831d35f7a31376 () ()
-              prove ∧ ∧ function ⍳_ℚ functionFrom ⍳_ℚ ℤ ℚ injectiveFunction ⍳_ℚ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ ∧ function ⍳_ℚ functionFrom ⍳_ℚ ℤ ℚ injectiveFunction ⍳_ℚ, ∀ a → ∈ $0 ℤ = apply ⍳_ℚ $0 equivalenceClass orderedPair $0 apply ⍳_ℤ 1ℕ ~_ℚ) () 1.1.0
-              prove ∧ function ⍳_ℚ functionFrom ⍳_ℚ ℤ ℚ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ function ⍳_ℚ functionFrom ⍳_ℚ ℤ ℚ, injectiveFunction ⍳_ℚ) () 1.1.1
-            }
-          }
-          composed {
-            asserted {
-              inferenceExtraction {
-                prove ∧ ∧ ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ injectiveFunction ⍳_ℤ ∀ n → ∈ $0 ℕ = apply ⍳_ℤ $0 equivalenceClass orderedPair $0 0ℕ ~_ℤ 679687fe62398f602d2928419898f0ea5fc7a1d945121cb455ca1e356a99ef8a () ()
-                prove ∧ ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ injectiveFunction ⍳_ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ injectiveFunction ⍳_ℤ, ∀ n → ∈ $0 ℕ = apply ⍳_ℤ $0 equivalenceClass orderedPair $0 0ℕ ~_ℤ) () 1.2.0
-                prove ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ, injectiveFunction ⍳_ℤ) () 1.2.1
-              }
-            }
-            asserted {
-              inferenceExtraction {
-                prove ∈ 1ℕ ℕ 39ef0412c9ccbdc46255baaa2cfcea99be39e4227b3bcaa662c767e76316d7ff () ()
-              }
-            }
-            inferenceExtraction {
-              prove ∈ apply ⍳_ℤ 1ℕ ℤ 5565cf3b6aaa18ace381f021cc46cc1327bf2c32e1dbcb5e70e2725f02d78e43 () (⍳_ℤ, ℕ, ℤ, 1ℕ) 1.2 1.3
-            }
-          }
-          inferenceExtraction {
-            prove ∈ apply ⍳_ℚ apply ⍳_ℤ 1ℕ ℚ 5565cf3b6aaa18ace381f021cc46cc1327bf2c32e1dbcb5e70e2725f02d78e43 () (⍳_ℚ, ℤ, ℚ, apply ⍳_ℤ 1ℕ) 1.1 1.4
-          }
-        }
-        asserted {
-          inferenceExtraction {
-            prove ∧ ∧ binaryOperation ×ℚ binaryOperationOn ×ℚ ℚ ∀ a → ∈ $0 ℤ ∀ b → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ ∀ c → ∈ $0 ℤ ∀ d → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ = apply ×ℚ orderedPair equivalenceClass orderedPair $$$$0 $$$0 ~_ℚ equivalenceClass orderedPair $$0 $0 ~_ℚ equivalenceClass orderedPair apply ×ℤ orderedPair $$$$0 $$0 apply ×ℤ orderedPair $$$0 $0 ~_ℚ a88751fd3ae7ff1f4a70b5c12beb820a00a6ec7166a61be8f257847d345e94ed () ()
-            deconstruction {
-              prove ∧ binaryOperation ×ℚ = baseSet ×ℚ ℚ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (×ℚ, ℚ) 1.6.0 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
-              prove = ℚ baseSet ×ℚ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet ×ℚ, ℚ) 1.6.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
-            }
-          }
-        }
-        prove ∈ apply ⍳_ℚ apply ⍳_ℤ 1ℕ baseSet ×ℚ 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0) (ℚ, baseSet ×ℚ) 1.6 1.5
-      }
-      substituted {
-        known ∀ a → ∈ $0 ℚ ∧ = apply ×ℚ orderedPair $0 apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 = apply ×ℚ orderedPair apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 $0
-        asserted {
-          inferenceExtraction {
-            prove ∧ ∧ binaryOperation ×ℚ binaryOperationOn ×ℚ ℚ ∀ a → ∈ $0 ℤ ∀ b → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ ∀ c → ∈ $0 ℤ ∀ d → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ = apply ×ℚ orderedPair equivalenceClass orderedPair $$$$0 $$$0 ~_ℚ equivalenceClass orderedPair $$0 $0 ~_ℚ equivalenceClass orderedPair apply ×ℤ orderedPair $$$$0 $$0 apply ×ℤ orderedPair $$$0 $0 ~_ℚ a88751fd3ae7ff1f4a70b5c12beb820a00a6ec7166a61be8f257847d345e94ed () ()
-            deconstruction {
-              prove ∧ binaryOperation ×ℚ = baseSet ×ℚ ℚ f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (×ℚ, ℚ) 1.8.0 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
-              prove = ℚ baseSet ×ℚ da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet ×ℚ, ℚ) 1.8.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
-            }
-          }
-        }
-        prove ∀ a → ∈ $0 baseSet ×ℚ ∧ = apply ×ℚ orderedPair $0 apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 = apply ×ℚ orderedPair apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 $0 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∀ a → ∈ $0 $$0 ∧ = apply ×ℚ orderedPair $0 apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 = apply ×ℚ orderedPair apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 $0) (ℚ, baseSet ×ℚ) 1.6 0
-      }
-      prove ∧ ∈ apply ⍳_ℚ apply ⍳_ℤ 1ℕ baseSet ×ℚ ∀ a → ∈ $0 baseSet ×ℚ ∧ = apply ×ℚ orderedPair $0 apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 = apply ×ℚ orderedPair apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 $0 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∈ apply ⍳_ℚ apply ⍳_ℤ 1ℕ baseSet ×ℚ, ∀ a → ∈ $0 baseSet ×ℚ ∧ = apply ×ℚ orderedPair $0 apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 = apply ×ℚ orderedPair apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 $0) () 1.7 1.8
-    }
-    prove ∧ binaryOperation ×ℚ ∧ ∈ apply ⍳_ℚ apply ⍳_ℤ 1ℕ baseSet ×ℚ ∀ a → ∈ $0 baseSet ×ℚ ∧ = apply ×ℚ orderedPair $0 apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 = apply ×ℚ orderedPair apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 $0 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (binaryOperation ×ℚ, ∧ ∈ apply ⍳_ℚ apply ⍳_ℤ 1ℕ baseSet ×ℚ ∀ a → ∈ $0 baseSet ×ℚ ∧ = apply ×ℚ orderedPair $0 apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 = apply ×ℚ orderedPair apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 $0) () 1.0 1.9
   }
-  prove identityBinaryOperation apply ⍳_ℚ apply ⍳_ℤ 1ℕ ×ℚ 23b9075e363ada7bcda1e0c41cc95fc195a8958f52ce49caa9e7056e5b28bf9b () (apply ⍳_ℚ apply ⍳_ℤ 1ℕ, ×ℚ) 1.10
+  combined {
+    composed {
+      asserted {
+        inferenceExtraction {
+          prove ∧ ∧ ∧ function ⍳_ℚ functionFrom ⍳_ℚ ℤ ℚ injectiveFunction ⍳_ℚ ∀ a → ∈ $0 ℤ = apply ⍳_ℚ $0 equivalenceClass orderedPair $0 apply ⍳_ℤ 1ℕ ~_ℚ f3211c65b173ad3cc352dcd5368af2a74c6d00cb8974ebdc0b831d35f7a31376 () ()
+          prove ∧ ∧ function ⍳_ℚ functionFrom ⍳_ℚ ℤ ℚ injectiveFunction ⍳_ℚ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ ∧ function ⍳_ℚ functionFrom ⍳_ℚ ℤ ℚ injectiveFunction ⍳_ℚ, ∀ a → ∈ $0 ℤ = apply ⍳_ℚ $0 equivalenceClass orderedPair $0 apply ⍳_ℤ 1ℕ ~_ℚ) () 1.1.0
+          prove ∧ function ⍳_ℚ functionFrom ⍳_ℚ ℤ ℚ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ function ⍳_ℚ functionFrom ⍳_ℚ ℤ ℚ, injectiveFunction ⍳_ℚ) () 1.1.1
+        }
+      }
+      composed {
+        asserted {
+          inferenceExtraction {
+            prove ∧ ∧ ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ injectiveFunction ⍳_ℤ ∀ n → ∈ $0 ℕ = apply ⍳_ℤ $0 equivalenceClass orderedPair $0 0ℕ ~_ℤ 679687fe62398f602d2928419898f0ea5fc7a1d945121cb455ca1e356a99ef8a () ()
+            prove ∧ ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ injectiveFunction ⍳_ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ injectiveFunction ⍳_ℤ, ∀ n → ∈ $0 ℕ = apply ⍳_ℤ $0 equivalenceClass orderedPair $0 0ℕ ~_ℤ) () 1.2.0
+            prove ∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ function ⍳_ℤ functionFrom ⍳_ℤ ℕ ℤ, injectiveFunction ⍳_ℤ) () 1.2.1
+          }
+        }
+        asserted {
+          inferenceExtraction {
+            prove ∈ 1ℕ ℕ 39ef0412c9ccbdc46255baaa2cfcea99be39e4227b3bcaa662c767e76316d7ff () ()
+          }
+        }
+        inferenceExtraction {
+          prove ∈ apply ⍳_ℤ 1ℕ ℤ 5565cf3b6aaa18ace381f021cc46cc1327bf2c32e1dbcb5e70e2725f02d78e43 () (⍳_ℤ, ℕ, ℤ, 1ℕ) 1.2 1.3
+        }
+      }
+      inferenceExtraction {
+        prove ∈ apply ⍳_ℚ apply ⍳_ℤ 1ℕ ℚ 5565cf3b6aaa18ace381f021cc46cc1327bf2c32e1dbcb5e70e2725f02d78e43 () (⍳_ℚ, ℤ, ℚ, apply ⍳_ℤ 1ℕ) 1.1 1.4
+      }
+    }
+    known ∀ a → ∈ $0 ℚ ∧ = apply ×ℚ orderedPair $0 apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 = apply ×ℚ orderedPair apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 $0
+    prove ∧ ∈ apply ⍳_ℚ apply ⍳_ℤ 1ℕ ℚ ∀ a → ∈ $0 ℚ ∧ = apply ×ℚ orderedPair $0 apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 = apply ×ℚ orderedPair apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 $0 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∈ apply ⍳_ℚ apply ⍳_ℤ 1ℕ ℚ, ∀ a → ∈ $0 ℚ ∧ = apply ×ℚ orderedPair $0 apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 = apply ×ℚ orderedPair apply ⍳_ℚ apply ⍳_ℤ 1ℕ $0 $0) () 1.5 0
+  }
+  prove identityBinaryOperation apply ⍳_ℚ apply ⍳_ℤ 1ℕ ×ℚ 508e3b45d52b8de22e883eb0110293d49ed8532c12caadd4549098909036e298 () (apply ⍳_ℚ apply ⍳_ℤ 1ℕ, ×ℚ, ℚ) 1.0 1.6
 }

@@ -77,9 +77,9 @@ premise ∧ ∧ binaryOperation t0 associativeBinaryOperation t0 invertibleBinar
 conclusion cancellableBinaryOperation t0
 
 theorem Direct Invertibility Condition for Binary Operator
-termVariables(∘ 0 (infix-function), e 0)
-premise ∧ binaryOperation t0 identityBinaryOperation t1 t0
-premise ∀ a → ∈ $0 baseSet t0 ∃ b ∧ ∈ $0 baseSet t0 ∧ = apply t0 orderedPair $$0 $0 t1 = apply t0 orderedPair $0 $$0 t1
+termVariables(∘ 0 (infix-function), A 0, e 0)
+premise ∧ ∧ binaryOperation t0 binaryOperationOn t0 t1 identityBinaryOperation t2 t0
+premise ∀ a → ∈ $0 t1 ∃ b ∧ ∈ $0 t1 ∧ = apply t0 orderedPair $$0 $0 t2 = apply t0 orderedPair $0 $$0 t2
 conclusion invertibleBinaryOperation t0
 
 theorem Relationship Between Inverting Operation and Inverse Operation

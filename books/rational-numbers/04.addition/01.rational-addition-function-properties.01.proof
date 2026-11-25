@@ -822,7 +822,7 @@ let f = $0 functionMap4 a b c d ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ ℤ di
       }
     }
   }
-  target ∧ binaryOperation +ℚ binaryOperationOn +ℚ ℚ
+  prove ∧ binaryOperation +ℚ binaryOperationOn +ℚ ℚ b294390d58562fae32101103f071d7839cdcc0eddec1051e9bd35faa63b20165 () (+ℚ, ℚ) 0.4 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
   take a {
     assume ∈ $0 ℤ {
       take b {

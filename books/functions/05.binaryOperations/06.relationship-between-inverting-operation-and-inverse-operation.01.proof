@@ -9,18 +9,18 @@ take a {
           prove ∃! e identityBinaryOperation $0 t0 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∃! e identityBinaryOperation $0 t0, ∀ e → identityBinaryOperation $0 t0 ∀ a → ∈ $0 t3 ∧ = apply t0 orderedPair $0 apply t2 $0 $$0 = apply t0 orderedPair apply t2 $0 $0 $$0) () 0.0.0.0.0.2
         }
         let e identityBinaryOperation $0 t0 c01064f3c40cf0c57562a46738008cfc111791cbb62645d70fcc9a9ae81f4e3f (identityBinaryOperation $$$0 t0, = apply t1 orderedPair $$0 $0 apply t0 orderedPair $$0 apply t2 $0) () 0.0.0.0.0 {
-          elided 345c4cc06a243c34dd850701b46187e93c3ef779c7eb8c97e2948a77b2164af8 {
-            elided 345c4cc06a243c34dd850701b46187e93c3ef779c7eb8c97e2948a77b2164af8 {
-              inferenceExtraction {
-                prove ∧ binaryOperation t0 = baseSet t0 t3 f339f65a27880a4720090590b1617dce820b6d04c53ec5a1f3f279169fec2943 () (t0, t3) p0 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
-                prove = t3 baseSet t0 da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (baseSet t0, t3) 0.0.0.0.1.0.0.0.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+          elided 63089102e7edfe4937c28c8c523c49a44c870648502361305496c8072279be55 {
+            inferenceWithPremiseDerivations {
+              combined {
+                known ∧ binaryOperation t0 binaryOperationOn t0 t3
+                known identityBinaryOperation $0 t0
+                prove ∧ ∧ binaryOperation t0 binaryOperationOn t0 t3 identityBinaryOperation $0 t0 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∧ binaryOperation t0 binaryOperationOn t0 t3, identityBinaryOperation $0 t0) () p0 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.0.0.0.1a
               }
-              prove ∈ $$$0 baseSet t0 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ $$$0 $$$$0) (t3, baseSet t0) 0.0.0.0.1.0.0.0 0.0a
               inferenceExtraction {
-                prove ∧ binaryOperation t0 ∧ ∈ $0 baseSet t0 ∀ a → ∈ $0 baseSet t0 ∧ = apply t0 orderedPair $0 $$0 $0 = apply t0 orderedPair $$0 $0 $0 345c4cc06a243c34dd850701b46187e93c3ef779c7eb8c97e2948a77b2164af8 () ($0, t0) 0.0.0.0.1a
-                prove → ∈ $$$0 baseSet t0 ∧ = apply t0 orderedPair $$$0 $0 $$$0 = apply t0 orderedPair $0 $$$0 $$$0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$0 baseSet t0 ∧ = apply t0 orderedPair $$$$0 $0 $$$$0 = apply t0 orderedPair $0 $$$$0 $$$$0) ($$$0) 0.0.0.0.1.0.0.2.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
-                prove ∧ = apply t0 orderedPair $$$0 $0 $$$0 = apply t0 orderedPair $0 $$$0 $$$0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $$$0 baseSet t0, ∧ = apply t0 orderedPair $$$0 $0 $$$0 = apply t0 orderedPair $0 $$$0 $$$0) () 0.0.0.0.1.0.0.2.1 0.0.0.0.1.0.0.1
-                prove = $$$0 apply t0 orderedPair $$$0 $0 da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (apply t0 orderedPair $$$0 $0, $$$0) 0.0.0.0.1.0.0.2.2 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                prove ∧ ∈ $0 t3 ∀ a → ∈ $0 t3 ∧ = apply t0 orderedPair $0 $$0 $0 = apply t0 orderedPair $$0 $0 $0 63089102e7edfe4937c28c8c523c49a44c870648502361305496c8072279be55 () ($0, t0, t3) 0.0.0.0.1.0.0.0
+                prove → ∈ $$$0 t3 ∧ = apply t0 orderedPair $$$0 $0 $$$0 = apply t0 orderedPair $0 $$$0 $$$0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$0 t3 ∧ = apply t0 orderedPair $$$$0 $0 $$$$0 = apply t0 orderedPair $0 $$$$0 $$$$0) ($$$0) 0.0.0.0.1.0.0.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                prove ∧ = apply t0 orderedPair $$$0 $0 $$$0 = apply t0 orderedPair $0 $$$0 $$$0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $$$0 t3, ∧ = apply t0 orderedPair $$$0 $0 $$$0 = apply t0 orderedPair $0 $$$0 $$$0) () 0.0.0.0.1.0.0.1.1 0.0a
+                prove = $$$0 apply t0 orderedPair $$$0 $0 da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (apply t0 orderedPair $$$0 $0, $$$0) 0.0.0.0.1.0.0.1.2 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
               }
             }
             prove = apply t1 orderedPair $$$0 $$0 apply t1 orderedPair apply t0 orderedPair $$$0 $0 $$0 b3cf65da10b2d31bf0e17308e57437ad84e56e1c8aa7bf0e452b4577173e2f54 () ($$$0, apply t0 orderedPair $$$0 $0, apply t1 orderedPair $$$$0 $$0) 0.0.0.0.1.0.0
