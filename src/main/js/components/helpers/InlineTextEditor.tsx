@@ -6,6 +6,8 @@ import Form from "react-bootstrap/Form";
 export interface InlineTextEditorProps {
   text: string,
   callback: (newName: string) => Promise<void>
+  // Custom display for the text when not editing; defaults to the formatted text
+  children?: React.ReactNode
 }
 interface InlineTextEditorState {
   saving: boolean
@@ -102,7 +104,7 @@ export class InlineTextEditor extends React.Component<InlineTextEditorProps, Inl
     }
   };
   render() {
-    const {text} = this.props;
+    const {text, children} = this.props;
     const {editing, newText} = this.state;
     return editing ?
       <Form.Control type="text"
@@ -113,7 +115,7 @@ export class InlineTextEditor extends React.Component<InlineTextEditorProps, Inl
                     ref={(ref: any) => { this.input = ref }}
                     style={{display: "inline", padding: 0, height: "inherit", lineHeight: "inherit", fontSize: "inherit"}}/> :
       <ClickableText onFocus={() => this.setState({editing: true, newText: text})} tabIndex={0}>
-        {formatHtml(text)}
+        {children ?? formatHtml(text)}
       </ClickableText>;
   }
 }

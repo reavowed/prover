@@ -21,10 +21,10 @@ export function GeneralizationStep({step, additionalReferences, showConclusion}:
     <AddBoundVariableList variables={[step.variableName]}>
       <Step.Antecedent>
         <ProofLine path={step.path}>
-          Take any <HighlightableExpression expression={new FunctionParameter(0, 0)}
-                                            references={referencesForVariableAndConclusion}
-                                            wrapBoundVariable={name => <InlineTextEditor text={name} callback={updateBoundVariable}/>}
-          />.
+          Take any <InlineTextEditor text={step.variableName} callback={updateBoundVariable}>
+            <HighlightableExpression expression={new FunctionParameter(0, 0)}
+                                     references={referencesForVariableAndConclusion}/>
+          </InlineTextEditor>.
         </ProofLine>
       </Step.Antecedent>
       <Steps.Children steps={step.substeps}
