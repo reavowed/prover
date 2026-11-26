@@ -84,6 +84,12 @@ class BookService @Autowired() (implicit bookStateManager: BookStateManager) {
     }).map(_.map(_._2))
   }
 
+  /**
+    * Replaces the steps at stepPath, returning every step in the proof whose references changed - including those
+    * inside stepPath. Callers often send back only part of the replaced steps (e.g. [[replaceStep]] returns just the
+    * replacements), so steps elsewhere in the block whose references changed - typically later steps citing a step
+    * whose index shifted - must still be reported to the client, which does not recalculate references itself.
+    */
   def replaceSteps[F[_]: Traverse](bookKey: String, chapterKey: String, theoremKey: String, proofIndex: Int, stepPath: Seq[Int])(f: StepsWithContext => Try[F[Seq[Step]]]): Try[F[ProofUpdateProps[MultipleStepReplacementProps]]] = {
     modifyTheorem[FWithValue[F, MultipleStepReplacementProps]#Type](bookKey, chapterKey, theoremKey) { theoremWithContext =>
       ReplaceSteps[TryFWithValue[F, MultipleStepReplacementProps]#Type](theoremWithContext, proofIndex, stepPath) { stepsWithContext =>
@@ -105,7 +111,7 @@ class BookService @Autowired() (implicit bookStateManager: BookStateManager) {
           stepReplacementProps.endIndex,
           newStepsAfterReferenceUpdate),
         theoremUpdateProps.newInferences,
-        theoremUpdateProps.stepsWithReferenceChanges(proofIndex).filter(swc => !swc.path.startsWith(stepPath)))
+        theoremUpdateProps.stepsWithReferenceChanges(proofIndex))
     })
   }
 
