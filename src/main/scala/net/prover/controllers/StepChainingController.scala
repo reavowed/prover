@@ -9,6 +9,7 @@ import net.prover.model.proof.*
 import net.prover.model.*
 import net.prover.proving.FindInference
 import net.prover.proving.extraction.{Extraction, ExtractionApplier, ExtractionCalculator}
+import net.prover.proving.fromExistingStatement.SuggestExistingStatementsBase
 import net.prover.proving.structure.inferences.RelationExpansion
 import net.prover.proving.structure.statements.{BinaryConnective, BinaryJoiner, BinaryRelation}
 import net.prover.proving.suggestions.SuggestInferences
@@ -113,7 +114,7 @@ class StepChainingController @Autowired() (val bookService: BookService) extends
       for {
         premiseStatement <- Statement.parser.parseFromString(serializedPremiseStatement, "premise statement").recoverWithBadRequest
         premise <- stepWithContext.stepProvingContext.allPremises.find(_.statement == premiseStatement).orBadRequest(s"Could not find premise '$premiseStatement'")
-        baseSubstitutions <- premise.statement.calculateSubstitutions(premise.statement).orBadRequest(s"Somehow failed to calculate base substitutions for premise '${premise.statement}'")
+        baseSubstitutions = SuggestExistingStatementsBase.getBaseSubstitutions(stepWithContext.stepContext)
         result <- withRelation(stepWithContext.step.statement, getPremises(_, _, _, premise.statement, baseSubstitutions), getPremises(_, _, _, premise.statement, baseSubstitutions))
       } yield result
     ).toResponseEntity
@@ -234,7 +235,7 @@ class StepChainingController @Autowired() (val bookService: BookService) extends
               premiseStatement <- Statement.parser.parseFromString(serializedPremiseStatement, "premise").recoverWithBadRequest
               extraction <- ExtractionCalculator.getPremiseExtractions(premiseStatement).find(_.extractionDefinition.matches(stepDefinition.extractionDefinition)).orBadRequest("Could not find extraction with given inferences")
               premise <- stepWithContext.stepProvingContext.findPremise(premiseStatement).orBadRequest(s"Could not find premise $premiseStatement")
-              epc = ExpressionParsingContext.withDefinitions(extraction.variableDefinitions)
+              epc = implicitly[ExpressionParsingContext].addSimpleTermVariables(extraction.additionalVariableNames)
               substitutions <- stepDefinition.substitutions.parse(extraction.variableDefinitions)
               intendedConclusionOption <- getIntendedConclusion(epc, substitutions)
               intendedPremiseStatementsOption <- stepDefinition.parseIntendedPremiseStatements(epc)
