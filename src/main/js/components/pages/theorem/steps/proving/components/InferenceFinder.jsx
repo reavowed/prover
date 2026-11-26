@@ -126,7 +126,7 @@ export class InferenceFinder extends React.Component {
                                                  defaultConclusionStatement={selectedInference.inference.conclusion}
                                                  fetchPossiblePremises={(selectedConclusion) => this.props.fetchPossiblePremises(selectedInference.inference, selectedTarget.wrappingDefinitions, selectedConclusion.extractionDefinition)}
                                                  submit={this.submit}
-                                                 allowAutoSubmit={this.props.allowAutoSubmit}
+                                                 fetchAutoSubmitCandidate={this.props.fetchAutoSubmitCandidate && ((selectedConclusion) => this.props.fetchAutoSubmitCandidate(selectedInference.inference, selectedTarget.wrappingDefinitions, selectedConclusion.extractionDefinition))}
                                                  disabled={disabled}
                                                  boundVariableListsForPremises={[]}
                                                  boundVariableListsForSubstitutions={selectedTarget ? selectedTarget.additionalBoundVariables : []}/>}

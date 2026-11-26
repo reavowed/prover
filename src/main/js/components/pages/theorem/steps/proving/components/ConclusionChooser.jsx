@@ -83,6 +83,10 @@ export default class ConclusionChooser extends React.Component {
     this.onUpdate();
   }
 
+  componentWillUnmount() {
+    this.cancelPendingAutoSubmit();
+  }
+
   componentDidUpdate(prevProps, prevState, snapshot) {
     if (prevProps.possibleConclusions !== this.props.possibleConclusions) {
       this.setStatePromise({includeBareDuplicates: false}).then(() => this.onUpdate());
@@ -102,8 +106,21 @@ export default class ConclusionChooser extends React.Component {
     this.setSelectedConclusion(conclusionToSelect, conclusionIndexToSelect);
   }
 
+  // Any interaction with the form after selecting a conclusion means a pending auto-submit candidate may no longer
+  // reflect what the user wants, so it's discarded when it arrives
+  cancelPendingAutoSubmit = () => {
+    this.pendingAutoSubmitToken = null;
+  };
+
   setSelectedConclusion = (selectedConclusion, selectedConclusionIndex) => {
+    this.cancelPendingAutoSubmit();
     if (selectedConclusion) {
+      const autoSubmitToken = {};
+      this.pendingAutoSubmitToken = autoSubmitToken;
+      // Requested in parallel with the premises, as it may be slow - see handleAutoSubmitCandidate
+      const fetchAutoSubmitCandidate = this.props.fetchAutoSubmitCandidate ?
+        this.props.fetchAutoSubmitCandidate(selectedConclusion).catch(() => null) :
+        Promise.resolve(null);
       const fetchConclusionWithPremises = selectedConclusion.possiblePremises ?
         Promise.resolve(selectedConclusion) :
         this.props.fetchPossiblePremises(selectedConclusion);
@@ -111,15 +128,12 @@ export default class ConclusionChooser extends React.Component {
         const premiseStatements = selectedConclusion.possiblePremises.map(p => p.premise);
         const conclusionStatement = selectedConclusion.conclusion;
         const selectedSubstitutionValues = buildSubstitutionMap(selectedConclusion.variableDefinitions, () => "");
-        const autoSelectedPremises = this.props.allowAutoSubmit && this.findAutoSubmittablePremises(selectedConclusion, selectedSubstitutionValues);
-        const selectedPremises = autoSelectedPremises || selectedConclusion.possiblePremises.map(p => ["", null]);
+        const forcedPremises = this.props.fetchAutoSubmitCandidate && this.findForcedPremises(selectedConclusion, selectedSubstitutionValues);
+        const selectedPremises = forcedPremises || selectedConclusion.possiblePremises.map(p => ["", null]);
         return this.setStatePromise({selectedConclusion, selectedConclusionIndex, premiseStatements, conclusionStatement, selectedPremises, selectedSubstitutionValues})
-          .then(() => {
-            this.ref.current.scrollIntoView();
-            if (autoSelectedPremises) {
-              this.submit();
-            }
-          });
+          .then(() => this.ref.current.scrollIntoView())
+          .then(() => fetchAutoSubmitCandidate)
+          .then(candidate => this.handleAutoSubmitCandidate(candidate, autoSubmitToken));
       });
     } else {
       this.setStatePromise({selectedConclusion: null, selectedConclusionIndex: null, conclusionStatement: null, selectedPremises: [], selectedSubstitutionValues: {}})
@@ -127,13 +141,32 @@ export default class ConclusionChooser extends React.Component {
     }
   };
 
+  // The server only returns a candidate if it fully determines the substitutions and leaves no new targets, so it's
+  // safe to submit without oversight - as long as the user hasn't started changing things in the meantime
+  handleAutoSubmitCandidate = (candidate, autoSubmitToken) => {
+    if (!candidate || autoSubmitToken !== this.pendingAutoSubmitToken || this.props.disabled) return;
+    this.cancelPendingAutoSubmit();
+    const {selectedConclusion, selectedSubstitutionValues} = this.state;
+    const noPremises = selectedConclusion.possiblePremises.map(p => ["", null]);
+    const {premiseMatch} = candidate;
+    const possibleMatch = premiseMatch && _.get(selectedConclusion.possiblePremises, [premiseMatch.premiseIndex, "possibleMatches", premiseMatch.matchIndex]);
+    if (premiseMatch && !possibleMatch) return;
+    const selectedPremises = premiseMatch ?
+      replaceAtIndex(noPremises, premiseMatch.premiseIndex, [premiseMatch.matchIndex.toString(), possibleMatch.substitutions]) :
+      noPremises;
+    if (!this.areSubstitutionValuesSufficient(selectedConclusion, selectedPremises, selectedSubstitutionValues)) return;
+    return this.setStatePromise({selectedPremises}).then(this.submit);
+  };
+
   setSelectedPremise = (premiseIndex, matchIndex) => {
+    this.cancelPendingAutoSubmit();
     const selectedPremise = [matchIndex, matchIndex !== "" ? this.state.selectedConclusion.possiblePremises[premiseIndex].possibleMatches[parseInt(matchIndex)].substitutions : null];
     const selectedPremises = replaceAtIndex(this.state.selectedPremises, premiseIndex, selectedPremise);
     this.setState({selectedPremises});
   };
 
   setSelectedSubstitutionValue = (setter, value, callback) => {
+    this.cancelPendingAutoSubmit();
     let selectedSubstitutionValues = _.cloneDeep(this.state.selectedSubstitutionValues);
     setter(selectedSubstitutionValues, value);
     this.setState({selectedSubstitutionValues}, callback);
@@ -189,7 +222,8 @@ export default class ConclusionChooser extends React.Component {
   // Returns a premise selection that fully determines the substitutions without further input, if there is an
   // unambiguous one - either selecting no premises, or exactly one choice of a single premise match (choices that
   // lead to identical substitutions are treated as the same choice). Returns null otherwise.
-  findAutoSubmittablePremises = (selectedConclusion, selectedSubstitutionValues) => {
+  // This is only used to pre-fill the form - whether it's safe to submit is decided by the server.
+  findForcedPremises = (selectedConclusion, selectedSubstitutionValues) => {
     const noPremises = selectedConclusion.possiblePremises.map(p => ["", null]);
     if (this.areSubstitutionValuesSufficient(selectedConclusion, noPremises, selectedSubstitutionValues)) {
       return noPremises;
@@ -221,6 +255,7 @@ export default class ConclusionChooser extends React.Component {
       const callback = (newName) => {
         const newPremise = premiseStatements[premiseIndex].setBoundVariableName(newName, index, boundVariablePath);
         const newPremiseStatements = replaceAtIndex(premiseStatements, premiseIndex, newPremise);
+        this.cancelPendingAutoSubmit();
         return this.setStatePromise({premiseStatements: newPremiseStatements});
       };
       return <InlineTextEditor text={name} callback={callback} />;
@@ -228,6 +263,7 @@ export default class ConclusionChooser extends React.Component {
     const wrapConclusionBoundVariable = (name, index, boundVariablePath) => {
       const callback = (newName) => {
         const newConclusion = conclusionStatement.setBoundVariableName(newName, index, boundVariablePath);
+        this.cancelPendingAutoSubmit();
         return this.setStatePromise({conclusionStatement: newConclusion});
       };
       return <InlineTextEditor text={name} callback={callback} />;

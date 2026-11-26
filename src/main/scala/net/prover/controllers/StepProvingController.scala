@@ -4,13 +4,16 @@ import net.prover.controllers.models._
 import net.prover.model._
 import net.prover.model.proof._
 import net.prover.model.unwrapping.{GeneralizationUnwrapper, UnwrappedStatement}
-import net.prover.proving.extraction.{Extraction, ExtractionDefinition}
+import net.prover.entries.TypedStepWithContext
+import net.prover.proving.extraction.{Extraction, ExtractionDefinition, InferenceExtraction}
 import net.prover.proving.fromExistingStatement.{SuggestExistingStatementsForCurrentTarget, SuggestExistingStatementsForNewTarget}
 import net.prover.proving.suggestions.{InferenceFilter, SuggestInferencesForExistingTarget}
-import net.prover.proving.{FindInference, ProveCurrentTarget, ProveNewTarget}
+import net.prover.proving.{FindAutoSubmitCandidate, FindInference, ProveCurrentTarget, ProveNewTarget}
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation._
+
+import scala.util.Try
 
 @RestController
 @RequestMapping(Array("/books/{bookKey}/{chapterKey}/{theoremKey}/proofs/{proofIndex}/{stepPath}"))
@@ -41,10 +44,40 @@ class StepProvingController @Autowired() (implicit val bookService: BookService)
   ): ResponseEntity[_] = {
     bookService.findStep[Step.TargetStep](bookKey, chapterKey, theoremKey, proofIndex, stepPath).flatMap(implicit stepWithContext =>
       for {
-        possibleTarget <- UnwrappedStatement.getUnwrappedStatements(stepWithContext.step.statement).find(_.unwrappers.map(_.definitionSymbol) == targetUnwrappers.toSeq).orBadRequest(s"Could not find target with unwrappers ${targetUnwrappers.mkString(", ")}")
-        inferenceExtraction <- stepWithContext.provingContext.findInferenceExtraction(inferenceId, conclusionExtractionDefinition).orBadRequest(s"Could not find extraction")
+        (possibleTarget, inferenceExtraction) <- findTargetAndExtraction(inferenceId, targetUnwrappers, conclusionExtractionDefinition)
       } yield PossibleConclusionWithPremises.fromExtractionWithTarget(inferenceExtraction, possibleTarget.statement)(possibleTarget.unwrappers.enhanceStepProvingContext)
     ).toResponseEntity
+  }
+
+  /** Requested separately from possiblePremisesForCurrentTarget, as finding premise derivations may be slow. */
+  @GetMapping(value = Array("/autoSubmitCandidateForCurrentTarget"), produces = Array("application/json;charset=UTF-8"))
+  def getAutoSubmitCandidateForCurrentTarget(
+    @PathVariable("bookKey") bookKey: String,
+    @PathVariable("chapterKey") chapterKey: String,
+    @PathVariable("theoremKey") theoremKey: String,
+    @PathVariable("proofIndex") proofIndex: Int,
+    @PathVariable("stepPath") stepPath: PathData,
+    @RequestParam("inferenceId") inferenceId: String,
+    @RequestParam("targetUnwrappers") targetUnwrappers: Array[String],
+    @RequestParam("conclusionExtractionDefinition") conclusionExtractionDefinition: ExtractionDefinition.Serialized
+  ): ResponseEntity[_] = {
+    bookService.findStep[Step.TargetStep](bookKey, chapterKey, theoremKey, proofIndex, stepPath).flatMap(implicit stepWithContext =>
+      for {
+        (possibleTarget, inferenceExtraction) <- findTargetAndExtraction(inferenceId, targetUnwrappers, conclusionExtractionDefinition)
+      } yield FindAutoSubmitCandidate(inferenceExtraction, possibleTarget, stepWithContext.step.statement)
+    ).toResponseEntity
+  }
+
+  private def findTargetAndExtraction(
+    inferenceId: String,
+    targetUnwrappers: Array[String],
+    conclusionExtractionDefinition: ExtractionDefinition.Serialized)(
+    implicit stepWithContext: TypedStepWithContext[Step.TargetStep]
+  ): Try[(UnwrappedStatement, InferenceExtraction)] = {
+    for {
+      possibleTarget <- UnwrappedStatement.getUnwrappedStatements(stepWithContext.step.statement).find(_.unwrappers.map(_.definitionSymbol) == targetUnwrappers.toSeq).orBadRequest(s"Could not find target with unwrappers ${targetUnwrappers.mkString(", ")}")
+      inferenceExtraction <- stepWithContext.provingContext.findInferenceExtraction(inferenceId, conclusionExtractionDefinition).orBadRequest(s"Could not find extraction")
+    } yield (possibleTarget, inferenceExtraction)
   }
 
   @GetMapping(value = Array("/possibleInferencesForNewTarget"), produces = Array("application/json;charset=UTF-8"))

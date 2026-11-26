@@ -10,6 +10,16 @@ case class SuggestedSubstitutions(
   terms: Seq[Option[Term]],
   statementApplications: Seq[Seq[Statement]],
   termApplications: Seq[Seq[Term]])
+{
+  /** The substitutions the UI would submit for these suggestions without further input, if every variable is fixed.
+    * (The UI only treats a variable as fixed by an explicit value, not by its application suggestions.) */
+  def confirmTotality: Option[Substitutions] = {
+    for {
+      statementValues <- statements.traverseOption
+      termValues <- terms.traverseOption
+    } yield Substitutions(statementValues, termValues)
+  }
+}
 
 object SuggestedSubstitutions {
   def apply(variableDefinitions: VariableDefinitions, possibleSubstitutions: Substitutions.Possible)(implicit substitutionContext: SubstitutionContext): SuggestedSubstitutions = {
