@@ -52,6 +52,22 @@ object Step {
       super.specifyStepContext(outerContext.addAssumption(assumption))
     }
   }
+  /**
+    * A step that stands for a sequence of child steps, all living in the step's child context
+    * (`stepContext.forChild()`) with no extra bound variables or assumptions. Such a step can be unpacked by replacing it
+    * with those steps in its parent.
+    */
+  sealed trait Unpackable extends Step {
+    def unpackedSteps: Seq[Step]
+  }
+  /**
+    * An unpackable step that is displayed as a single elided step, summarised by its primary inference if it has one, or
+    * by its description otherwise.
+    */
+  sealed trait Elided extends Unpackable {
+    def primaryInference: Option[Inference.Summary]
+    def description: Option[String]
+  }
   sealed trait WithTopLevelStatement extends Step {
     def updateStatement(f: Statement => Try[Statement]): Try[Step]
   }
@@ -281,7 +297,9 @@ object Step {
     }
   }
 
-  case class ElidedStep(substeps: Seq[Step], highlightedInference: Option[Inference.Summary], description: Option[String]) extends Step.WithSubsteps {
+  case class ElidedStep(substeps: Seq[Step], highlightedInference: Option[Inference.Summary], description: Option[String]) extends Step.WithSubsteps with Step.Elided {
+    override def unpackedSteps: Seq[Step] = substeps
+    override def primaryInference: Option[Inference.Summary] = highlightedInference
     override def statement: Statement = substeps.last.statement
     override def replaceSubstepsInternal(newSubsteps: Seq[Step])(implicit stepProvingContext: StepProvingContext): Step = copy(substeps = newSubsteps)
     override def length: Int = substeps.map(_.length).sum
@@ -326,7 +344,8 @@ object Step {
     }
   }
 
-  case class SubproofStep(name: String, substeps: Seq[Step]) extends Step.WithSubsteps {
+  case class SubproofStep(name: String, substeps: Seq[Step]) extends Step.WithSubsteps with Step.Unpackable {
+    override def unpackedSteps: Seq[Step] = substeps
     override def statement: Statement = substeps.last.statement
     override def length: Int = substeps.map(_.length).sum
     override def replaceSubstepsInternal(newSubsteps: Seq[Step])(implicit stepProvingContext: StepProvingContext): Step = copy(substeps = newSubsteps)
@@ -348,8 +367,13 @@ object Step {
   case class ExistingStatementExtractionStep(
     premises: Seq[DerivedStatement],
     extraction: AppliedExtraction
-  ) extends Step.PremiseDerivation {
-    def primaryInference: Option[Inference.Summary] = DerivedStatement.primaryInferenceOfExtraction(premises, extraction)
+  ) extends Step.PremiseDerivation with Step.Elided {
+    override def primaryInference: Option[Inference.Summary] = DerivedStatement.primaryInferenceOfExtraction(premises, extraction)
+    override def description: Option[String] = Some("Extraction from previous step")
+    // The extraction is parsed in a further child context after the premises, so it stays wrapped in its own step
+    override def unpackedSteps: Seq[Step] = {
+      if (premises.nonEmpty) premises.flatMap(_.toProofSteps) :+ copy(premises = Nil) else extraction.toProofSteps
+    }
     override def statement: Statement = extraction.statement
     override def length: Int = extraction.length
     override def serializedLines: Seq[String] = {
@@ -392,8 +416,11 @@ object Step {
     }
   }
 
-  case class InferenceExtractionStep(inferenceExtraction: AppliedInferenceExtraction) extends Step.AssertionOrExtraction {
+  case class InferenceExtractionStep(inferenceExtraction: AppliedInferenceExtraction) extends Step.AssertionOrExtraction with Step.Elided {
     override def inference: Inference.Summary = inferenceExtraction.inference.summary
+    override def primaryInference: Option[Inference.Summary] = Some(inference)
+    override def description: Option[String] = None
+    override def unpackedSteps: Seq[Step] = inferenceExtraction.assertionStep +: inferenceExtraction.extraction.toProofSteps
     override def statement: Statement = inferenceExtraction.statement
     override def length: Int = inferenceExtraction.length
     override def serializedLines: Seq[String] = inferenceExtraction.serializedLines
@@ -417,8 +444,12 @@ object Step {
       assertionStep: AssertionOrExtraction)
     extends Step.Wrapped
       with Step.InferenceApplicationWithoutPremises
+      with Step.Elided
   {
     override def inference: Inference.Summary = assertionStep.inference
+    override def primaryInference: Option[Inference.Summary] = Some(inference)
+    override def description: Option[String] = None
+    override def unpackedSteps: Seq[Step] = substeps
     override def innerSteps: Seq[Step] = premiseSteps :+ assertionStep
     override protected def replaceSubstepsInternal(newSubsteps: Seq[Step])(implicit stepProvingContext: StepProvingContext): Step = {
       WrappedInferenceApplicationStep(newSubsteps)(stepProvingContext.provingContext)
@@ -446,8 +477,12 @@ object Step {
       premises: Seq[DerivedStatement],
       assertionStep: Step.InferenceApplicationWithoutPremises)
     extends Step.InferenceApplication
+      with Step.Elided
   {
     override def inference: Inference.Summary = assertionStep.inference
+    override def primaryInference: Option[Inference.Summary] = Some(inference)
+    override def description: Option[String] = None
+    override def unpackedSteps: Seq[Step] = premises.flatMap(_.toProofSteps) :+ assertionStep
     override def statement: Statement = assertionStep.statement
     override def length: Int = premises.map(_.length).sum + assertionStep.length
     override def serializedLines: Seq[String] = {
@@ -494,8 +529,13 @@ object Step {
   case class RewriteStep(
       premise: RewritePremise,
       substitutionStep: Step.AssertionStep)
-    extends Step
+    extends Step.Elided
   {
+    override def primaryInference: Option[Inference.Summary] = {
+      Some(premise.primaryInference(Some(substitutionStep)).getOrElse(substitutionStep.inference))
+    }
+    override def description: Option[String] = None
+    override def unpackedSteps: Seq[Step] = premise.toProofSteps :+ substitutionStep
     override def statement: Statement = substitutionStep.statement
     override def length: Int = premise.length + substitutionStep.length
     override def serializedLines: Seq[String] = Seq(premise, substitutionStep).flatMap(_.serializedLines).indentInLabelledBracesIfPresent("rewrite")

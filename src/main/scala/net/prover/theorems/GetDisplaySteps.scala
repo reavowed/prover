@@ -34,57 +34,14 @@ object GetDisplaySteps {
           apply(step.substeps, stepPath))
       case step: Step.SubproofStep =>
         DisplayStep.Subproof(step.name, step.statement, stepPath, apply(step.substeps, stepPath))
-      case step: Step.ElidedStep =>
-        step.highlightedInference match {
-          case Some(i) =>
-            DisplayStep.ElidedInference(
-              step.statement,
-              i,
-              stepPath,
-              apply(step.substeps, stepPath))
-          case None =>
-            DisplayStep.ElidedWithDescription(
-              step.statement,
-              step.description,
-              stepPath,
-              apply(step.substeps, stepPath))
-        }
-      case step: Step.ExistingStatementExtractionStep =>
-        val substeps = if (step.premises.nonEmpty) {
-          apply(step.premises.flatMap(_.toProofSteps) :+ step.copy(premises = Nil), stepPath)
-        } else {
-          apply(step.extraction.toProofSteps, stepPath)
-        }
+      case step: Step.Elided =>
+        val substeps = apply(step.unpackedSteps, stepPath)
         step.primaryInference match {
           case Some(inference) =>
             DisplayStep.ElidedInference(step.statement, inference, stepPath, substeps)
           case None =>
-            DisplayStep.ElidedWithDescription(step.statement, Some("Extraction from previous step"), stepPath, substeps)
+            DisplayStep.ElidedWithDescription(step.statement, step.description, stepPath, substeps)
         }
-      case step: Step.InferenceExtractionStep =>
-        DisplayStep.ElidedInference(
-          step.statement,
-          step.inference,
-          stepPath,
-          apply(step.inferenceExtraction.assertionStep +: step.inferenceExtraction.extraction.toProofSteps, stepPath))
-      case step: Step.WrappedInferenceApplicationStep =>
-        DisplayStep.ElidedInference(
-          step.statement,
-          step.inference,
-          stepPath,
-          apply(step.substeps, stepPath))
-      case step: Step.InferenceWithPremiseDerivationsStep =>
-        DisplayStep.ElidedInference(
-          step.statement,
-          step.inference,
-          stepPath,
-          apply(step.premises.flatMap(_.toProofSteps) :+ step.assertionStep, stepPath))
-      case step: Step.RewriteStep =>
-        DisplayStep.ElidedInference(
-          step.statement,
-          step.premise.primaryInference(Some(step.substitutionStep)).getOrElse(step.substitutionStep.inference),
-          stepPath,
-          apply(step.premise.toProofSteps :+ step.substitutionStep, stepPath))
     }
   }
 }

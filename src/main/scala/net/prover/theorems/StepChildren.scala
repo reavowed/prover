@@ -16,7 +16,7 @@ object StepChildren {
         Some(stepWithContext.forSubsteps(step))
       case step: Step.InferenceWithPremiseDerivationsStep =>
         Some(StepsWithContext(
-          premiseSteps(step) :+ step.assertionStep,
+          step.unpackedSteps,
           stepWithContext.stepContext.forChild(),
           stepWithContext.proofWithContext))
       case _ =>
@@ -29,7 +29,7 @@ object StepChildren {
       case step: Step.WithSubsteps =>
         Some(step.substeps)
       case step: Step.InferenceWithPremiseDerivationsStep =>
-        Some(premiseSteps(step) :+ step.assertionStep)
+        Some(step.unpackedSteps)
       case _ =>
         None
     }

@@ -35,8 +35,8 @@ class ProofController @Autowired() (implicit val bookService: BookService) {
     @PathVariable("proofIndex") proofIndex: Int,
     @PathVariable("stepPath") stepPath: PathData
   ): ResponseEntity[_] = {
-    bookService.replaceStep[Step.WithSubsteps](bookKey, chapterKey, theoremKey, proofIndex, stepPath)(stepWithContext =>
-      Success(stepWithContext.step.substeps)
+    bookService.replaceStep[Step.Unpackable](bookKey, chapterKey, theoremKey, proofIndex, stepPath)(stepWithContext =>
+      Success(stepWithContext.step.unpackedSteps)
     ).toResponseEntity
   }
 
