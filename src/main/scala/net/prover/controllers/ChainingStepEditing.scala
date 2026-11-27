@@ -149,7 +149,7 @@ trait ChainingStepEditing {
         }.map { case (proofUpdateProps, stepUpdateProps) =>
           proofUpdateProps.withNewStepUpdateProps(InsertionAndMultipleReplacementProps(
             stepUpdateProps.insertion.updateStepsFrom(proofUpdateProps.stepUpdates),
-            stepUpdateProps.replacement.updateStepsFrom(proofUpdateProps.stepUpdates)))
+            stepUpdateProps.replacement.updateStepsFrom(proofUpdateProps.stepUpdates, stepUpdateProps.insertion.newSteps.length)))
         }
     }).toResponseEntity
   }

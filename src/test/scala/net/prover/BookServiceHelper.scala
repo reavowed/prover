@@ -8,6 +8,7 @@ import net.prover.model.proof.{Step, StepContext, SubstitutionContext}
 import net.prover.model.{AvailableEntries, VariableDefinitions}
 import net.prover.util.FunctorTypes.WithValue
 import org.mockito.Mockito
+import org.mockito.invocation.InvocationOnMock
 import org.specs2.SpecificationLike
 import org.specs2.execute.Result
 import org.specs2.matcher.Matcher
@@ -44,6 +45,27 @@ trait BookServiceHelper extends SpecificationLike with StepBuilderHelper with Co
         InsertionAndMultipleReplacementProps(
           StepInsertionProps(outerStepPath :+ stepIndex, Nil),
           MultipleStepReplacementProps(outerStepPath, stepIndex, stepIndex, Nil))))
+  }
+
+  /**
+    * Mocks replaceSteps by actually running the controller's callback against the given existing steps, and returning
+    * its result as the real service would (minus reference recalculation), so that the props the controller derives
+    * from it can be checked.
+    */
+  def mockReplaceStepsRunningCallback[T](
+    service: BookService,
+    existingStepsConstructor: SubstitutionContext => Seq[Step],
+    boundVariables: Seq[String] = Nil)(
+    using availableEntries: AvailableEntries,
+    variableDefinitions: VariableDefinitions
+  ): Unit = {
+    val existingSteps = createStepsWithContext(existingStepsConstructor, boundVariables)
+    Mockito.when(service.replaceSteps[WithValue[T]#Type](any, any, any, any, any)(any)(using any)).thenAnswer { (invocation: InvocationOnMock) =>
+      val f = invocation.getArgument[StepsWithContext => Try[(Seq[Step], T)]](5)
+      f(existingSteps).map { case (newSteps, props) =>
+        (ProofUpdateProps(MultipleStepReplacementProps(outerStepPath, 0, existingSteps.steps.length, newSteps), Map.empty, Nil), props)
+      }
+    }
   }
 
   def mockReplaceStepsForInsertion(service: BookService): Unit = {

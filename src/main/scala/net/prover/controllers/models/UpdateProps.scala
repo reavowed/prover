@@ -45,8 +45,14 @@ case class StepReplacementProps(path: Seq[Int], newSteps: Seq[Step]) extends Ste
   def getNewSteps: Seq[DisplayStep] = GetDisplaySteps(newSteps, path.init, path.last)
 }
 case class MultipleStepReplacementProps(parentPath: Seq[Int], startIndex: Int, endIndex: Int, newSteps: Seq[Step]) extends StepUpdateProps {
-  def updateStepsFrom(multipleStepReplacementProps: MultipleStepReplacementProps): MultipleStepReplacementProps = {
-    copy(newSteps = multipleStepReplacementProps.newSteps.slice(startIndex - multipleStepReplacementProps.startIndex, startIndex - multipleStepReplacementProps.startIndex + newSteps.length))
+  /**
+    * Takes this replacement's steps from the final steps in the given props. `offset` is the number of steps inserted
+    * before the replacement as part of the same update (e.g. targets added before a chain), which shift it along in the
+    * final steps. The start and end indexes stay relative to the steps before that insertion, which is the order the
+    * client applies the two changes in.
+    */
+  def updateStepsFrom(multipleStepReplacementProps: MultipleStepReplacementProps, offset: Int): MultipleStepReplacementProps = {
+    copy(newSteps = multipleStepReplacementProps.newSteps.slice(startIndex + offset - multipleStepReplacementProps.startIndex, startIndex + offset - multipleStepReplacementProps.startIndex + newSteps.length))
   }
   def getNewSteps: Seq[DisplayStep] = GetDisplaySteps(newSteps, parentPath, startIndex)
 }

@@ -1,7 +1,8 @@
 package net.prover.controllers
 
 import net.prover.controllers.StepChainingController.ChainedTargetDefinition
-import net.prover.controllers.models.PathData
+import net.prover.controllers.models.{InsertionAndMultipleReplacementProps, PathData, ProofUpdateProps}
+import net.prover.model.proof.Step
 import net.prover.model.{AvailableEntries, TestDefinitions, VariableDefinitions}
 import net.prover.model.TestDefinitions.*
 import net.prover.proving.extraction.ExtractionDefinition
@@ -50,6 +51,7 @@ class StepChainingSpec extends ControllerSpec {
           target(Equivalence(χ, ω)) :+
           assertion(equivalenceIsTransitive, Seq(φ, χ, ω), Nil))
     }
+
   }
 
   "adding a premise" should {
@@ -78,6 +80,30 @@ class StepChainingSpec extends ControllerSpec {
         service,
         fillerSteps(stepIndex - 1) :+ target(premise) :+ target(Equivalence(φ, χ)),
         fillerSteps(stepIndex - 1) :+ target(premise) :+ target(Equivalence(φ, ψ)) :+ assertion(equivalenceIsTransitive, Seq(φ, ψ, χ), Nil))
+    }
+  }
+
+  "proving from left with an inference that has an unproven premise" should {
+    "return replacement steps offset by the new premise target inserted before them" in {
+      val inferenceWithPremise = createInference("Equivalence From Premise", Seq(χ), Equivalence(φ, ψ))
+      given AvailableEntries = defaultAvailableEntriesPlus(inferenceWithPremise)
+      given service: BookService = mock[BookService]
+      mockReplaceStepsRunningCallback[InsertionAndMultipleReplacementProps](
+        service,
+        fillerSteps(stepIndex) :+ target(Equivalence(φ, χ)))
+      val controller = new StepChainingController(service)
+
+      val response = controller.addChainingFromLeft(bookKey, chapterKey, theoremKey, proofIndex, PathData(stepPath), definitionWithInference(inferenceWithPremise, Seq(φ, ψ, ω), Nil, ExtractionDefinition.Empty))
+
+      // The target is replaced by the chain [φ ↔ ψ, ψ ↔ χ, φ ↔ χ], and a new target for the inference's unproven premise ω
+      // is inserted at the same index, before the chain. The replacement steps must be the chain itself, not the slice
+      // of the final steps at the replacement's (pre-insertion) start index, which would begin with the new target.
+      val stepUpdates = response.getBody.asInstanceOf[ProofUpdateProps[InsertionAndMultipleReplacementProps]].stepUpdates
+      stepUpdates.insertion.path must beEqualTo(stepPath)
+      stepUpdates.insertion.newSteps.map(_.statement) must beEqualTo(Seq(ω.toVariable))
+      stepUpdates.replacement.startIndex must beEqualTo(stepIndex)
+      stepUpdates.replacement.endIndex must beEqualTo(stepIndex + 1)
+      stepUpdates.replacement.newSteps.map(_.statement) must beEqualTo(Seq(Equivalence(φ, ψ), Equivalence(ψ, χ), Equivalence(φ, χ)))
     }
   }
 
