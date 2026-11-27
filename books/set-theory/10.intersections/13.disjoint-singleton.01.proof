@@ -1,0 +1,10 @@
+take a {
+  assume ∈ $0 t0 {
+    assume ∈ $0 singleton t1 {
+      prove = $0 t1 6acf06be48fa49ac292909853e78fdb76495f5eee6ccc72143d1c51f5f3e56d4 () ($0, t1) 0.0.0a
+      prove ∈ t1 t0 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ $$0 t0) ($0, t1) 0.0.0.0 0.0a
+    }
+    prove ¬ ∈ $0 singleton t1 f36226654b6b46ac4986a49ee331902c04b71fa6d0a0de791e9c95e5f618431b (∈ $0 singleton t1, ∈ t1 t0) () 0.0.0 p0
+  }
+}
+prove = ∩ t0 singleton t1 ∅ 78851639dac82f917360234cb01c66a8bdbfe01dab630d54d3a5dfc814f968a8 () (t0, singleton t1) 0

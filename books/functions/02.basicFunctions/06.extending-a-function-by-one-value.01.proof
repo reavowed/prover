@@ -1,0 +1,76 @@
+prove = ∩ t2 singleton t4 ∅ d839b607b4b435d2e0e4be5b10ac08fae47717bf39976dbdc6961b08aba40f02 () (t2, t4) p1
+prove = ∪ t3 singleton t5 t3 f4df9fd879b926cd0ee88a0393c0e910cc3f27bf67a0258ab019aa0ffe8145e1 () (t5, t3) p2
+prove ∧ function singleton orderedPair t4 t5 functionFrom singleton orderedPair t4 t5 singleton t4 singleton t5 66c204d55c2d320a678a5b14b0b0867938391faf5ca80ff2ba7d7cafcb5339bc () (t4, t5)
+prove ∧ function ∪ t0 singleton orderedPair t4 t5 functionFrom ∪ t0 singleton orderedPair t4 t5 ∪ t2 singleton t4 ∪ t3 singleton t5 0f59e0a62abe8c28a4cb185bfca7a34f974b78247bce2650d7a08eeaed96f332 () (t0, t2, t3, singleton orderedPair t4 t5, singleton t4, singleton t5) p0 2 0
+elided 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed {
+  rewrite {
+    reversed {
+      known = t1 ∪ t0 singleton orderedPair t4 t5
+      prove = ∪ t0 singleton orderedPair t4 t5 t1 da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (t1, ∪ t0 singleton orderedPair t4 t5) p3
+    }
+    prove ∧ function t1 functionFrom ∪ t0 singleton orderedPair t4 t5 ∪ t2 singleton t4 ∪ t3 singleton t5 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∧ function $0 functionFrom ∪ t0 singleton orderedPair t4 t5 ∪ t2 singleton t4 ∪ t3 singleton t5) (∪ t0 singleton orderedPair t4 t5, t1) 4.0.0 3
+  }
+  rewrite {
+    reversed {
+      known = t1 ∪ t0 singleton orderedPair t4 t5
+      prove = ∪ t0 singleton orderedPair t4 t5 t1 da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (t1, ∪ t0 singleton orderedPair t4 t5) p3
+    }
+    prove ∧ function t1 functionFrom t1 ∪ t2 singleton t4 ∪ t3 singleton t5 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∧ function t1 functionFrom $0 ∪ t2 singleton t4 ∪ t3 singleton t5) (∪ t0 singleton orderedPair t4 t5, t1) 4.1.0 4.0
+  }
+  prove ∧ function t1 functionFrom t1 ∪ t2 singleton t4 t3 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∧ function t1 functionFrom t1 ∪ t2 singleton t4 $0) (∪ t3 singleton t5, t3) 1 4.1
+}
+take a {
+  assume ∈ $0 t2 {
+    inferenceWithPremiseDerivations {
+      substituted {
+        asserted {
+          inferenceExtraction {
+            prove ⊆ t0 ∪ t0 singleton orderedPair t4 t5 051ab2a94bcffef8bd5f48a2a098876bd8eb86b4ecdd3e844696b47146f918df () (t0, singleton orderedPair t4 t5)
+          }
+        }
+        reversed {
+          known = t1 ∪ t0 singleton orderedPair t4 t5
+          prove = ∪ t0 singleton orderedPair t4 t5 t1 da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (t1, ∪ t0 singleton orderedPair t4 t5) p3
+        }
+        prove ⊆ t0 t1 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (⊆ t0 $$0) (∪ t0 singleton orderedPair t4 t5, t1) 5.0.0.1 5.0.0.0
+      }
+      inferenceExtraction {
+        prove ∀ a → ∈ $0 t2 = apply t0 $0 apply t1 $0 5d15ac68ec4378d33cf569e2f916e81f2eaf9109d32a27752fa4a908c9befab1 () (t0, t2, t3, t1, ∪ t2 singleton t4, t3) p0 4 5.0.0.2
+        prove → ∈ $0 t2 = apply t0 $0 apply t1 $0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$0 t2 = apply t0 $$0 apply t1 $$0) ($0) 5.0.0.3.0
+        prove = apply t0 $0 apply t1 $0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $0 t2, = apply t0 $0 apply t1 $0) () 5.0.0.3.1 5.0a
+        prove = apply t1 $0 apply t0 $0 da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (apply t0 $0, apply t1 $0) 5.0.0.3.2
+      }
+    }
+  }
+}
+inferenceWithPremiseDerivations {
+  substituted {
+    composed {
+      asserted {
+        inferenceExtraction {
+          prove ∈ orderedPair t4 t5 singleton orderedPair t4 t5 a0bad9956e6b2f9007fb684c8e27101690c71803f9e2bc8b777f2486d3992f88 () (orderedPair t4 t5)
+        }
+      }
+      prove ∈ orderedPair t4 t5 ∪ t0 singleton orderedPair t4 t5 575ab7217e272c44f21400641b5fa55080fbd1412a6ab09aac691f4d4611e10e () (orderedPair t4 t5, singleton orderedPair t4 t5, t0) 6.0
+    }
+    reversed {
+      known = t1 ∪ t0 singleton orderedPair t4 t5
+      prove = ∪ t0 singleton orderedPair t4 t5 t1 da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (t1, ∪ t0 singleton orderedPair t4 t5) p3
+    }
+    prove ∈ orderedPair t4 t5 t1 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ orderedPair t4 t5 $0) (∪ t0 singleton orderedPair t4 t5, t1) 6.2 6.1
+  }
+  inferenceExtraction {
+    prove ↔ ∈ orderedPair t4 t5 t1 ∧ ∈ t4 ∪ t2 singleton t4 = t5 apply t1 t4 bb6e73c5af6b52effc899b0eaf72cfeee34544d11992ec4f34d969062d906a31 () (t1, ∪ t2 singleton t4, t3, t4, t5) 4
+    prove → ∈ orderedPair t4 t5 t1 ∧ ∈ t4 ∪ t2 singleton t4 = t5 apply t1 t4 3dee2da91a324273fff20924f29a7df9b6388f1f48ae09e93b292e42b3546ae7 (∈ orderedPair t4 t5 t1, ∧ ∈ t4 ∪ t2 singleton t4 = t5 apply t1 t4) () 6.4.0
+    prove ∧ ∈ t4 ∪ t2 singleton t4 = t5 apply t1 t4 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ orderedPair t4 t5 t1, ∧ ∈ t4 ∪ t2 singleton t4 = t5 apply t1 t4) () 6.4.1 6.3
+    prove = apply t1 t4 t5 da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (t5, apply t1 t4) 6.4.2 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+  }
+}
+inferenceWithPremiseDerivations {
+  combined {
+    known ∀ a → ∈ $0 t2 = apply t1 $0 apply t0 $0
+    known = apply t1 t4 t5
+    prove ∧ ∀ a → ∈ $0 t2 = apply t1 $0 apply t0 $0 = apply t1 t4 t5 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∀ a → ∈ $0 t2 = apply t1 $0 apply t0 $0, = apply t1 t4 t5) () 5 6
+  }
+  prove ∧ ∧ function t1 functionFrom t1 ∪ t2 singleton t4 t3 ∧ ∀ a → ∈ $0 t2 = apply t1 $0 apply t0 $0 = apply t1 t4 t5 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∧ function t1 functionFrom t1 ∪ t2 singleton t4 t3, ∧ ∀ a → ∈ $0 t2 = apply t1 $0 apply t0 $0 = apply t1 t4 t5) () 4 7.0
+}

@@ -22,19 +22,20 @@ premise ∧ function t3 functionFrom t3 t4 t5
 premise = ∩ t1 t4 ∅
 conclusion ∧ function ∪ t0 t3 functionFrom ∪ t0 t3 ∪ t1 t4 ∪ t2 t5
 
-theorem Extending a Function by One Value
-termVariables(f 0, A 0, B 0, a 0, b 0)
-premise ∧ function t0 functionFrom t0 t1 t2
-premise ¬ ∈ t3 t1
-premise ∈ t4 t2
-conclusion ∧ function ∪ t0 singleton orderedPair t3 t4 functionFrom ∪ t0 singleton orderedPair t3 t4 ∪ t1 singleton t3 t2
-
 theorem Extended Function is Equal to Original on its Domain
 termVariables(f 0, A 0, B 0, g 0, C 0, D 0)
 premise ∧ function t0 functionFrom t0 t1 t2
 premise ∧ function t3 functionFrom t3 t4 t5
 premise ⊆ t0 t3
 conclusion ∀ a → ∈ $0 t1 = apply t0 $0 apply t3 $0
+
+theorem Extending a Function by One Value
+termVariables(f 0, g 0, A 0, B 0, x 0, b 0)
+premise ∧ function t0 functionFrom t0 t2 t3
+premise ¬ ∈ t4 t2
+premise ∈ t5 t3
+premise = t1 ∪ t0 singleton orderedPair t4 t5
+conclusion ∧ ∧ function t1 functionFrom t1 ∪ t2 singleton t4 t3 ∧ ∀ a → ∈ $0 t2 = apply t1 $0 apply t0 $0 = apply t1 t4 t5
 
 theorem Function from Unique Pairing
 statementVariables(φ 2)

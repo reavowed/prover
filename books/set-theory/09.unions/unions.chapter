@@ -11,12 +11,12 @@ conclusion ∃! x ∀ y ↔ ∈ $0 $$0 ∃ z ∧ ∈ $0 t0 ∈ $$0 $0
 term union (a)
   name (Arbitrary Union)
   format (⋃a)
-  (∀ x ↔ ∈ $0 $$0 ∃ y ∧ ∈ $$0 $0 ∈ $0 t0)
+  (∀ x ↔ ∈ $0 $$0 ∃ y ∧ ∈ $0 t0 ∈ $$0 $0)
 
 theorem Element of Arbitrary Union
 termVariables(a 0, A 0)
 premise ∈ t0 union t1
-conclusion ∃ x ∧ ∈ t0 $0 ∈ $0 t1
+conclusion ∃ x ∧ ∈ $0 t1 ∈ t0 $0
 
 theorem Element of Element Is Element of Union
 termVariables(b 0, a 0, A 0)

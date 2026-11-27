@@ -70,3 +70,8 @@ theorem Disjoint Pair
 termVariables(A 0, B 0)
 premise ∀ x → ∈ $0 t0 ¬ ∈ $0 t1
 conclusion = ∩ t1 t0 ∅
+
+theorem Disjoint Singleton
+termVariables(A 0, x 0)
+premise ¬ ∈ t1 t0
+conclusion = ∩ t0 singleton t1 ∅

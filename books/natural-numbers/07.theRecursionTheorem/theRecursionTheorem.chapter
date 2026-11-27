@@ -17,7 +17,7 @@ premise ∈ t0 ℕ
 premise ∧ function t1 functionFrom t1 t0 t2
 premise ∈ t3 t2
 premise = t4 ∪ t1 singleton orderedPair t0 t3
-conclusion ∧ function t4 functionFrom t4 successor t0 t2
+conclusion ∧ ∧ function t4 functionFrom t4 successor t0 t2 ∧ ∀ m → ∈ $0 t0 = apply t4 $0 apply t1 $0 = apply t4 t0 t3
 
 theorem Recursion Theorem
 termVariables(f 0, X 0, g_0 0)
