@@ -75,7 +75,7 @@ abstract class RecursiveStepFinder[T : Monoid] {
     step.premises.toList.foldMap(apply) |+| apply(step.assertionStep)
   }
   def apply(step: Step.ExistingStatementExtractionStep): T = {
-    apply(step.extraction)
+    step.premises.toList.foldMap(apply) |+| apply(step.extraction)
   }
   def apply(step: Step.RewriteStep): T = {
     apply(step.premise) |+| apply(step.substitutionStep)

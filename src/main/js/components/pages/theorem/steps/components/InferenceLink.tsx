@@ -19,6 +19,6 @@ export const InferenceLink = ({inference}: {inference: InferenceWithSummary}) =>
   </Popover>
   return <OverlayTrigger placement="bottom"
                          overlay={popover}>
-    <a href={inference.url} className="text-uppercase" style={{"fontFamily": "monospace", "color": shouldHighlight ? "red" : "#6c757d", "textDecoration": shouldStrikethrough ? "line-through" : undefined}} tabIndex={-1}>{formatHtml(inference.title)}</a>
+    <a href={inference.url} className="text-uppercase" style={{"fontFamily": "monospace", "color": shouldHighlight ? "red" : "#6c757d", "textDecoration": shouldStrikethrough ? "line-through" : undefined}} tabIndex={-1}>{formatHtml(inference.title ?? inference.name)}</a>
   </OverlayTrigger>;
 };
