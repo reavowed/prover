@@ -1,5 +1,6 @@
 package net.prover.controllers
 
+import com.fasterxml.jackson.annotation.{JsonSubTypes, JsonTypeInfo}
 import net.prover.controllers.ChapterController._
 import net.prover.controllers.models.ChapterProps._
 import net.prover.controllers.models._
@@ -172,9 +173,12 @@ class ChapterController @Autowired() (val bookService: BookService) extends Usag
         boundVariableNames = boundVariableNamesAndComponentTypes._1
         componentTypes = boundVariableNamesAndComponentTypes._2
         expressionParsingContext = ExpressionParsingContext.forComponentTypes(componentTypes)
-        definition <- Statement.parser(expressionParsingContext.addInitialParameter("_")).parseFromString(newTermDefinition.definition, "definition").recoverWithBadRequest
         format <- getFormat(newTermDefinition.format, symbol, boundVariableNames, componentTypes)
         premises <- newTermDefinition.premises.mapWithIndex((str, index) => Statement.parser(expressionParsingContext).parseFromString(str, s"premise ${index + 1}")).recoverWithBadRequest
+        definition <- newTermDefinition.definition match {
+          case NewTermDefinitionModel.Equality(value) => getTermDefinitionByEquality(value, componentTypes)
+          case NewTermDefinitionModel.Property(predicate, justification) => getTermDefinitionByProperty(predicate, justification, componentTypes, premises)
+        }
         newTerm = TermDefinitionEntry(
           symbol,
           boundVariableNames,
@@ -450,9 +454,18 @@ object ChapterController {
     name: String,
     format: String,
     premises: Seq[String],
-    definition: String,
+    definition: NewTermDefinitionModel.Definition,
     shorthand: String,
     attributes: String)
+  object NewTermDefinitionModel {
+    @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
+    @JsonSubTypes(Array(
+      new JsonSubTypes.Type(value = classOf[Equality], name = "equality"),
+      new JsonSubTypes.Type(value = classOf[Property], name = "property")))
+    sealed trait Definition
+    case class Equality(value: String) extends Definition
+    case class Property(predicate: String, justification: String) extends Definition
+  }
   case class NewTypeDefinitionModel(
     symbol: String,
     mainVariableDefinition: String,

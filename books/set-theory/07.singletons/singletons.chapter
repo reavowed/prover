@@ -11,6 +11,7 @@ term singleton (a)
   name (Singleton)
   format ({a})
   (∀ x ↔ ∈ $0 $$0 = $0 t0)
+  justification (6a99475006922bf2bcb04e7adf508ae0d227d2e4019f0908dfa9498346b6f6ee)
 
 theorem A Set Is an Element of Its Singleton
 termVariables(a 0)

@@ -21,6 +21,7 @@ term comprehension ($x A with x φ)
   name (Comprehension)
   format ({ x ∈ A | φ }) no-component-brackets
   (∀ y ↔ ∈ $0 $$0 ∧ ∈ $0 t0 with ($0) s0)
+  justification (04442208bcb8a2ae91e15c3596d643a280a98faefa4f01ee5a0404eb1b85608a)
 
 theorem Membership Condition for a Comprehension
 statementVariables(φ 1)

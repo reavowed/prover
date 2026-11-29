@@ -15,6 +15,7 @@ term intersection (a)
   format (⋂a)
   premises (¬ = t0 ∅)
   (∀ y ↔ ∈ $0 $$0 ∀ x → ∈ $0 t0 ∈ $$0 $0)
+  justification (d8a8fb60cabb446bb01923d2e0d7d6717066d512c1d21997a2f8151af6b8d841)
 
 term ∩ (a b)
   (= $0 intersection pair t0 t1)

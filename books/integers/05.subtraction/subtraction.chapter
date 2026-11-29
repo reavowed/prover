@@ -11,6 +11,7 @@ term negative (a)
   format (-a)
   premises (∈ t0 ℤ)
   (∧ ∈ $0 ℤ ∧ = apply +ℤ orderedPair t0 $0 apply ⍳_ℤ 0ℕ = apply +ℤ orderedPair $0 t0 apply ⍳_ℤ 0ℕ)
+  justification (c186607b0c66bf2f22efac5abf07ea607364c75eb6041e672fa04101b8437b27)
 
 theorem Negation of Integer Equivalence Class
 termVariables(a 0, b 0)

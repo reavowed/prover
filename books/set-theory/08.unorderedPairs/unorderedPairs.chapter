@@ -8,6 +8,7 @@ term pair (a b)
   name (Unordered Pair)
   format ({a, b})
   (∀ x ↔ ∈ $0 $$0 ∨ = $0 t0 = $0 t1)
+  justification (768ccbb3077d495e05402031309098d737b87010c73d92540218c3f25be8f659)
 
 theorem Elements of Unordered Pair
 termVariables(c 0, a 0, b 0)

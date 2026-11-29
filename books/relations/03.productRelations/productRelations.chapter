@@ -66,6 +66,7 @@ term productQuotientFunction (f A B C R S)
   format (f/(R × S))
   premises (equivalenceRelation t4 t1, equivalenceRelation t5 t2, ∧ function t0 functionFrom t0 product t1 t2 t3, ∀ a_1 → ∈ $0 t1 ∀ a_2 → ∈ $0 t1 ∀ b_1 → ∈ $0 t2 ∀ b_2 → ∈ $0 t2 → ∧ ∈ orderedPair $$$$0 $$$0 t4 ∈ orderedPair $$0 $0 t5 = apply t0 orderedPair $$$$0 $$0 apply t0 orderedPair $$$0 $0)
   (∧ ∧ function $0 functionFrom $0 product equivalenceQuotient t1 t4 equivalenceQuotient t2 t5 t3 ∀ a → ∈ $0 t1 ∀ b → ∈ $0 t2 = apply $$$0 orderedPair equivalenceClass $$0 t4 equivalenceClass $0 t5 apply t0 orderedPair $$0 $0)
+  justification (3e2b191f6d149c24dff0c304b2e4a342e8520b949c76999b8e9a99a636f56cef)
 
 theorem Lift Function to Quadruple Quotient
 termVariables(f 0, A 0, B 0, C 0, D 0, E 0, R 0, S 0)
@@ -80,3 +81,4 @@ term quadrupleQuotientFunction (f A B C D E R S)
   format (f/(R × S))
   premises (equivalenceRelation t6 product t1 t2, equivalenceRelation t7 product t3 t4, ∧ function t0 functionFrom t0 product product t1 t2 product t3 t4 t5, ∀ a_1 → ∈ $0 t1 ∀ b_1 → ∈ $0 t2 ∀ a_2 → ∈ $0 t1 ∀ b_2 → ∈ $0 t2 ∀ c_1 → ∈ $0 t3 ∀ d_1 → ∈ $0 t4 ∀ c_2 → ∈ $0 t3 ∀ d_2 → ∈ $0 t4 → ∧ ∈ orderedPair orderedPair $$$$$$$$0 $$$$$$$0 orderedPair $$$$$$0 $$$$$0 t6 ∈ orderedPair orderedPair $$$$0 $$$0 orderedPair $$0 $0 t7 = apply t0 orderedPair orderedPair $$$$$$$$0 $$$$$$$0 orderedPair $$$$0 $$$0 apply t0 orderedPair orderedPair $$$$$$0 $$$$$0 orderedPair $$0 $0)
   (∧ ∧ function $0 functionFrom $0 product equivalenceQuotient product t1 t2 t6 equivalenceQuotient product t3 t4 t7 t5 ∀ a → ∈ $0 t1 ∀ b → ∈ $0 t2 ∀ c → ∈ $0 t3 ∀ d → ∈ $0 t4 = apply $$$$$0 orderedPair equivalenceClass orderedPair $$$$0 $$$0 t6 equivalenceClass orderedPair $$0 $0 t7 apply t0 orderedPair orderedPair $$$$0 $$$0 orderedPair $$0 $0)
+  justification (a7eeb3faf972f9e789d10d2c9d37311e876c3498d2d7feefb86857801b9e0040)

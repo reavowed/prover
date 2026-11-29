@@ -33,7 +33,7 @@ class StatsController @Autowired() (val bookService: BookService) {
   def getUnusedInferences(
     request: HttpServletRequest
   ): Seq[String] = {
-    val usedInferences = bookService.globalContext.allTheorems.flatMap(GetReferencedInferences(_))
+    val usedInferences = bookService.globalContext.allEntries.flatMap(GetReferencedInferences(_)).toSet
     for {
       bookWithContext <- bookService.globalContext.booksWithContexts
       chapterWithContext <- bookWithContext.chaptersWithContexts

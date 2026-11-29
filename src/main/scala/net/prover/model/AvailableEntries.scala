@@ -7,7 +7,7 @@ import net.prover.model.definitions._
 import net.prover.model.entries._
 import net.prover.model.expressions._
 import net.prover.parsing.{KnownWordParser, Parser}
-import net.prover.proving.structure.definitions.{ConjunctionDefinition, DeductionDefinition, GeneralizationDefinition, UniqueExistenceDefinition}
+import net.prover.proving.structure.definitions.{ConjunctionDefinition, DeductionDefinition, ExistenceDefinition, GeneralizationDefinition, UniqueExistenceDefinition}
 
 case class AvailableEntries(entriesWithContexts: Seq[EntryWithContext])
 {
@@ -47,6 +47,9 @@ case class AvailableEntries(entriesWithContexts: Seq[EntryWithContext])
   }
   lazy val equalityDefinitionOption: Option[StatementDefinition] = {
     statementDefinitions.find(_.attributes.contains("equality"))
+  }
+  lazy val existenceDefinitionOption: Option[ExistenceDefinition] = {
+    statementDefinitions.find(_.attributes.contains("existence")).map(ExistenceDefinition)
   }
   lazy val uniquenessDefinitionOption: Option[UniqueExistenceDefinition] = {
     statementDefinitions.find(_.attributes.contains("uniqueness")).map(UniqueExistenceDefinition)

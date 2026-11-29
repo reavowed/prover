@@ -14,9 +14,9 @@ const UsageList = styled.p`
 export type ChapterUsages = {
   bookTitle: string
   chapterTitle: string
-  theoremUsages: TheoremUsages[]
+  entryUsages: EntryUsages[]
 }
-type TheoremUsages = {
+type EntryUsages = {
   link: LinkSummary
   inferenceIds: string[]
 }
@@ -28,10 +28,10 @@ function Usages({usages, title}: UsagesProps) {
   return usages.length > 0 ? <>
     <hr/>
     {title && <h5>{title}</h5>}
-    {usages.map(({bookTitle, chapterTitle, theoremUsages}) =>
+    {usages.map(({bookTitle, chapterTitle, entryUsages}) =>
       <div key={bookTitle + "-" + chapterTitle}>
         <h6>{bookTitle} - {chapterTitle}</h6>
-        <UsageList>{theoremUsages.map(({link, inferenceIds}) =>
+        <UsageList>{entryUsages.map(({link, inferenceIds}) =>
           <Monospace.Text key={link.url}>
             <Monospace.Link className="usageLink" href={link.url + "#inferencesToHighlight=" + inferenceIds.join(",")}>
               {formatHtml(link.title)}
@@ -47,16 +47,16 @@ type UsagesForInferenceProps = UsagesProps & {
   inferenceId: string
 }
 function ForInference({usages, inferenceId, title}: UsagesForInferenceProps) {
-  function filterTheoremLinks(theoremUsages: TheoremUsages[]): TheoremUsages[] {
-    return _.chain(theoremUsages)
+  function filterEntryLinks(entryUsages: EntryUsages[]): EntryUsages[] {
+    return _.chain(entryUsages)
       .filter(({inferenceIds}) => inferenceIds.includes(inferenceId))
       .map(({link}) => {return {link, inferenceIds: [inferenceId]}})
       .value();
   }
   function filterUsages(usages: ChapterUsages[]): ChapterUsages[] {
     return _.chain(usages)
-      .map(({bookTitle, chapterTitle, theoremUsages}) => {return {bookTitle, chapterTitle, theoremUsages: filterTheoremLinks(theoremUsages)}})
-      .filter(({theoremUsages}) => theoremUsages.length > 0)
+      .map(({bookTitle, chapterTitle, entryUsages}) => {return {bookTitle, chapterTitle, entryUsages: filterEntryLinks(entryUsages)}})
+      .filter(({entryUsages}) => entryUsages.length > 0)
       .value();
   }
 

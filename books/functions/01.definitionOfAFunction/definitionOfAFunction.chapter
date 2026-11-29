@@ -21,6 +21,7 @@ term apply (f a)
   format (f(a))
   premises (function t0, ∈ t1 domain t0)
   (∈ orderedPair t1 $0 t0)
+  justification (78d1c7fa39ff364bb37203eee97979fc63d819679fa9efa24fa4281986f83505 7e4b359ef2266fd7dd68ee3521ca212fef0d5229b181db63a550495a8402af46)
 
 theorem Function Application Is Element of Codomain
 termVariables(f 0, A 0, B 0, a 0)

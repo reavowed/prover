@@ -82,6 +82,7 @@ term gcd (a b)
   format (%0(a, b)) no-component-brackets
   premises (∈ t0 ℤ, ∈ t1 ℤ, ∨ ¬ = t0 apply ⍳_ℤ 0ℕ ¬ = t1 apply ⍳_ℤ 0ℕ)
   (∧ ∈ $0 ℤ ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ $0 <ℤ ∧ ∈ orderedPair $0 t0 |ℤ ∧ ∈ orderedPair $0 t1 |ℤ ∀ d → ∈ $0 ℤ → ∧ ∈ orderedPair $0 t0 |ℤ ∈ orderedPair $0 t1 |ℤ ∈ orderedPair $0 $$0 ≤ℤ)
+  justification (783c5d4494e5ddbcfee428b7a8f0171d987ed76932ad9060d84a45e4e53691b2)
 
 theorem Euclidean Division for Integers
 termVariables(a 0, b 0)

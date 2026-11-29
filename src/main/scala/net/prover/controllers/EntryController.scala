@@ -36,7 +36,10 @@ class EntryController @Autowired() (val bookService: BookService) extends UsageF
         case statementDefinition: StatementDefinitionEntry =>
           Success(("StatementDefinition", Map("definition" -> statementDefinition)))
         case termDefinition: TermDefinitionEntry =>
-          Success(("TermDefinition", Map("definition" -> termDefinition)))
+          val justification = termDefinition.justification.flatMap { justification =>
+            BookService.getInferenceLinks(Set(justification.inference), entryWithContext.globalContext).get(justification.inference.id)
+          }
+          Success(("TermDefinition", Map("definition" -> termDefinition, "justification" -> justification)))
         case typeDefinition: TypeDefinition =>
           Success(("TypeDefinition", Map("definition" -> typeDefinition)))
         case typeQualifierDefinition: TypeQualifierDefinition =>
@@ -255,9 +258,7 @@ class EntryController @Autowired() (val bookService: BookService) extends UsageF
     modifyEntryWithReplacement(bookKey, chapterKey, entryKey) {
       case (entry: ChapterEntry.HasDefiningStatement, availableEntries) =>
         for {
-          _ <- bookService.globalContext.allTheorems
-            .find(t => GetReferencedInferences(t).exists(entry.inferences.contains))
-            .badRequestIfDefined(theoremUsing => "Cannot set defining statement - is already depended on by " + theoremUsing.theorem.name)
+          _ <- checkDefinitionNotUsed(entry)
           expressionParsingContext = entry.definingStatementParsingContext(availableEntries)
           newDefiningStatement <- Statement.parser(expressionParsingContext).parseFromString(newDefiningStatementText, "new defining statement").recoverWithBadRequest
         } yield entry.withDefiningStatement(newDefiningStatement)
@@ -265,6 +266,55 @@ class EntryController @Autowired() (val bookService: BookService) extends UsageF
         Failure(BadRequestException(s"Cannot set defining statement of ${entry.getClass.getName}"))
     }
   }
+
+  /** Sets the value of a term that's defined by equality. */
+  @PutMapping(value = Array("/value"), produces = Array("application/json;charset=UTF-8"))
+  def editTermValue(
+    @PathVariable("bookKey") bookKey: String,
+    @PathVariable("chapterKey") chapterKey: String,
+    @PathVariable("entryKey") entryKey: String,
+    @RequestBody(required = false) newValue: String
+  ): ResponseEntity[_] = {
+    modifyEntryWithReplacement(bookKey, chapterKey, entryKey) {
+      case (term @ TermDefinitionEntry.WithDefinition(_: TermDefinitionEntry.Equality), availableEntries) =>
+        for {
+          newDefinition <- getTermDefinitionByEquality(newValue, term.componentTypes)(availableEntries)
+          _ <- checkTermDefinitionCanChange(term, newDefinition)
+        } yield term.withDefinition(newDefinition)
+      case (entry, _) =>
+        Failure(BadRequestException(s"${entry.name} is not a term defined by equality"))
+    }
+  }
+
+  /** Sets the property, and its justification, of a term that's defined by a property. */
+  @PutMapping(value = Array("/property"), produces = Array("application/json;charset=UTF-8"))
+  def editTermProperty(
+    @PathVariable("bookKey") bookKey: String,
+    @PathVariable("chapterKey") chapterKey: String,
+    @PathVariable("entryKey") entryKey: String,
+    @RequestBody newProperty: EntryController.TermPropertyModel
+  ): ResponseEntity[_] = {
+    modifyEntryWithReplacement(bookKey, chapterKey, entryKey) {
+      case (term @ TermDefinitionEntry.WithDefinition(_: TermDefinitionEntry.Property), availableEntries) =>
+        for {
+          newDefinition <- getTermDefinitionByProperty(newProperty.definition, newProperty.justification, term.componentTypes, term.premises)(availableEntries)
+          _ <- checkTermDefinitionCanChange(term, newDefinition)
+        } yield term.withDefinition(newDefinition)
+      case (entry, _) =>
+        Failure(BadRequestException(s"${entry.name} is not a term defined by a property"))
+    }
+  }
+
+  private def checkDefinitionNotUsed(entry: ChapterEntry): Try[Unit] = {
+    bookService.globalContext.allEntries
+      .find(e => GetReferencedInferences(e).exists(entry.inferences.contains))
+      .badRequestIfDefined(entryUsing => "Cannot set defining statement - is already depended on by " + entryUsing.entry.name)
+  }
+  // If only the justification is changing, then the inferences others may depend on stay the same
+  private def checkTermDefinitionCanChange(term: TermDefinitionEntry, newDefinition: TermDefinitionEntry.Definition): Try[Unit] = {
+    if (newDefinition.predicate == term.definitionPredicate) Success(()) else checkDefinitionNotUsed(term)
+  }
+
   case class Changes(changedEntries: Map[ChapterEntry, ChapterEntry], changedDefinitions: Map[ExpressionDefinition, ExpressionDefinition]) {
     def addChangedEntry(oldEntry: ChapterEntry, newEntry: ChapterEntry): Changes = {
       copy(changedEntries = changedEntries + (oldEntry -> newEntry))
@@ -321,4 +371,8 @@ class EntryController @Autowired() (val bookService: BookService) extends UsageF
       } yield props
     }.toResponseEntity
   }
+}
+
+object EntryController {
+  case class TermPropertyModel(definition: String, justification: String)
 }

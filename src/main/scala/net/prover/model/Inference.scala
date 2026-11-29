@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize
 import net.prover.entries.EntryWithContext
 import net.prover.model.Inference._
 import net.prover.model.definitions.ExpressionDefinition
-import net.prover.model.entries.{ChapterEntry, ChapterEntryParser}
+import net.prover.model.entries.{ChapterEntry, ChapterEntryParser, TermDefinitionEntry}
 import net.prover.model.expressions._
 import net.prover.model.proof.SubstitutionContext
 import net.prover.parsing.Parser
@@ -124,7 +124,15 @@ object Inference {
   trait Definition extends Inference.FromEntry {
     def nameOfDefinition: String
     override def name: String = s"Definition of ${nameOfDefinition.capitalizeWords}"
-    override def isComplete(entryWithContext: EntryWithContext): Boolean = true
+    // A definition doesn't need proof, except that a term's justification must be complete
+    override def isComplete(entryWithContext: EntryWithContext): Boolean = {
+      entryWithContext.entry match {
+        case term: TermDefinitionEntry =>
+          term.justification.toSeq.flatMap(_.referencedInferences).forall(entryWithContext.globalContext.definitions.isInferenceComplete)
+        case _ =>
+          true
+      }
+    }
   }
 
   case class StatementDefinition(

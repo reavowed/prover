@@ -344,6 +344,7 @@ export class Parser {
     const definition = _.cloneDeep(definitionJson);
     definition.definingStatement && (definition.definingStatement = this.parseExpression(definition.definingStatement));
     definition.definitionPredicate && (definition.definitionPredicate = this.parseExpression(definition.definitionPredicate));
+    definition.value && (definition.value = this.parseExpression(definition.value));
     definition.defaultValue = this.parseExpression(definition.defaultValue);
     definition.premises && (definition.premises = definition.premises.map(this.parseExpression));
     _.forEach(definition.disambiguatorAdders, da => da.template = this.parseExpression(da.template));
@@ -420,6 +421,7 @@ export class Parser {
       entry?.conclusion && (entry.conclusion = this.parseExpression(entry.conclusion));
       entry?.defaultValue && (entry.defaultValue = this.parseExpression(entry.defaultValue));
       entry?.definingStatement && (entry.definingStatement = this.parseExpression(entry.definingStatement));
+      entry?.value && (entry.value = this.parseExpression(entry.value));
       return entryWrapper;
     });
   };

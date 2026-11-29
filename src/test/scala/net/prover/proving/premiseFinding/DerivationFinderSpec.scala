@@ -119,7 +119,7 @@ class DerivationFinderSpec extends Specification with StepBuilderHelper {
         Some("negated integer"),
         Format.Explicit("-%1", "-a", 2, false, true),
         Seq(ElementOf(a, Naturals)),
-        Conjunction(ElementOf($, Naturals), Equals(add($, a), Zero)),
+        createDefinitionFromPredicate(Conjunction(ElementOf($, Naturals), Equals(add($, a), Zero))),
         None,
         Nil,
         Nil)
@@ -174,7 +174,7 @@ class DerivationFinderSpec extends Specification with StepBuilderHelper {
     }
 
     "simplify a conclusion by converting a complex defined term into a simpler one" in {
-      val PositiveNaturalsDefinition = TermDefinitionEntry("ℕ^+", Nil, Nil, None, None, Format.default(Nil, Nil), Nil, Equals($, Comprehension.bind("a")(Naturals, lessThan(Zero, $))), None, Nil, Nil)
+      val PositiveNaturalsDefinition = TermDefinitionEntry("ℕ^+", Nil, Nil, None, None, Format.default(Nil, Nil), Nil, createDefinitionFromPredicate(Equals($, Comprehension.bind("a")(Naturals, lessThan(Zero, $)))), None, Nil, Nil)
       val PositiveNaturals = PositiveNaturalsDefinition()
       val DefinitionOfPositiveNatural = createInference("Definition of Positive Natural", Nil, ForAll("n")(Equivalence(ElementOf($, PositiveNaturals), Conjunction(ElementOf($, Naturals), lessThan(Zero, $)))))
 
@@ -186,7 +186,7 @@ class DerivationFinderSpec extends Specification with StepBuilderHelper {
     }
 
     "rewrite a premise using a fact" in {
-      val PositiveNaturalsDefinition = TermDefinitionEntry("ℕ^+", Nil, Nil, None, None, Format.default(Nil, Nil), Nil, Equals($, Comprehension.bind("a")(Naturals, lessThan(Zero, $))), None, Nil, Nil)
+      val PositiveNaturalsDefinition = TermDefinitionEntry("ℕ^+", Nil, Nil, None, None, Format.default(Nil, Nil), Nil, createDefinitionFromPredicate(Equals($, Comprehension.bind("a")(Naturals, lessThan(Zero, $)))), None, Nil, Nil)
       val PositiveNaturals = PositiveNaturalsDefinition()
       val PositiveNaturalsAreASubsetOfTheNaturals = createInference("Positive Naturals Are a Subset of the Naturals", Nil, Subset(PositiveNaturals, Naturals))
 
@@ -227,9 +227,9 @@ class DerivationFinderSpec extends Specification with StepBuilderHelper {
       // a ≠ ⍳(0)
       // ⍳(0) < a
       // a ∈ ℕ^+
-      val PositiveNaturalsDefinition = TermDefinitionEntry("ℕ^+", Nil, Nil, None, None, Format.default(Nil, Nil), Nil, Equals($, Comprehension.bind("a")(Naturals, lessThan(Zero, $))), None, Nil, Nil)
+      val PositiveNaturalsDefinition = TermDefinitionEntry("ℕ^+", Nil, Nil, None, None, Format.default(Nil, Nil), Nil, createDefinitionFromPredicate(Equals($, Comprehension.bind("a")(Naturals, lessThan(Zero, $)))), None, Nil, Nil)
       val PositiveNaturals = PositiveNaturalsDefinition()
-      val Inject = TermDefinitionEntry("⍳", Nil, Seq(ComponentType.TermComponent("a", Nil)), None, None, Format.Explicit("%0(%1)", "⍳(a)", 2, false, false), Nil, BlankDefinition, None, Nil, Nil)
+      val Inject = TermDefinitionEntry("⍳", Nil, Seq(ComponentType.TermComponent("a", Nil)), None, None, Format.Explicit("%0(%1)", "⍳(a)", 2, false, false), Nil, createDefinitionFromPredicate(BlankDefinition), None, Nil, Nil)
       val DefinitionOfPositiveNatural = createInference("Definition of Positive Natural", Nil, ForAll("n")(Equivalence(ElementOf($, PositiveNaturals), Conjunction(ElementOf($, Naturals), lessThan(Inject(Zero), $)))))
       val Relation = TypeDefinition("relation", "R", Some(Qualifier(Seq("A"), Format.Explicit("on A", Seq("A"), true, false))), None, BlankDefinition)
       val Irreflexive = PropertyDefinitionOnType("irreflexive", ParentTypeConditions(Relation, None, None, None, ConjunctionDefinition), None, BlankDefinition)()
@@ -462,7 +462,7 @@ class DerivationFinderSpec extends Specification with StepBuilderHelper {
       val Transitive = PropertyDefinitionOnType("transitive", ParentTypeConditions(Relation, None, None, None, ConjunctionDefinition), None, BlankDefinition)()
       val Complete = PropertyDefinitionOnType("complete", ParentTypeConditions(Relation, None, None, None, ConjunctionDefinition), None, BlankDefinition)()
       val TotalOrder = TypeDefinition("totalOrder", "R", Some(Qualifier(Seq("A"), Format.Explicit("on A", Seq("A"), true, false))), None, Conjunction(Conjunction(Conjunction(Relation(R, A), Antisymmetric(R, A)), Transitive(R, A)), Complete(R, A)))
-      val StrictOrderDefinition = TermDefinitionEntry("<", Nil, Nil, None, None, Format.default(Nil, Nil), Nil, φ($), None, Nil, Nil)
+      val StrictOrderDefinition = TermDefinitionEntry("<", Nil, Nil, None, None, Format.default(Nil, Nil), Nil, createDefinitionFromPredicate(φ($)), None, Nil, Nil)
       val StrictOrder = StrictOrderDefinition()
       val StrictOrderIsATotalOrder = createInference("< is a total order on N", Nil, TotalOrder(StrictOrder, Naturals))
 

@@ -168,7 +168,15 @@ trait TestExpressionDefinitions extends TestVariableDefinitions {
     format: Format.Basic,
     premises: Seq[Statement],
     definition: Statement
-  ): TermDefinitionEntry = TermDefinitionEntry(symbol, boundVariables, components, None, None, format, premises, definition, None, Nil, Nil)
+  ): TermDefinitionEntry = TermDefinitionEntry(symbol, boundVariables, components, None, None, format, premises, createDefinitionFromPredicate(definition), None, Nil, Nil)
+
+  /** The definition of a term by the given predicate - without a justification, if it needs one. */
+  def createDefinitionFromPredicate(predicate: Statement): TermDefinitionEntry.Definition = predicate match {
+    case DefinedStatement(Seq(FunctionParameter(0, 0), value: Term), definition) if definition.attributes.contains("equality") && value.removeExternalParameters(1).isDefined =>
+      TermDefinitionEntry.Equality(value.removeExternalParameters(1).get, definition)
+    case _ =>
+      TermDefinitionEntry.Property(predicate)
+  }
 
   val Implication = connective("→", 2, None).copy(attributes = Seq("deduction"))
   val DeductionDefinition = definitions.DeductionDefinition(Implication)
@@ -182,11 +190,11 @@ trait TestExpressionDefinitions extends TestVariableDefinitions {
   def ForAll(name: String)(expression: Statement) = ForAllDefinition.bind(name)(expression)
   def ForAllIn(name: String, term: Term)(expression: Statement) = ForAll(name)(Implication(ElementOf($, term), expression))
   val GeneralizationDefinition = definitions.GeneralizationDefinition(ForAllDefinition)
-  val ExistsDefinition = quantifier("∃", Some(Negation(ForAll("x")(Negation(φ($))))))
+  val ExistsDefinition = quantifier("∃", Some(Negation(ForAll("x")(Negation(φ($)))))).copy(attributes = Seq("existence"))
   def Exists(name: String)(expression: Statement) = ExistsDefinition.bind(name)(expression)
   def ExistsIn(name: String, term: Term)(expression: Statement) = Exists(name)(Conjunction(ElementOf($, term), expression))
   val Equals = predicate("=", 2, None).copy(attributes = Seq("equality"))
-  val ExistsUniqueDefinition = quantifier("∃!", Some(Exists("y")(ForAll("x")(Equivalence(φ($), Equals($, $.^))))))
+  val ExistsUniqueDefinition = quantifier("∃!", Some(Exists("y")(ForAll("x")(Equivalence(φ($), Equals($, $.^)))))).copy(attributes = Seq("uniqueness"))
   def ExistsUnique(name: String)(expression: Statement) = ExistsUniqueDefinition.bind(name)(expression)
   val UniqueExistenceDefinition = definitions.UniqueExistenceDefinition(ExistsUniqueDefinition)
   val ElementOf = predicate("∈", 2, None)
@@ -272,7 +280,7 @@ trait TestExpressionDefinitions extends TestVariableDefinitions {
     None,
     Format.default(Nil, Nil),
     Nil,
-    BlankDefinition,
+    createDefinitionFromPredicate(BlankDefinition),
     None,
     Seq("infix-relation"),
     Nil)

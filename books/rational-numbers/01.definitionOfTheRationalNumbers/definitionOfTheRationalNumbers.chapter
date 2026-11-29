@@ -5,6 +5,7 @@ conclusion ∃! ~ ∧ relation $0 product ℤ diff ℤ singleton apply ⍳_ℤ 0
 
 term ~_ℚ ()
   (∧ relation $0 product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ ∀ a → ∈ $0 ℤ ∀ b → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ ∀ c → ∈ $0 ℤ ∀ d → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ ↔ ∈ orderedPair orderedPair $$$$0 $$$0 orderedPair $$0 $0 $$$$$0 = apply ×ℤ orderedPair $$$$0 $0 apply ×ℤ orderedPair $$$0 $$0)
+  justification (c6af13492bd9a7221ded28e84081272638582ebe83ff3d96ed79f7a6ca6ec8fa)
   shorthand (~Q)
   attributes (infix-relation)
 

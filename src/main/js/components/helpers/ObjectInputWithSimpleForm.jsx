@@ -49,7 +49,7 @@ export default class ObjectInputWithSimpleForm extends React.Component {
 
     return <div ref={this.ref}>
       <h4>Add {description}</h4>
-      {_.map(values, (value, index) => {
+      {_.map(_.filter(values, v => !v.showIf || v.showIf(object)), (value, index) => {
         const {key, title, inputType, inputProps} = value;
         const computedInputProps = _.isFunction(inputProps) ? inputProps(object) : inputProps;
         return <SimpleControlGroup key={key} title={title} inputType={inputType} {...computedInputProps} value={object[key]} onChange={(value, callback) => this.setState({object: {...object, [key]: value}}, callback)} ref={index === 0 ? this.firstInputRef : null} readOnly={saving}/>

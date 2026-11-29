@@ -18,11 +18,9 @@ class BookStateManager {
   def books: Seq[Book] = _globalContext.allBooks
 
   /**
-    * Performs an update to the books, which sets the new books via the function it's given, and then saves any changed
-    * files. Unless the update only changes theorems, the new books first have their derived context refreshed (see
-    * [[RefreshDerivedContext]]), and are then checked by [[CheckCitedGeneratedInferences]], which throws a
-    * `BadRequestException` to reject the update - in which case the books are left as they were. Reloading from disk
-    * (`isReload`) skips both, as freshly parsed books are already consistent.
+    * Changing one entry can affect what others generate or rely on, so an update may be rejected because of entries that
+    * it didn't touch, leaving the books as they were. An `isReload` update isn't checked, as parsing has already ensured
+    * that the books are consistent.
     */
   def updateBooks[T](performUpdate: (ListWithKeys[Book] => GlobalContext) => T, isReload: Boolean = false): T = {
     this.synchronized {
@@ -35,6 +33,7 @@ class BookStateManager {
           } else {
             val newContext = GlobalContext(RefreshDerivedContext(newBooks))
             CheckCitedGeneratedInferences(oldContext, newContext).get
+            CheckTermJustifications(newContext).get
             newContext
           }
           wasUpdated = true

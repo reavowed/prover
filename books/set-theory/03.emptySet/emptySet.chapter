@@ -14,6 +14,7 @@ conclusion ∃! X ∀ x ¬ ∈ $0 $$0
 
 term ∅ ()
   (∀ x ¬ ∈ $0 $$0)
+  justification (37bba0ee9eaed03a74f0554bfa2a39d48216e95d4b8603267f0e757594c2217a)
   shorthand (empty)
 
 theorem A Set with No Elements Is the Empty Set

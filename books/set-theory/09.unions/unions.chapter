@@ -12,6 +12,7 @@ term union (a)
   name (Arbitrary Union)
   format (⋃a)
   (∀ x ↔ ∈ $0 $$0 ∃ y ∧ ∈ $0 t0 ∈ $$0 $0)
+  justification (94f6a0638721c7be5945ce6a740f65bc49bfe63c8138a744d1c1a7a78281a2a4)
 
 theorem Element of Arbitrary Union
 termVariables(a 0, A 0)

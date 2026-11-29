@@ -6,6 +6,7 @@ conclusion ∃! f ∧ ∧ binaryOperation $0 binaryOperationOn $0 ℕ ∧ ∀ n 
 term + ()
   disambiguator ℕ
   (∧ ∧ binaryOperation $0 binaryOperationOn $0 ℕ ∧ ∀ n → ∈ $0 ℕ = apply $$0 orderedPair $0 0ℕ $0 ∀ n → ∈ $0 ℕ ∀ m → ∈ $0 ℕ = apply $$$0 orderedPair $$0 successor $0 successor apply $$$0 orderedPair $$0 $0)
+  justification (5dad520a4bd16f2eea8bce0e597f2ee5c17a85458114a001a6b134c67eebf6f1)
   shorthand (+N)
   attributes (infix-function)
 

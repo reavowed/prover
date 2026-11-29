@@ -29,6 +29,15 @@ const StyledWrapper = styled.div`
     width: 1%;
     margin-bottom: 0;
   }
+  // Bootstrap only squares off controls that are direct children of the input group
+  .input-group > &:not(:first-child) .form-control {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+  .input-group > &:not(:last-child) .form-control {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
 `;
 
 export default React.forwardRef(function PrettifiedAutosuggest({renderSuggestion, ...props}, ref) {

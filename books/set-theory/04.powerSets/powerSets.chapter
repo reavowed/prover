@@ -12,6 +12,7 @@ term powerSet (a)
   name (Power Set)
   format (𝒫a)
   (∀ x ↔ ∈ $0 $$0 ⊆ $0 t0)
+  justification (4e92611cceb4466e23f643a63f4fdba5f7abcd01810ded7a6e15aa87b7a85b8e)
   shorthand (power)
 
 theorem Subset Is in Power Set

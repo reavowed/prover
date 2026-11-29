@@ -8,6 +8,7 @@ conclusion ∃! Y ∀ n ↔ ∈ $0 $$0 ∀ X → inductive $0 ∈ $$0 $0
 
 term ℕ ()
   (∀ n ↔ ∈ $0 $$0 ∀ X → inductive $0 ∈ $$0 $0)
+  justification (992d02a41fa53955570eef80074a2771da9fd8c9f3574a486460006e28e8aa9b)
   shorthand (nat)
 
 theorem An Element of All Inductive Sets Is a Natural Number

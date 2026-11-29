@@ -48,12 +48,14 @@ term first (x)
   format (x_0)
   premises (∃ a ∃ b = t0 orderedPair $$0 $0)
   (∃ b = t0 orderedPair $$0 $0)
+  justification (612f42a32ed48c046b6b6218e8af87fab20b39b998283327366a591871805394)
 
 term second (x)
   name (Second Element of Ordered Pair)
   format (x_1)
   premises (∃ a ∃ b = t0 orderedPair $$0 $0)
   (∃ a = t0 orderedPair $0 $$0)
+  justification (02f42cedcfe11c54fb2e8062e25d54b9db41940ffc3c8bc09dcf5c93627b2dac)
 
 write orderedPair first a second a as expandPair
 

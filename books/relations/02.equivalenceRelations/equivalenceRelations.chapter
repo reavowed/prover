@@ -69,6 +69,7 @@ term quotientFunction (f A B ≈)
   format (f/≈) requires-brackets
   premises (equivalenceRelation t3 t1, ∧ function t0 functionFrom t0 t1 t2, ∀ x → ∈ $0 t1 ∀ y → ∈ $0 t1 → ∈ orderedPair $$0 $0 t3 = apply t0 $$0 apply t0 $0)
   (∧ ∧ function $0 functionFrom $0 equivalenceQuotient t1 t3 t2 ∀ a → ∈ $0 t1 = apply $$0 equivalenceClass $0 t3 apply t0 $0)
+  justification (7938c10c5379b15187430eac31263bc3c7f8fa3fd48fc0ab12ae92da187c5475)
 
 theorem Existence of Relation on Product Quotient
 statementVariables(φ 4)

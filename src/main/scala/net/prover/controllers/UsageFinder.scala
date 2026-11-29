@@ -8,20 +8,20 @@ import net.prover.theorems.GetReferencedInferences
 
 import scala.util.Try
 
-case class UsagesForChapter(bookTitle: String, chapterTitle: String, theoremUsages: Seq[TheoremUsage])
-case class TheoremUsage(link: LinkSummary, inferenceIds: Set[String])
+case class UsagesForChapter(bookTitle: String, chapterTitle: String, entryUsages: Seq[EntryUsage])
+case class EntryUsage(link: LinkSummary, inferenceIds: Set[String])
 
 trait UsageFinder {
   def bookService: BookService
 
   def getInferenceUsages(entry: ChapterEntry): Seq[UsagesForChapter] = {
     val allInferences = entry.inferences.toSet[Inference]
-    def getInferenceLinks(chapterWithContext: ChapterWithContext): Seq[TheoremUsage] = {
+    def getInferenceLinks(chapterWithContext: ChapterWithContext): Seq[EntryUsage] = {
       for {
-        theoremWithContext <- chapterWithContext.theoremsWithContexts
-        usedInferences = GetReferencedInferences(theoremWithContext).intersect(allInferences)
+        entryWithContext <- chapterWithContext.entriesWithContexts
+        usedInferences = GetReferencedInferences(entryWithContext).intersect(allInferences)
         if usedInferences.nonEmpty
-      } yield TheoremUsage(LinkSummary(theoremWithContext), usedInferences.map(_.id))
+      } yield EntryUsage(LinkSummary(entryWithContext), usedInferences.map(_.id))
     }
     for {
       bookWithContext <- bookService.globalContext.booksWithContexts

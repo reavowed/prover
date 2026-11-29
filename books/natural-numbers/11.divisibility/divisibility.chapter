@@ -74,6 +74,7 @@ term gcd (a b)
   format (%0(a, b)) no-component-brackets
   premises (∈ t0 ℕ, ∈ t1 ℕ, ∨ ∈ orderedPair 0ℕ t0 <ℕ ∈ orderedPair 0ℕ t1 <ℕ)
   (∧ ∈ $0 ℕ ∧ ∈ orderedPair 0ℕ $0 <ℕ ∧ ∈ orderedPair $0 t0 |ℕ ∧ ∈ orderedPair $0 t1 |ℕ ∀ d → ∈ $0 ℕ → ∧ ∈ orderedPair $0 t0 |ℕ ∈ orderedPair $0 t1 |ℕ ∈ orderedPair $0 $$0 ≤ℕ)
+  justification (fdca5bec45aeddefe0db6dccc45667b7c5f3297a3000227347f4e338be7cc29d)
   shorthand (gcdN)
 
 comment Prime numbers.

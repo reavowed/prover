@@ -5,11 +5,13 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize
 import net.prover.entries.{EntryParsingContext, EntryWithContext}
 import net.prover.model._
 import net.prover.model.definitions.ExpressionDefinition.ComponentType
-import net.prover.model.definitions.{ExpressionDefinition, TermDefinition}
+import net.prover.model.definitions.{ExpressionDefinition, StatementDefinition, TermDefinition}
 import net.prover.model.expressions._
 import net.prover.parsing.Parser
 
-@JsonIgnoreProperties(Array("determiningQualifiers"))
+import scala.util.{Failure, Success, Try}
+
+@JsonIgnoreProperties(Array("determiningQualifiers", "definition"))
 case class TermDefinitionEntry(
     baseSymbol: String,
     boundVariableNames: Seq[String],
@@ -18,7 +20,7 @@ case class TermDefinitionEntry(
     explicitName: Option[String],
     format: Format.Basic,
     premises: Seq[Statement],
-    definitionPredicate: Statement,
+    definition: TermDefinitionEntry.Definition,
     shorthand: Option[String],
     attributes: Seq[String],
     disambiguatorAdders: Seq[DisambiguatorAdder],
@@ -26,8 +28,19 @@ case class TermDefinitionEntry(
   extends ExpressionDefinitionEntry
     with TypedExpressionDefinitionEntry[TermDefinitionEntry]
     with TermDefinition
-    with ChapterEntry.HasDefiningStatement
 {
+  /** The property that defines this term, where `$0` is the term itself. */
+  @JsonSerialize
+  override def definitionPredicate: Statement = definition.predicate
+  /** For the entry page: what this term is defined to be equal to, if it's defined by equality. */
+  @JsonSerialize
+  def value: Option[Term] = definition.asOptionalInstanceOf[TermDefinitionEntry.Equality].map(_.value)
+  @JsonIgnore
+  def justification: Option[TermJustification] = definition.asOptionalInstanceOf[TermDefinitionEntry.Property].flatMap(_.justification)
+  /** For the entry page: the inference that justifies this term's definition, if it's defined by a property. */
+  @JsonSerialize
+  def justificationInferenceId: Option[String] = justification.map(_.inference.id)
+
   override def typeName: String = "Term"
   override def referencedEntries: Set[ChapterEntry] = (definingStatement.referencedDefinitions ++ premises.flatMap(_.referencedDefinitions).toSet).map(_.associatedChapterEntry) - this
   /**
@@ -77,7 +90,11 @@ case class TermDefinitionEntry(
   // Equality is already by symbol only (from TermDefinition), so the determining qualifiers aren't part of it
   override def refreshDerivedContext(availableEntries: AvailableEntries): TermDefinitionEntry = {
     val newDeterminingQualifiers = TermDefinitionEntry.getDeterminingQualifiers(premises)(availableEntries)
-    if (newDeterminingQualifiers == determiningQualifiers) this else copy(determiningQualifiers = newDeterminingQualifiers)
+    val newDefinition = definition.updateJustificationInferenceSummaries(availableEntries)
+    if (newDeterminingQualifiers == determiningQualifiers && (newDefinition eq definition))
+      this
+    else
+      copy(definition = newDefinition, determiningQualifiers = newDeterminingQualifiers)
   }
   def withDisambiguator(newDisambiguator: Option[String]): TermDefinitionEntry = copy(disambiguator = newDisambiguator)
   override def withName(newName: Option[String]): TermDefinitionEntry = copy(explicitName = newName)
@@ -85,11 +102,7 @@ case class TermDefinitionEntry(
   override def withAttributes(newAttributes: Seq[String]): TermDefinitionEntry = copy(attributes = newAttributes)
   override def withFormat(newFormat: Format.Basic): TermDefinitionEntry = copy(format = newFormat)
   def withDisambiguatorAdders(newDisambiguatorAdders: Seq[DisambiguatorAdder]): TermDefinitionEntry = copy(disambiguatorAdders = newDisambiguatorAdders)
-  override def withDefiningStatement(newDefiningStatement: Statement) = copy(definitionPredicate = newDefiningStatement)
-
-  override def definingStatementParsingContext(implicit availableEntries: AvailableEntries) = {
-    ExpressionParsingContext.forComponentTypes(componentTypes).addInitialParameter("_")
-  }
+  def withDefinition(newDefinition: TermDefinitionEntry.Definition): TermDefinitionEntry = copy(definition = newDefinition)
 
   override def serializedLines: Seq[String] = Seq(s"term $baseSymbol $serializedComponents") ++
     (disambiguator.map(d => s"disambiguator $d").toSeq ++
@@ -97,6 +110,7 @@ case class TermDefinitionEntry(
       format.serialized.toSeq ++
       (if (premises.nonEmpty) Seq(s"premises (${premises.map(_.serialized).mkString(", ")})") else Nil) ++
       Seq("(" + definitionPredicate.serialized + ")") ++
+      justification.map(j => s"justification ${j.serialized}").toSeq ++
       shorthand.map(s => s"shorthand ($s)").toSeq ++
       Attributes.serialize(attributes).toSeq ++
       (if (disambiguatorAdders.nonEmpty) Seq("disambiguatorAdders " + disambiguatorAdders.serialized) else Nil)
@@ -116,7 +130,7 @@ case class TermDefinitionEntry(
       explicitName,
       format,
       newPremises,
-      definitionPredicate.replaceDefinitions(expressionDefinitionReplacements),
+      definition.replaceDefinitions(expressionDefinitionReplacements, entryWithContext.availableEntries),
       shorthand,
       attributes,
       disambiguatorAdders.map(_.replaceDefinitions(expressionDefinitionReplacements)),
@@ -126,6 +140,92 @@ case class TermDefinitionEntry(
 
 object TermDefinitionEntry extends ChapterEntryParser {
   override val name: String = "term"
+
+  sealed trait Definition {
+    def predicate: Statement
+    def updateJustificationInferenceSummaries(availableEntries: AvailableEntries): Definition
+    def replaceDefinitions(expressionDefinitionReplacements: Map[ExpressionDefinition, ExpressionDefinition], availableEntries: AvailableEntries): Definition
+    /** Checks that this is a valid definition given the entries before the term, for a term with the given premises. */
+    def validate(premises: Seq[Statement])(implicit availableEntries: AvailableEntries): Try[Unit]
+  }
+
+  /** Defines a term to be equal to some other term, so that it doesn't need a justification. */
+  case class Equality(value: Term, equalityDefinition: StatementDefinition) extends Definition {
+    override val predicate: Statement = equalityDefinition(FunctionParameter(0, 0), value.insertExternalParameters(1))
+    override def updateJustificationInferenceSummaries(availableEntries: AvailableEntries): Definition = this
+    override def replaceDefinitions(expressionDefinitionReplacements: Map[ExpressionDefinition, ExpressionDefinition], availableEntries: AvailableEntries): Definition = {
+      Equality(
+        value.replaceDefinitions(expressionDefinitionReplacements),
+        expressionDefinitionReplacements.get(equalityDefinition).flatMap(_.asOptionalInstanceOf[StatementDefinition]).getOrElse(equalityDefinition))
+    }
+    override def validate(premises: Seq[Statement])(implicit availableEntries: AvailableEntries): Try[Unit] = {
+      if (availableEntries.equalityDefinitionOption.contains(equalityDefinition))
+        Success(())
+      else
+        Failure(new Exception("Definition by equality is not possible without equality"))
+    }
+  }
+  object Equality {
+    /** Recognises a predicate of the form `$ = A`, where A doesn't mention `$`. */
+    def fromPredicate(predicate: Statement)(implicit availableEntries: AvailableEntries): Option[Equality] = {
+      availableEntries.equalityDefinitionOption.flatMap { equalityDefinition =>
+        predicate match {
+          case DefinedStatement(Seq(FunctionParameter(0, 0), term: Term), `equalityDefinition`) =>
+            term.removeExternalParameters(1).map(Equality(_, equalityDefinition))
+          case _ =>
+            None
+        }
+      }
+    }
+  }
+
+  /**
+    * Defines a term to be something with a given property. The justification is that such a thing exists. This is always
+    * given when parsing or editing - it's only optional so that definitions can be constructed without one in tests.
+    */
+  case class Property(predicate: Statement, justification: Option[TermJustification] = None) extends Definition {
+    override def updateJustificationInferenceSummaries(availableEntries: AvailableEntries): Definition = {
+      val newJustification = justification.map(_.updateInferenceSummaries(availableEntries))
+      if (newJustification.zip(justification).forall(_ eq _)) this else copy(justification = newJustification)
+    }
+    override def replaceDefinitions(expressionDefinitionReplacements: Map[ExpressionDefinition, ExpressionDefinition], availableEntries: AvailableEntries): Definition = {
+      Property(
+        predicate.replaceDefinitions(expressionDefinitionReplacements),
+        justification.map(_.replaceDefinitions(expressionDefinitionReplacements, availableEntries)))
+    }
+    override def validate(premises: Seq[Statement])(implicit availableEntries: AvailableEntries): Try[Unit] = {
+      justification match {
+        case Some(justification) => justification.validate(premises, predicate)
+        case None => Success(())
+      }
+    }
+  }
+
+  object WithDefinition {
+    def unapply(term: TermDefinitionEntry): Some[Definition] = Some(term.definition)
+  }
+
+  private def definitionParser(symbol: String, premises: Seq[Statement], expressionParsingContext: ExpressionParsingContext): Parser[Definition] = {
+    given availableEntries: AvailableEntries = expressionParsingContext.availableEntries
+    for {
+      predicate <- Statement.parser(expressionParsingContext.addInitialParameter("_")).inParens
+      justificationIds <- Parser.optional("justification", Parser.wordsInParens)
+    } yield {
+      def fail(message: String) = throw new Exception(s"Invalid definition of term '$symbol': $message")
+      (Equality.fromPredicate(predicate), justificationIds) match {
+        case (Some(equality), None) =>
+          equality
+        case (Some(_), Some(_)) =>
+          fail("a definition by equality does not need a justification")
+        case (None, None) =>
+          fail("no justification given")
+        case (None, Some(inferenceId +: extractionIds)) if extractionIds.length <= 1 =>
+          Property(predicate, Some(TermJustification.fromIds(inferenceId, extractionIds.headOption, premises, predicate).recover(e => fail(e.getMessage)).get))
+        case (None, Some(_)) =>
+          fail("a justification must be an inference id and optionally an extraction id")
+      }
+    }
+  }
 
   /**
     * The premises that say a component is of a type without its own qualifier (e.g. `f is a function`), each with the
@@ -165,7 +265,7 @@ object TermDefinitionEntry extends ChapterEntryParser {
       name <- nameParser
       format <- Format.optionalParserForExpressionDefinition(baseSymbol, boundVariables, componentTypes)
       premises <- premisesParser(expressionParsingContext)
-      definitionPredicate <- Statement.parser(expressionParsingContext.addInitialParameter("_")).inParens
+      definition <- definitionParser(baseSymbol, premises, expressionParsingContext)
       shorthand <- ExpressionDefinitionEntry.shorthandParser
       attributes <- Attributes.parser
       disambiguatorAdders <- Parser.optional("disambiguatorAdders", DisambiguatorAdder.listParser).getOrElse(Nil)
@@ -178,7 +278,7 @@ object TermDefinitionEntry extends ChapterEntryParser {
         name,
         format,
         premises,
-        definitionPredicate,
+        definition,
         shorthand,
         attributes,
         disambiguatorAdders,

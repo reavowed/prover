@@ -9,7 +9,7 @@ import {NavLinks} from "./pages/components/NavLinks";
 import Usages from "./pages/components/Usages";
 import {Page} from "./pages/Page";
 
-export function ExpressionDefinition({url, title, definition, setDefinition, bookLink, chapterLink, previous, next, usages, hasDisambiguator, children, availableEntries}) {
+export function ExpressionDefinition({url, title, definition, setDefinition, bookLink, chapterLink, previous, next, usages, hasDisambiguator, definitionEditor, children, availableEntries}) {
   const displaySettings = DisplaySettings.forExpressionDefinition(definition, availableEntries);
   const serializedFormat = definition.format.originalValue ?
     "(" + definition.format.originalValue + ")" + (definition.format.requiresBrackets ? " requires-brackets" : "") + (definition.format.requiresComponentBrackets ? "" : " no-component-brackets") :
@@ -30,11 +30,6 @@ export function ExpressionDefinition({url, title, definition, setDefinition, boo
       process: newDisambiguatorAddersText => _.filter(newDisambiguatorAddersText.split(/\r?\n/).map(_.trim), s => s.length),
       inputType: InputWithShorthandReplacement,
       inputProps: {as: "textarea"}
-    },
-    definition.definitionPredicate && {
-      label: "Definition Predicate",
-      initialValue: definition.definitionPredicate.serializeNicely([["_"]], displaySettings.variableDefinitions),
-      endpointName: "definingStatement"
     }
   ];
 
@@ -45,6 +40,7 @@ export function ExpressionDefinition({url, title, definition, setDefinition, boo
         <h3>{title}:  <CopiableExpression expression={definition.defaultValue} /></h3>
         {children}
         <EditableProperties url={url} updateEntry={setDefinition} definitions={editableProperties} />
+        {definitionEditor}
         {definition.definitionInference && <Usages.ForInference usages={usages} inferenceId={definition.definitionInference.id} />}
         {(definition.qualifiedInferences || []).map(({description, inferenceId}) =>
           <Usages.ForInference key={inferenceId} usages={usages} inferenceId={inferenceId} title={`Definition ${description}`} />

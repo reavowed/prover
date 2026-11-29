@@ -10,6 +10,7 @@ term absZ (a)
   format (|a|) no-component-brackets
   premises (∈ t0 ℤ)
   (∧ ∈ $0 ℤ ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ $0 ≤ℤ ∨ = $0 t0 = $0 negativeℤ t0)
+  justification (6eacffdf3b6856550da7d632ef3d97b493813a3741d4fae21985d33764a21e58)
 
 theorem Absolute Value Is Unique
 termVariables(a 0, b 0)

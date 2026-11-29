@@ -20,6 +20,7 @@ term replacementSet ($x A with x F)
   name (Replacement Set)
   format ({ F | x ∈ A }) no-component-brackets
   (∀ y ↔ ∈ $0 $$0 ∃ a ∧ ∈ $0 t0 = $$0 with ($0) t1)
+  justification (149e607f0d674b93b1d269a9739067610af073f54768c5f1643e977e9359eb31)
 
 theorem Membership Condition for Replacement Set
 termVariables(S 0, A 0, F 1)

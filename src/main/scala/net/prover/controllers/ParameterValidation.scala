@@ -4,7 +4,7 @@ import net.prover.exceptions.BadRequestException
 import net.prover.model._
 import net.prover.model.definitions.ExpressionDefinition.ComponentType
 import net.prover.model.definitions.{Qualifier, TermListAdapter}
-import net.prover.model.entries.{RequiredParentObjects, TypeDefinition, TypeQualifierDefinition}
+import net.prover.model.entries.{RequiredParentObjects, TermDefinitionEntry, TermJustification, TypeDefinition, TypeQualifierDefinition}
 import net.prover.model.expressions.{Statement, Term}
 import net.prover.parsing.Parser
 
@@ -37,6 +37,28 @@ trait ParameterValidation {
       .map(f => Format.parserForExpressionDefinition(symbol, boundVariableNames, componentTypes).parseFromString(f, "format"))
       .getOrElse(Format.default(boundVariableNames, componentTypes))
       .recoverWithBadRequest
+  }
+  def getTermDefinitionByEquality(valueText: String, componentTypes: Seq[ComponentType])(implicit availableEntries: AvailableEntries): Try[TermDefinitionEntry.Equality] = {
+    for {
+      equalityDefinition <- availableEntries.equalityDefinitionOption.orBadRequest("Cannot define a term by equality without equality")
+      valueText <- getMandatoryString(valueText, "Value")
+      value <- Term.parser(ExpressionParsingContext.forComponentTypes(componentTypes)).parseFromString(valueText, "value").recoverWithBadRequest
+    } yield TermDefinitionEntry.Equality(value, equalityDefinition)
+  }
+  def getTermDefinitionByProperty(
+    predicateText: String,
+    justificationText: String,
+    componentTypes: Seq[ComponentType],
+    premises: Seq[Statement])(
+    implicit availableEntries: AvailableEntries
+  ): Try[TermDefinitionEntry.Property] = {
+    for {
+      predicateText <- getMandatoryString(predicateText, "Definition")
+      predicate <- Statement.parser(ExpressionParsingContext.forComponentTypes(componentTypes).addInitialParameter("_")).parseFromString(predicateText, "definition").recoverWithBadRequest
+      _ <- TermDefinitionEntry.Equality.fromPredicate(predicate).isEmpty.orBadRequest("A term defined to be equal to another should be defined by equality instead")
+      justificationText <- getMandatoryString(justificationText, "Justification")
+      justification <- TermJustification.find(justificationText, premises, predicate).get.recoverWithBadRequest
+    } yield TermDefinitionEntry.Property(predicate, Some(justification))
   }
   def getTypeDefinition(symbol: String)(implicit availableEntries: AvailableEntries): Try[TypeDefinition] = {
     availableEntries.typeDefinitions.get(symbol).orBadRequest(s"Unknown type '$symbol'")
