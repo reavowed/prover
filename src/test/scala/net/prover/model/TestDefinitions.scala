@@ -168,7 +168,7 @@ trait TestExpressionDefinitions extends TestVariableDefinitions {
     format: Format.Basic,
     premises: Seq[Statement],
     definition: Statement
-  ): TermDefinitionEntry = TermDefinitionEntry(symbol, boundVariables, components, None, None, format, premises, createDefinitionFromPredicate(definition), None, Nil, Nil)
+  ): TermDefinitionEntry = TermDefinitionEntry(symbol, boundVariables, components, None, None, format, premises, createDefinitionFromPredicate(definition), None, Nil, Nil, equalityDefinition = Some(Equals))
 
   /** The definition of a term by the given predicate - without a justification, if it needs one. */
   def createDefinitionFromPredicate(predicate: Statement): TermDefinitionEntry.Definition = predicate match {
@@ -283,7 +283,8 @@ trait TestExpressionDefinitions extends TestVariableDefinitions {
     createDefinitionFromPredicate(BlankDefinition),
     None,
     Seq("infix-relation"),
-    Nil)
+    Nil,
+    equalityDefinition = Some(Equals))
   val LessThan = DefinedTerm(Nil, LessThanDefinition)(Nil)
   def lessThan(a: Term, b: Term): Statement = ElementOf(Pair(a, b), LessThan)
 

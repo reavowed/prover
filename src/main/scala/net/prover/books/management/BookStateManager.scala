@@ -19,8 +19,7 @@ class BookStateManager {
 
   /**
     * Changing one entry can affect what others generate or rely on, so an update may be rejected because of entries that
-    * it didn't touch, leaving the books as they were. An `isReload` update isn't checked, as parsing has already ensured
-    * that the books are consistent.
+    * it didn't touch, leaving the books as they were. An `isReload` update isn't checked.
     */
   def updateBooks[T](performUpdate: (ListWithKeys[Book] => GlobalContext) => T, isReload: Boolean = false): T = {
     this.synchronized {
@@ -34,6 +33,7 @@ class BookStateManager {
             val newContext = GlobalContext(RefreshDerivedContext(newBooks))
             CheckCitedGeneratedInferences(oldContext, newContext).get
             CheckTermJustifications(newContext).get
+            CheckUniquenessInferencesNotDuplicated(newContext).get
             newContext
           }
           wasUpdated = true

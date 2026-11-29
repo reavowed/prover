@@ -168,6 +168,21 @@ object Inference {
       conclusion: Statement)
     extends Inference.Definition
 
+  /**
+    * That a term is the only one with the property that defines it, e.g. `∀x ¬x∈a ⊢ a = ∅`. The qualified version, such
+    * as for `f(a)` where f is a function from A → B, also has the text of its qualifier.
+    */
+  case class TermUniqueness(
+      nameOfDefinition: String,
+      qualifierText: Option[String],
+      variableDefinitions: VariableDefinitions,
+      premises: Seq[Statement],
+      conclusion: Statement)
+    extends Inference.Definition
+  {
+    override def name: String = (s"Uniqueness of ${nameOfDefinition.capitalizeWords}" +: qualifierText.toSeq).mkString(" ")
+  }
+
   def unapply(inference: Inference): Option[(String, Seq[Statement], Statement)] = {
     Some(inference.name, inference.premises, inference.conclusion)
   }

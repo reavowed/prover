@@ -87,19 +87,39 @@ assume = absZ t0 negativeℤ t0 {
   }
 }
 prove ∨ = apply ×ℤ orderedPair absZ t0 absZ t1 apply ×ℤ orderedPair t0 t1 = apply ×ℤ orderedPair absZ t0 absZ t1 negativeℤ apply ×ℤ orderedPair t0 t1 3e9800d493cd5840a0081a9676ec986846a2652aefcc549f1d631ee37a06dde0 (= absZ t0 t0, = absZ t0 negativeℤ t0, ∨ = apply ×ℤ orderedPair absZ t0 absZ t1 apply ×ℤ orderedPair t0 t1 = apply ×ℤ orderedPair absZ t0 absZ t1 negativeℤ apply ×ℤ orderedPair t0 t1) () 1 3 4
-elided 21bc155f2e8af12126767c5ddccdba69ccdda0018453939796984cdb4e030fbb {
-  prove ∈ apply ×ℤ orderedPair t0 t1 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (t0, t1) p0 p1
-  inferenceExtraction {
-    prove ∧ ∈ absZ t0 ℤ ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ t0 ≤ℤ ∨ = absZ t0 t0 = absZ t0 negativeℤ t0 76be83918bcfbee90b909d7562c1f3353842fa5186c758f41b55f8657ddc3aa6 () (t0) p0
-    prove ∈ absZ t0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ absZ t0 ℤ, ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ t0 ≤ℤ ∨ = absZ t0 t0 = absZ t0 negativeℤ t0) () 6.1.0
+inferenceWithPremiseDerivations {
+  composed {
+    known ∈ t0 ℤ
+    known ∈ t1 ℤ
+    prove ∈ apply ×ℤ orderedPair t0 t1 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (t0, t1) p0 p1
+  }
+  combined {
+    composed {
+      composed {
+        known ∈ t0 ℤ
+        inferenceExtraction {
+          prove ∧ ∈ absZ t0 ℤ ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ t0 ≤ℤ ∨ = absZ t0 t0 = absZ t0 negativeℤ t0 76be83918bcfbee90b909d7562c1f3353842fa5186c758f41b55f8657ddc3aa6 () (t0) p0
+          prove ∈ absZ t0 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ absZ t0 ℤ, ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ t0 ≤ℤ ∨ = absZ t0 t0 = absZ t0 negativeℤ t0) () 6.1.0
+        }
+      }
+      composed {
+        known ∈ t1 ℤ
+        inferenceExtraction {
+          prove ∧ ∈ absZ t1 ℤ ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ t1 ≤ℤ ∨ = absZ t1 t1 = absZ t1 negativeℤ t1 76be83918bcfbee90b909d7562c1f3353842fa5186c758f41b55f8657ddc3aa6 () (t1) p1
+          prove ∈ absZ t1 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ absZ t1 ℤ, ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ t1 ≤ℤ ∨ = absZ t1 t1 = absZ t1 negativeℤ t1) () 6.2.0
+        }
+      }
+      prove ∈ apply ×ℤ orderedPair absZ t0 absZ t1 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (absZ t0, absZ t1) 6.1 6.2
+    }
+    combined {
+      known ∈ orderedPair apply ⍳_ℤ 0ℕ apply ×ℤ orderedPair absZ t0 absZ t1 ≤ℤ
+      known ∨ = apply ×ℤ orderedPair absZ t0 absZ t1 apply ×ℤ orderedPair t0 t1 = apply ×ℤ orderedPair absZ t0 absZ t1 negativeℤ apply ×ℤ orderedPair t0 t1
+      prove ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ apply ×ℤ orderedPair absZ t0 absZ t1 ≤ℤ ∨ = apply ×ℤ orderedPair absZ t0 absZ t1 apply ×ℤ orderedPair t0 t1 = apply ×ℤ orderedPair absZ t0 absZ t1 negativeℤ apply ×ℤ orderedPair t0 t1 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∈ orderedPair apply ⍳_ℤ 0ℕ apply ×ℤ orderedPair absZ t0 absZ t1 ≤ℤ, ∨ = apply ×ℤ orderedPair absZ t0 absZ t1 apply ×ℤ orderedPair t0 t1 = apply ×ℤ orderedPair absZ t0 absZ t1 negativeℤ apply ×ℤ orderedPair t0 t1) () 0 5
+    }
+    prove ∧ ∈ apply ×ℤ orderedPair absZ t0 absZ t1 ℤ ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ apply ×ℤ orderedPair absZ t0 absZ t1 ≤ℤ ∨ = apply ×ℤ orderedPair absZ t0 absZ t1 apply ×ℤ orderedPair t0 t1 = apply ×ℤ orderedPair absZ t0 absZ t1 negativeℤ apply ×ℤ orderedPair t0 t1 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∈ apply ×ℤ orderedPair absZ t0 absZ t1 ℤ, ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ apply ×ℤ orderedPair absZ t0 absZ t1 ≤ℤ ∨ = apply ×ℤ orderedPair absZ t0 absZ t1 apply ×ℤ orderedPair t0 t1 = apply ×ℤ orderedPair absZ t0 absZ t1 negativeℤ apply ×ℤ orderedPair t0 t1) () 6.3 6.4
   }
   inferenceExtraction {
-    prove ∧ ∈ absZ t1 ℤ ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ t1 ≤ℤ ∨ = absZ t1 t1 = absZ t1 negativeℤ t1 76be83918bcfbee90b909d7562c1f3353842fa5186c758f41b55f8657ddc3aa6 () (t1) p1
-    prove ∈ absZ t1 ℤ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∈ absZ t1 ℤ, ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ absZ t1 ≤ℤ ∨ = absZ t1 t1 = absZ t1 negativeℤ t1) () 6.2.0
-  }
-  prove ∈ apply ×ℤ orderedPair absZ t0 absZ t1 ℤ b5883fd1dce941c216e8e600685e39e0ebf2f0e13b4f468a9fb7b8acae6cad3a () (absZ t0, absZ t1) 6.1 6.2
-  inferenceExtraction {
-    prove = apply ×ℤ orderedPair absZ t0 absZ t1 absZ apply ×ℤ orderedPair t0 t1 21bc155f2e8af12126767c5ddccdba69ccdda0018453939796984cdb4e030fbb () (apply ×ℤ orderedPair t0 t1, apply ×ℤ orderedPair absZ t0 absZ t1) 6.0 6.3 0 5
-    prove = absZ apply ×ℤ orderedPair t0 t1 apply ×ℤ orderedPair absZ t0 absZ t1 da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (apply ×ℤ orderedPair absZ t0 absZ t1, absZ apply ×ℤ orderedPair t0 t1) 6.4.0
+    prove = apply ×ℤ orderedPair absZ t0 absZ t1 absZ apply ×ℤ orderedPair t0 t1 fddcf329ac96f80af5030c43922c56e965d5f0ba348d0771c9365f181a33a6f9 () (apply ×ℤ orderedPair t0 t1, apply ×ℤ orderedPair absZ t0 absZ t1) 6.0 6.5
+    prove = absZ apply ×ℤ orderedPair t0 t1 apply ×ℤ orderedPair absZ t0 absZ t1 da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (apply ×ℤ orderedPair absZ t0 absZ t1, absZ apply ×ℤ orderedPair t0 t1) 6.6.0
   }
 }

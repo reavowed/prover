@@ -19,11 +19,6 @@ term ∅ ()
 
 theorem A Set with No Elements Is the Empty Set
 termVariables(a 0)
-premise ∀ x ¬ ∈ $0 t0
-conclusion = t0 ∅
-
-theorem A Set with No Elements Is the Empty Set
-termVariables(a 0)
 premise ¬ ∃ x ∈ $0 t0
 conclusion = t0 ∅
 

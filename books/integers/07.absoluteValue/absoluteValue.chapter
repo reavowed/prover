@@ -12,14 +12,6 @@ term absZ (a)
   (∧ ∈ $0 ℤ ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ $0 ≤ℤ ∨ = $0 t0 = $0 negativeℤ t0)
   justification (6eacffdf3b6856550da7d632ef3d97b493813a3741d4fae21985d33764a21e58)
 
-theorem Absolute Value Is Unique
-termVariables(a 0, b 0)
-premise ∈ t0 ℤ
-premise ∈ t1 ℤ
-premise ∈ orderedPair apply ⍳_ℤ 0ℕ t1 ≤ℤ
-premise ∨ = t1 t0 = t1 negativeℤ t0
-conclusion = t1 absZ t0
-
 theorem Non-Negative Integer Is Its Own Absolute Value
 termVariables(a 0)
 premise ∈ t0 ℤ

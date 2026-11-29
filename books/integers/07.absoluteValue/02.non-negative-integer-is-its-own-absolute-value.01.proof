@@ -2,10 +2,18 @@ assume ∈ orderedPair apply ⍳_ℤ 0ℕ t0 ≤ℤ {
   prove = t0 t0 12132c1c387352ed15f80fb5954b5d7a80c2cb58f6f290f43d9b4417b54bc465 () (t0)
   inferenceWithPremiseDerivations {
     combined {
-      known = t0 t0
-      prove ∨ = t0 t0 = t0 negativeℤ t0 6ccfde38da3fbc5937d0be48df56b30e7fce440242958bd0ca09d3eb86c6fda3 (= t0 t0, = t0 negativeℤ t0) () 0.0
+      known ∈ t0 ℤ
+      combined {
+        known ∈ orderedPair apply ⍳_ℤ 0ℕ t0 ≤ℤ
+        combined {
+          known = t0 t0
+          prove ∨ = t0 t0 = t0 negativeℤ t0 6ccfde38da3fbc5937d0be48df56b30e7fce440242958bd0ca09d3eb86c6fda3 (= t0 t0, = t0 negativeℤ t0) () 0.0
+        }
+        prove ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ t0 ≤ℤ ∨ = t0 t0 = t0 negativeℤ t0 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∈ orderedPair apply ⍳_ℤ 0ℕ t0 ≤ℤ, ∨ = t0 t0 = t0 negativeℤ t0) () 0a 0.1.0
+      }
+      prove ∧ ∈ t0 ℤ ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ t0 ≤ℤ ∨ = t0 t0 = t0 negativeℤ t0 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∈ t0 ℤ, ∧ ∈ orderedPair apply ⍳_ℤ 0ℕ t0 ≤ℤ ∨ = t0 t0 = t0 negativeℤ t0) () p0 0.1.1
     }
-    prove = t0 absZ t0 21bc155f2e8af12126767c5ddccdba69ccdda0018453939796984cdb4e030fbb () (t0, t0) p0 p0 0a 0.1.0
+    prove = t0 absZ t0 fddcf329ac96f80af5030c43922c56e965d5f0ba348d0771c9365f181a33a6f9 () (t0, t0) 0.1.2 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 0.1.2
   }
 }
 assume = t0 absZ t0 {

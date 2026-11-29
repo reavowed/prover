@@ -2,7 +2,7 @@ package net.prover.model.entries
 
 import net.prover.model.*
 import net.prover.model.definitions.{Definitions, ExpressionDefinition}
-import net.prover.model.expressions.Statement
+import net.prover.model.expressions.{DefinedStatement, Statement}
 import net.prover.proving.extraction.{ExtractionCalculator, InferenceExtraction}
 
 import scala.util.{Failure, Success, Try}
@@ -14,6 +14,12 @@ import scala.util.{Failure, Success, Try}
 case class TermJustification(inference: Inference.Summary, extraction: Option[TermJustification.Extraction] = None) {
   /** The statement that justifies the definition. */
   def result: Inference.Summary = extraction.map(_.result).getOrElse(inference)
+
+  /** Whether the result is of the form `∃!x φ(x)`, rather than only `∃x φ(x)`. */
+  def provesUniqueness: Boolean = result.conclusion match {
+    case DefinedStatement(_, definition) => definition.attributes.contains("uniqueness")
+    case _ => false
+  }
 
   /** Every inference that the justification depends on. */
   def referencedInferences: Seq[Inference.Summary] = inference +: extraction.toSeq.flatMap(_.extractionInferences)

@@ -45,6 +45,10 @@ export function ExpressionDefinition({url, title, definition, setDefinition, boo
         {(definition.qualifiedInferences || []).map(({description, inferenceId}) =>
           <Usages.ForInference key={inferenceId} usages={usages} inferenceId={inferenceId} title={`Definition ${description}`} />
         )}
+        {definition.uniquenessInferenceId && <Usages.ForInference usages={usages} inferenceId={definition.uniquenessInferenceId} title="Uniqueness" />}
+        {(definition.qualifiedUniquenessInferenceIds || []).map(({description, inferenceId}) =>
+          <Usages.ForInference key={inferenceId} usages={usages} inferenceId={inferenceId} title={`Uniqueness ${description}`} />
+        )}
         {definition.constructionInference && <Usages.ForInference usages={usages} inferenceId={definition.constructionInference.id} title="Construction" />}
         {definition.deconstructionInference && <Usages.ForInference usages={usages} inferenceId={definition.deconstructionInference.id} title="Deconstruction" />}
       </Page>

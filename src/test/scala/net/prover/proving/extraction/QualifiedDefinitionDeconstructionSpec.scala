@@ -3,7 +3,7 @@ package net.prover.proving.extraction
 import net.prover.StepBuilderHelper
 import net.prover.model.TestDefinitions.*
 import net.prover.model.expressions.{Statement, Term, TermVariable}
-import net.prover.model.entries.{DeterminingQualifier, ParentTypeConditions, PropertyDefinitionOnType, RelatedObjectDefinition, RequiredParentObjects}
+import net.prover.model.entries.{DeterminingQualifier, ParentTypeConditions, PropertyDefinitionOnType, RelatedObjectDefinition, RequiredParentObjects, TermDefinitionEntry, TermJustification}
 import net.prover.model.utils.ExpressionUtils
 import net.prover.model.proof.{Step, StepContext}
 import net.prover.model.{AvailableEntries, Substitutions, TermVariablePlaceholder, VariableDefinitions}
@@ -522,6 +522,28 @@ class QualifiedDefinitionDeconstructionSpec extends Specification with StepBuild
       inference.premises must beEqualTo(Seq(Conjunction(Function(function), FunctionFrom(function, qualifiedA, qualifiedB)), ElementOf(argument, qualifiedA)))
       inference.conclusion must beEqualTo(apply.definingStatement)
       inference.variableDefinitions.terms.map(_.name) must beEqualTo(Seq("f", "a", "A", "B"))
+    }
+
+    "restate the term's uniqueness" in {
+      val function = TermVariablePlaceholder("f", 0)
+      val argument = TermVariablePlaceholder("a", 1)
+      val unjustifiedApply = applyDefinition(function, argument, Seq(function, argument))
+      val predicate = unjustifiedApply.definitionPredicate
+      val existsUniquely = createInference("Application Exists Uniquely", unjustifiedApply.premises, ExistsUnique("b")(predicate))
+      val apply = unjustifiedApply
+        .withDefinition(TermDefinitionEntry.Property(predicate, Some(TermJustification(existsUniquely.summary))))
+        .refreshDerivedContext(defaultAvailableEntriesPlus(existsUniquely))
+      val Seq((_, inference)) = apply.qualifiedUniquenessInferences
+      val value = TermVariable(2, Nil)
+      val (from, to) = (TermVariable(3, Nil), TermVariable(4, Nil))
+
+      inference.name must beEqualTo("Uniqueness of Apply from A to B")
+      inference.premises must beEqualTo(Seq(
+        Conjunction(Function(function), FunctionFrom(function, from, to)),
+        ElementOf(argument, from),
+        ElementOf(Pair(argument, value), function)))
+      inference.conclusion must beEqualTo(Equals(value, apply.defaultValue))
+      inference.variableDefinitions.terms.map(_.name) must beEqualTo(Seq("f", "a", "b", "A", "B"))
     }
 
     "restate the premises for a type statement about a component other than the first" in {

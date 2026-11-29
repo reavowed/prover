@@ -1,6 +1,8 @@
 package net.prover.model
 
+import net.prover.JsonMapping
 import net.prover.model.TestDefinitions.{*, given}
+import net.prover.model.definitions.ExpressionDefinition.{ComponentArgument, ComponentType}
 import net.prover.model.entries.{Axiom, ChapterEntry, TermDefinitionEntry, TermJustification}
 import net.prover.model.expressions.{FunctionParameter, Statement}
 import org.specs2.execute.Result
@@ -122,6 +124,83 @@ class TermDefinitionSpec extends Specification {
       given availableEntries: AvailableEntries = defaultAvailableEntriesPlus(emptySetExistsConditionally)
       TermJustification.find(emptySetExistsConditionally.id, Seq(Equals(a, b), ElementOf(a, b)), isEmpty) must beSuccessfulTry
       TermJustification.find(emptySetExistsConditionally.id, Seq(ElementOf(b, a)), isEmpty) must beFailedTry
+    }
+  }
+
+  "a term's uniqueness" should {
+    def parseAndGetUniqueness(term: TermDefinitionEntry, entries: ChapterEntry*): Option[Inference.TermUniqueness] = {
+      parseTermDefinition(term.serializedLines.mkString("\n"), entries).uniquenessInference
+    }
+
+    "follow from a justification by unique existence" in {
+      val term = createConstantTermDefinition("N", createPropertyDefinitionWithJustification(isEmpty, emptySetExistsUniquely))
+      val Some(uniqueness) = parseAndGetUniqueness(term, emptySetExistsUniquely): @unchecked
+      uniqueness.name must beEqualTo("Uniqueness of N")
+      uniqueness.premises must beEqualTo(Seq(ForAll("x")(Negation(ElementOf($, a)))))
+      uniqueness.conclusion must beEqualTo(Equals(a, term.defaultValue))
+      uniqueness.variableDefinitions.terms.map(_.name) must beEqualTo(Seq("a"))
+    }
+
+    "follow from an extraction of unique existence" in {
+      given availableEntries: AvailableEntries = defaultAvailableEntriesPlus(emptySetExistsAndMore)
+      val justification = TermJustification.find(emptySetExistsAndMore.id, Nil, isEmpty).get
+      val term = createConstantTermDefinition("N", TermDefinitionEntry.Property(isEmpty, Some(justification)))
+      parseAndGetUniqueness(term, emptySetExistsAndMore).map(_.conclusion) must beSome(Equals(a, term.defaultValue): Statement)
+    }
+
+    "not follow from existence alone, or for a term defined by equality" in {
+      parseAndGetUniqueness(createConstantTermDefinition("N", createPropertyDefinitionWithJustification(isEmpty, emptySetExists)), emptySetExists) must beNone
+      parseAndGetUniqueness(createConstantTermDefinition("N", TermDefinitionEntry.Equality(EmptySet, Equals))) must beNone
+    }
+
+    "include the term's premises, with a variable name that isn't already used" in {
+      val premise = Negation(Equals(a, EmptySet))
+      val predicate = ElementOf($, a)
+      val exists = createInference("Element Exists", Seq(premise), ExistsUnique("a")(predicate))
+      val term = simpleTermDefinition("N", Seq(a), Format.default(1), Seq(premise), predicate)
+        .withDefinition(createPropertyDefinitionWithJustification(predicate, exists))
+      val Some(uniqueness) = parseAndGetUniqueness(term, exists): @unchecked
+      uniqueness.premises must beEqualTo(Seq(premise, ElementOf(b, a)))
+      uniqueness.conclusion must beEqualTo(Equals(b, term(a)))
+      uniqueness.variableDefinitions.terms.map(_.name) must beEqualTo(Seq("a", "b"))
+    }
+
+    "keep the bound variables and predicates of the definition" in {
+      val predicate = ForAll("x")(Equivalence(ElementOf($, $.^), Conjunction(ElementOf($, a), φ($))))
+      val exists = createInference("Subset Exists", Nil, ExistsUnique("b")(ForAll("x")(Equivalence(ElementOf($, $.^), Conjunction(ElementOf($, a), φ($))))))
+      val components = Seq(ComponentType.TermComponent("a", Nil), ComponentType.StatementComponent("φ", Seq(ComponentArgument("x", 0))))
+      val term = TermDefinitionEntry("subset", Seq("x"), components, None, None, Format.Explicit("{%0 ∈ %1 | %2}", "{x ∈ a | φ}", 3, requiresBrackets = false, requiresComponentBrackets = true), Nil, createPropertyDefinitionWithJustification(predicate, exists), None, Nil, Nil)
+      val Some(uniqueness) = parseAndGetUniqueness(term, exists): @unchecked
+      uniqueness.premises must beEqualTo(Seq(ForAll("x")(Equivalence(ElementOf($, b), Conjunction(ElementOf($, a), φ($))))))
+      uniqueness.conclusion must beEqualTo(Equals(b, term.bind("x")(a, φ($))))
+    }
+
+    "be determined by the justification" in {
+      def isUniqueWhenJustifiedBy(justification: Axiom): Boolean = {
+        createConstantTermDefinition("N", createPropertyDefinitionWithJustification(isEmpty, justification)).isUnique
+      }
+      isUniqueWhenJustifiedBy(emptySetExistsUniquely) must beTrue
+      isUniqueWhenJustifiedBy(emptySetExists) must beFalse
+    }
+
+    "be recalculated when the justification or its context changes" in {
+      val unrefreshed = createConstantTermDefinition("N", createPropertyDefinitionWithJustification(isEmpty, emptySetExistsUniquely))
+      unrefreshed.uniquenessInference must beNone
+      val refreshed = unrefreshed.refreshDerivedContext(defaultAvailableEntriesPlus(emptySetExistsUniquely))
+      refreshed.uniquenessInference must beSome
+      refreshed.refreshDerivedContext(defaultAvailableEntriesPlus(emptySetExistsUniquely)) must be(refreshed)
+      refreshed.withDefinition(createPropertyDefinitionWithJustification(isEmpty, emptySetExists)).refreshDerivedContext(defaultAvailableEntriesPlus(emptySetExists)).uniquenessInference must beNone
+    }
+
+    "be generated, and sent to the entry page" in {
+      val term = createConstantTermDefinition("N", createPropertyDefinitionWithJustification(isEmpty, emptySetExistsUniquely))
+        .refreshDerivedContext(defaultAvailableEntriesPlus(emptySetExistsUniquely))
+      term.generatedInferences must contain(term.uniquenessInference.get: Inference.FromEntry)
+      term.inferences must contain(term.uniquenessInference.get: Inference.FromEntry)
+      val json = JsonMapping.objectMapper.readTree(JsonMapping.toString(term))
+      json.get("uniquenessInferenceId").asText must beEqualTo(term.uniquenessInference.get.id)
+      json.get("qualifiedUniquenessInferenceIds").toString must beEqualTo("[]")
+      json.has("equalityDefinition") must beFalse
     }
   }
 }

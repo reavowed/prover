@@ -2,13 +2,14 @@ package net.prover.controllers
 
 import com.fasterxml.jackson.databind.JsonMappingException
 import net.prover.WebMvcConfiguration
-import net.prover.controllers.ChapterController.NewTermDefinitionModel
+import net.prover.controllers.ChapterController.{NewTermDefinitionModel, NewTheoremModel}
 import net.prover.controllers.EntryController.TermPropertyModel
 import net.prover.model.*
 import net.prover.model.TestDefinitions.*
 import net.prover.model.entries.{Axiom, ChapterEntry, TermDefinitionEntry, TermJustification, Theorem}
 import net.prover.model.expressions.Statement
 import net.prover.model.proof.Step
+import net.prover.theorems.GetReferencedInferences
 import org.specs2.matcher.Matcher
 import org.springframework.http.{HttpStatus, ResponseEntity}
 
@@ -219,6 +220,66 @@ class TermDefinitionControllerSpec extends ControllerSpec with InMemoryBooks {
       def isQualifiedDefinitionCompleteWithEntries(entries: ChapterEntry*) = context(defaultEntries ++ entries).definitions.isInferenceComplete(qualifiedInference)
       isQualifiedDefinitionCompleteWithEntries(justification, applyTerm) must beTrue
       isQualifiedDefinitionCompleteWithEntries(unproved, applyTerm) must beFalse
+    }
+  }
+
+  "a term's uniqueness" should {
+    val existsUniquely = existsAlternative
+    val uniqueTerm = createTermWithJustification(TermJustification(existsUniquely.summary))
+      .refreshDerivedContext(createAvailableEntries(orderedEntries :+ existsUniquely))
+    val uniqueness = uniqueTerm.uniquenessInference.get
+    val usesUniqueness = Theorem("Uses Uniqueness", uniqueness.variableDefinitions, uniqueness.premises, Conjunction(uniqueness.conclusion, uniqueness.conclusion), Seq(Theorem.Proof(Seq(
+      Step.AssertionStep(uniqueness.conclusion, uniqueness.summary, Nil, Substitutions(Nil, Seq(a)))))))
+
+    "be available once a term is created" in {
+      val books = new TermBooks(existsUniquely)
+      books.createTermDefinitionByProperty("∈ _ ℕ", existsUniquely.id) must beSuccessfulResponse
+      books.getTermDefinition("New").uniquenessInference.map(_.name) must beSome("Uniqueness of New")
+      books.getTermDefinition("New").uniquenessInference.map(books.isInferenceComplete) must beSome(true)
+    }
+    "be added or removed when the justification changes" in {
+      val books = new TermBooks(exists, existsUniquely, uniqueTerm)
+      books.editTermProperty("N", "∈ _ ℕ", exists.id) must beSuccessfulResponse
+      books.getTermDefinition("N").uniquenessInference must beNone
+      books.editTermProperty("N", "∈ _ ℕ", existsUniquely.id) must beSuccessfulResponse
+      books.getTermDefinition("N").uniquenessInference must beSome(uniqueness)
+    }
+    "prevent a justification it depends on from being replaced while it's cited" in {
+      val books = new TermBooks(exists, existsUniquely, uniqueTerm, usesUniqueness)
+      Try(books.editTermProperty("N", "∈ _ ℕ", exists.id)).fold(_.getMessage, _.getBody.toString) must contain("""the proof of "Uses Uniqueness" uses "Uniqueness of N"""")
+      books.getTermDefinition("N").uniquenessInference must beSome(uniqueness)
+    }
+    "prevent the term from being deleted while it's cited" in {
+      new TermBooks(existsUniquely, uniqueTerm, usesUniqueness).deleteEntry("N") must beBadRequestWithMessage("""Entry "Uses Uniqueness" depends on "N"""")
+    }
+    "be updated, along with its citations, when a symbol it uses is renamed" in {
+      val books = new TermBooks(existsUniquely, uniqueTerm, usesUniqueness)
+      books.entryController.editSymbol(books.bookKey, books.chapterKey, books.getEntryKey("ℕ"), "NN") must beSuccessfulResponse
+      val newUniqueness = books.getTermDefinition("N").uniquenessInference.get
+      newUniqueness.id must not(beEqualTo(uniqueness.id))
+      GetReferencedInferences(books.getEntry("Uses Uniqueness")).map(_.id) must contain(newUniqueness.id)
+    }
+    "be listed in the usages of the term" in {
+      val books = new TermBooks(existsUniquely, uniqueTerm, usesUniqueness)
+      books.entryController.getInferenceUsages(books.getTermDefinition("N")).flatMap(_.entryUsages).map(u => (u.link.title, u.inferenceIds)) must beEqualTo(Seq(("Uses Uniqueness", Set(uniqueness.id))))
+    }
+    "be complete only if the justification is" in {
+      val incompleteExistsUniquely = createTheoremWithUnprovedConclusion(existsUniquely)
+      new TermBooks(existsUniquely, uniqueTerm).isInferenceComplete(uniqueness) must beTrue
+      val incompleteBooks = new TermBooks(incompleteExistsUniquely, uniqueTerm, usesUniqueness)
+      incompleteBooks.isInferenceComplete(uniqueness) must beFalse
+      incompleteBooks.isInferenceComplete(usesUniqueness) must beFalse
+    }
+    "not be duplicated by a new theorem" in {
+      val books = new TermBooks(existsUniquely, uniqueTerm)
+      val model = NewTheoremModel("Duplicate", "termVariables(a 0)", Seq("∈ a ℕ"), "= a N")
+      books.chapterController.createTheorem(books.bookKey, books.chapterKey, model) must beBadRequestWithMessage("An inference with these premises and conclusion already exists")
+    }
+    "not be duplicated by editing a theorem" in {
+      val similarTheorem = createTheoremWithUnprovedConclusion(createInference("Similar", Seq(ElementOf(a, Integers)), uniqueness.conclusion))
+      val books = new TermBooks(existsUniquely, uniqueTerm, similarTheorem)
+      books.theoremController.updatePremises(books.bookKey, books.chapterKey, books.getEntryKey("Similar"), uniqueness.premises.map(_.serialized)) must
+        beBadRequestWithMessage("""Cannot have "Similar", as it's the same as "Uniqueness of N"""")
     }
   }
 }

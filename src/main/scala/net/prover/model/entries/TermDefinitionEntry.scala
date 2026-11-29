@@ -11,7 +11,7 @@ import net.prover.parsing.Parser
 
 import scala.util.{Failure, Success, Try}
 
-@JsonIgnoreProperties(Array("determiningQualifiers", "definition"))
+@JsonIgnoreProperties(Array("determiningQualifiers", "definition", "equalityDefinition"))
 case class TermDefinitionEntry(
     baseSymbol: String,
     boundVariableNames: Seq[String],
@@ -24,7 +24,8 @@ case class TermDefinitionEntry(
     shorthand: Option[String],
     attributes: Seq[String],
     disambiguatorAdders: Seq[DisambiguatorAdder],
-    determiningQualifiers: Seq[DeterminingQualifier] = Nil)
+    determiningQualifiers: Seq[DeterminingQualifier] = Nil,
+    equalityDefinition: Option[StatementDefinition] = None)
   extends ExpressionDefinitionEntry
     with TypedExpressionDefinitionEntry[TermDefinitionEntry]
     with TermDefinition
@@ -41,6 +42,10 @@ case class TermDefinitionEntry(
   @JsonSerialize
   def justificationInferenceId: Option[String] = justification.map(_.inference.id)
 
+  /** Whether this term's justification proves that it's the only one with the property that defines it. */
+  @JsonIgnore
+  def isUnique: Boolean = justification.exists(_.provesUniqueness)
+
   override def typeName: String = "Term"
   override def referencedEntries: Set[ChapterEntry] = (definingStatement.referencedDefinitions ++ premises.flatMap(_.referencedDefinitions).toSet).map(_.associatedChapterEntry) - this
   /**
@@ -52,49 +57,113 @@ case class TermDefinitionEntry(
     */
   @JsonIgnore
   lazy val qualifiedDefinitionInferences: Seq[(TypeQualifierDefinition, Inference.QualifiedStatementDefinition)] = {
+    restateForDeterminingQualifiers(definitionInference).map { restatement =>
+      restatement.qualifier -> Inference.QualifiedStatementDefinition(
+        name,
+        restatement.qualifierText,
+        restatement.variableDefinitions,
+        restatement.premises,
+        restatement.conclusion)
+    }
+  }
+
+  /**
+    * Restates an inference about this term, whose first premises must be this term's own, for each qualifier as described
+    * for [[qualifiedDefinitionInferences]]. The qualifier's variables come after the inference's.
+    */
+  private def restateForDeterminingQualifiers(inference: Inference): Seq[TermDefinitionEntry.QualifiedRestatement] = {
     for {
       (typeStatement, premiseIndex, mainIndex) <- TermDefinitionEntry.getTypeStatementPremises(premises)
       if variableDefinitions.statements.isEmpty
       determiningQualifier <- determiningQualifiers
-      if determiningQualifier.qualifier.parentType.statementDefinition == typeStatement.definition
-      offset = variableDefinitions.terms.length
-      otherStatements = premises.patch(premiseIndex, Nil, 1) :+ definingStatement
-      replacedStatements <- determiningQualifier.replaceDeterminedTermsWithVariables(otherStatements, offset, mainIndex)
+      qualifier = determiningQualifier.qualifier
+      if qualifier.parentType.statementDefinition == typeStatement.definition
+      offset = inference.variableDefinitions.terms.length
+      otherPremises = inference.premises.patch(premiseIndex, Nil, 1)
+      case (replacedPremises :+ replacedConclusion) <- determiningQualifier.replaceDeterminedTermsWithVariables(otherPremises :+ inference.conclusion, offset, mainIndex)
     } yield {
-      val qualifier = determiningQualifier.qualifier
       // e.g. "f is a function from A → B", i.e. `(f is a function) ∧ (f is from A → B)`
       val typeAndQualifierStatement = qualifier.conjunctionDefinition(
         typeStatement,
         qualifier.statementDefinition((TermVariable(mainIndex, Nil) +: determiningQualifier.variableDefinitions.indices.map(i => TermVariable(offset + i, Nil))): _*))
-      qualifier -> Inference.QualifiedStatementDefinition(
-        name,
-        qualifier.qualifier.format.originalValue,
-        variableDefinitions.addSimpleTermVariables(determiningQualifier.variableDefinitions),
-        replacedStatements.init.patch(premiseIndex, Seq(typeAndQualifierStatement), 0),
-        replacedStatements.last)
+      TermDefinitionEntry.QualifiedRestatement(
+        qualifier,
+        inference.variableDefinitions.addSimpleTermVariables(determiningQualifier.variableDefinitions),
+        replacedPremises.patch(premiseIndex, Seq(typeAndQualifierStatement), 0),
+        replacedConclusion)
     }
   }
 
-  override def inferences: Seq[Inference.FromEntry] = super[TermDefinition].inferences ++ qualifiedDefinitionInferences.map(_._2)
+  /** The variables to state this term's uniqueness with - its own, followed by one for something with its property. */
+  private lazy val uniquenessVariableDefinitions: VariableDefinitions = {
+    val usedNames = (variableDefinitions.statements ++ variableDefinitions.terms).map(_.name) ++
+      determiningQualifiers.flatMap(_.variableDefinitions).map(_.name)
+    val preferredNames = justification.toSeq.flatMap(_.result.conclusion.asOptionalInstanceOf[DefinedStatement]).flatMap(_.boundVariableNames)
+    val possibleNames = preferredNames.iterator ++ ('a' to 'z').iterator.map(_.toString) ++ Iterator.from(1).map(i => s"x_$i")
+    variableDefinitions.addSimpleTermVariableNames(Seq(possibleNames.find(!usedNames.contains(_)).get))
+  }
+
+  /** States that anything with the property that defines this term is equal to it. */
+  @JsonIgnore
+  lazy val uniquenessInference: Option[Inference.TermUniqueness] = {
+    for {
+      equality <- equalityDefinition
+      if isUnique
+    } yield {
+      val variable = TermVariable(variableDefinitions.terms.length, Nil)
+      Inference.TermUniqueness(
+        name,
+        None,
+        uniquenessVariableDefinitions,
+        premises :+ definitionPredicate.specify(Seq(variable), 0, 0).get,
+        equality(variable, defaultValue))
+    }
+  }
+
+  /** The uniqueness of this term restated for each qualifier, in the same way as [[qualifiedDefinitionInferences]]. */
+  @JsonIgnore
+  lazy val qualifiedUniquenessInferences: Seq[(TypeQualifierDefinition, Inference.TermUniqueness)] = {
+    uniquenessInference.toSeq.flatMap(restateForDeterminingQualifiers).map { restatement =>
+      restatement.qualifier -> Inference.TermUniqueness(
+        name,
+        Some(restatement.qualifierText),
+        restatement.variableDefinitions,
+        restatement.premises,
+        restatement.conclusion)
+    }
+  }
+
+  @JsonIgnore
+  def allUniquenessInferences: Seq[Inference.TermUniqueness] = uniquenessInference.toSeq ++ qualifiedUniquenessInferences.map(_._2)
+
+  override def inferences: Seq[Inference.FromEntry] = super[TermDefinition].inferences ++ generatedInferences
 
   /** For the entry page, to show usages of each qualified definition - e.g. "from A → B" */
   @JsonSerialize
   def qualifiedInferences: Seq[QualifiedTermInferenceId] = qualifiedDefinitionInferences.map { case (qualifier, inference) =>
     QualifiedTermInferenceId(qualifier.qualifier.format.originalValue, inference.id)
   }
+  /** For the entry page, to show usages of this term's uniqueness */
+  @JsonSerialize
+  def uniquenessInferenceId: Option[String] = uniquenessInference.map(_.id)
+  @JsonSerialize
+  def qualifiedUniquenessInferenceIds: Seq[QualifiedTermInferenceId] = qualifiedUniquenessInferences.map { case (qualifier, inference) =>
+    QualifiedTermInferenceId(qualifier.qualifier.format.originalValue, inference.id)
+  }
 
   override def withSymbol(newSymbol: String): TermDefinitionEntry = copy(baseSymbol = newSymbol)
 
-  override def generatedInferences: Seq[Inference.FromEntry] = qualifiedDefinitionInferences.map(_._2)
+  override def generatedInferences: Seq[Inference.FromEntry] = qualifiedDefinitionInferences.map(_._2) ++ allUniquenessInferences
 
-  // Equality is already by symbol only (from TermDefinition), so the determining qualifiers aren't part of it
+  // Equality is already by symbol only (from TermDefinition), so this context isn't part of it
   override def refreshDerivedContext(availableEntries: AvailableEntries): TermDefinitionEntry = {
     val newDeterminingQualifiers = TermDefinitionEntry.getDeterminingQualifiers(premises)(availableEntries)
     val newDefinition = definition.updateJustificationInferenceSummaries(availableEntries)
-    if (newDeterminingQualifiers == determiningQualifiers && (newDefinition eq definition))
+    val newEqualityDefinition = availableEntries.equalityDefinitionOption
+    if (newDeterminingQualifiers == determiningQualifiers && (newDefinition eq definition) && newEqualityDefinition == equalityDefinition)
       this
     else
-      copy(definition = newDefinition, determiningQualifiers = newDeterminingQualifiers)
+      copy(definition = newDefinition, determiningQualifiers = newDeterminingQualifiers, equalityDefinition = newEqualityDefinition)
   }
   def withDisambiguator(newDisambiguator: Option[String]): TermDefinitionEntry = copy(disambiguator = newDisambiguator)
   override def withName(newName: Option[String]): TermDefinitionEntry = copy(explicitName = newName)
@@ -134,12 +203,23 @@ case class TermDefinitionEntry(
       shorthand,
       attributes,
       disambiguatorAdders.map(_.replaceDefinitions(expressionDefinitionReplacements)),
-      TermDefinitionEntry.getDeterminingQualifiers(newPremises)(entryWithContext.availableEntries))
+      TermDefinitionEntry.getDeterminingQualifiers(newPremises)(entryWithContext.availableEntries),
+      entryWithContext.availableEntries.equalityDefinitionOption)
   }
 }
 
 object TermDefinitionEntry extends ChapterEntryParser {
   override val name: String = "term"
+
+  /** An inference about a term, restated for a qualifier on the type of one of its components. */
+  private case class QualifiedRestatement(
+    qualifier: TypeQualifierDefinition,
+    variableDefinitions: VariableDefinitions,
+    premises: Seq[Statement],
+    conclusion: Statement)
+  {
+    def qualifierText: String = qualifier.qualifier.format.originalValue
+  }
 
   sealed trait Definition {
     def predicate: Statement
@@ -282,11 +362,12 @@ object TermDefinitionEntry extends ChapterEntryParser {
         shorthand,
         attributes,
         disambiguatorAdders,
-        getDeterminingQualifiers(premises)(entryParsingContext.availableEntries))
+        getDeterminingQualifiers(premises)(entryParsingContext.availableEntries),
+        entryParsingContext.availableEntries.equalityDefinitionOption)
     }
   }
 }
 
 
-/** A qualified term definition inference, as sent to the entry page. `description` is e.g. "from A → B". */
+/** A qualified definition or uniqueness inference of a term, as sent to the entry page. `description` is e.g. "from A → B". */
 case class QualifiedTermInferenceId(description: String, inferenceId: String)
