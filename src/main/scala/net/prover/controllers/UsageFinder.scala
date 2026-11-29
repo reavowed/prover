@@ -33,7 +33,7 @@ trait UsageFinder {
 
   def checkNoUsages(entriesPotentiallyUsing: Iterable[EntryWithContext], entriesPotentiallyBeingUsed: Iterable[EntryWithContext]): Try[Any] = {
     findUsage(entriesPotentiallyUsing, entriesPotentiallyBeingUsed)
-      .badRequestIfDefined { case (usedEntry, entryUsing) => s"""Entry "${entryUsing.entry.name}" depends on "${usedEntry.entry.name}"""" }
+      .badRequestIfDefined { case (entryUsing, usedEntry) => s"""Entry "${entryUsing.entry.name}" depends on "${usedEntry.entry.name}"""" }
   }
 
   def findUsage(entriesPotentiallyUsing: Iterable[EntryWithContext], entriesPotentiallyBeingUsed: Iterable[EntryWithContext]): Option[(EntryWithContext, EntryWithContext)] = {

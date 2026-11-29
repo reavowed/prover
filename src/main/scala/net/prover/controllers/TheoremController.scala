@@ -1,5 +1,6 @@
 package net.prover.controllers
 
+import net.prover.entries.TheoremWithContext
 import net.prover.exceptions.BadRequestException
 import net.prover.model.*
 import net.prover.model.entries.Theorem
@@ -10,11 +11,11 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import scalaz.Id.Id
 
-import scala.util.{Failure, Success}
+import scala.util.{Failure, Success, Try}
 
 @RestController
 @RequestMapping(Array("/books/{bookKey}/{chapterKey}/{theoremKey}"))
-class TheoremController @Autowired() (val bookService: BookService) extends ParameterValidation {
+class TheoremController @Autowired() (val bookService: BookService) extends UsageFinder with ParameterValidation {
 
   @PutMapping(value = Array("/variables"))
   def updateVariables(
@@ -43,7 +44,9 @@ class TheoremController @Autowired() (val bookService: BookService) extends Para
       import theoremWithContext.*
       for {
         newPremises <- getPremises(serializedNewPremises)
-      } yield theorem.copy(premises = newPremises)
+        newTheorem = theorem.copy(premises = newPremises)
+        _ <- checkCanRestate(theoremWithContext, newTheorem)
+      } yield newTheorem
     }.toResponseEntity
   }
   @PutMapping(value = Array("/conclusion"))
@@ -57,7 +60,9 @@ class TheoremController @Autowired() (val bookService: BookService) extends Para
       import theoremWithContext.*
       for {
         newConclusion <- getStatement(serializedNewConclusion, "conclusion")
-      } yield theorem.copy(conclusion = newConclusion)
+        newTheorem = theorem.copy(conclusion = newConclusion)
+        _ <- checkCanRestate(theoremWithContext, newTheorem)
+      } yield newTheorem
     }.toResponseEntity
   }
 
@@ -109,5 +114,16 @@ class TheoremController @Autowired() (val bookService: BookService) extends Para
           .map { case (before, _, after) => theorem.copy(proofs = before ++ after) }
           .orNotFound(s"Proof $proofIndex")
     }.toResponseEntity
+  }
+
+  /**
+    * Checks that a theorem's statement can be changed. Entries cite a theorem by its id, which depends on its statement,
+    * so changing the id would leave them citing an inference that doesn't exist and stop the books from loading.
+    */
+  private def checkCanRestate(theoremWithContext: TheoremWithContext, newTheorem: Theorem): Try[Any] = {
+    if (newTheorem.id == theoremWithContext.theorem.id)
+      Success(())
+    else
+      checkNoUsages(theoremWithContext.globalContext.allEntries.filter(_.entry ne theoremWithContext.entry), Seq(theoremWithContext))
   }
 }
