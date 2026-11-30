@@ -24,6 +24,7 @@ export class InferenceFinder extends React.Component {
       premiseSuggestions: null,
       selectedInference: null,
       selectedTarget: null,
+      selectionId: 0,
       selectedConclusion: null,
       selectedPremises: []
     };
@@ -39,15 +40,17 @@ export class InferenceFinder extends React.Component {
       .then(suggestionsJson => this.context.parser.parsePossibleInferences(suggestionsJson))
   };
   setSelectedInference = (selectedInference) => {
-    return this.setStatePromise({selectedInference})
-      .then(() => {
-        if (selectedInference.possibleTargets && selectedInference.possibleTargets.length === 1) {
-          return this.setSelectedTarget(selectedInference.possibleTargets[0]);
-        }
-      });
+    // The inference and target must be updated together, so that we never render one inference with another's target
+    const {possibleTargets} = selectedInference;
+    const selectedTarget = possibleTargets && possibleTargets.length === 1 ? possibleTargets[0] : null;
+    return this.updateSelection({selectedInference, selectedTarget});
   };
   setSelectedTarget = (selectedTarget) => {
-    return this.setStatePromise({selectedTarget});
+    return this.updateSelection({selectedTarget});
+  };
+  // Changing selectionId remounts the conclusion chooser, as its state is only meaningful for a single selection
+  updateSelection = (newSelection) => {
+    return new Promise(resolve => this.setState(({selectionId}) => ({...newSelection, selectionId: selectionId + 1}), resolve));
   };
   submit = (selectedConclusion, selectedSubstitutionValues, premiseStatements, conclusionStatement) => {
     return this.submitWithSelectedValues(this.state.selectedInference, this.state.selectedTarget, selectedConclusion, selectedSubstitutionValues, premiseStatements, conclusionStatement);
@@ -121,7 +124,8 @@ export class InferenceFinder extends React.Component {
           }</DisplaySettingsContext.Consumer>
         }</AvailableEntriesContext.Consumer>
       }</BoundVariableListContext.Consumer>}
-      {possibleConclusions && <ConclusionChooser possibleConclusions={possibleConclusions}
+      {possibleConclusions && <ConclusionChooser key={this.state.selectionId}
+                                                 possibleConclusions={possibleConclusions}
                                                  conclusionVariableDefinitions={selectedInference.inference.variableDefinitions}
                                                  defaultConclusionStatement={selectedInference.inference.conclusion}
                                                  fetchPossiblePremises={(selectedConclusion) => this.props.fetchPossiblePremises(selectedInference.inference, selectedTarget.wrappingDefinitions, selectedConclusion.extractionDefinition)}

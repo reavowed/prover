@@ -85,6 +85,7 @@ export default class ConclusionChooser extends React.Component {
 
   componentWillUnmount() {
     this.cancelPendingAutoSubmit();
+    this.latestSelectionToken = null;
   }
 
   componentDidUpdate(prevProps, prevState, snapshot) {
@@ -106,6 +107,11 @@ export default class ConclusionChooser extends React.Component {
     this.setSelectedConclusion(conclusionToSelect, conclusionIndexToSelect);
   }
 
+  // The component may have been unmounted by the time this is called at the end of a promise chain
+  scrollIntoView = () => {
+    this.ref.current && this.ref.current.scrollIntoView();
+  };
+
   // Any interaction with the form after selecting a conclusion means a pending auto-submit candidate may no longer
   // reflect what the user wants, so it's discarded when it arrives
   cancelPendingAutoSubmit = () => {
@@ -114,6 +120,10 @@ export default class ConclusionChooser extends React.Component {
 
   setSelectedConclusion = (selectedConclusion, selectedConclusionIndex) => {
     this.cancelPendingAutoSubmit();
+    // Identifies the most recent selection, so that premises arriving for an earlier one (or after unmounting) are
+    // ignored. Unlike the auto-submit token, this isn't cleared when the user edits the form.
+    const selectionToken = {};
+    this.latestSelectionToken = selectionToken;
     if (selectedConclusion) {
       const autoSubmitToken = {};
       this.pendingAutoSubmitToken = autoSubmitToken;
@@ -125,19 +135,20 @@ export default class ConclusionChooser extends React.Component {
         Promise.resolve(selectedConclusion) :
         this.props.fetchPossiblePremises(selectedConclusion);
       return fetchConclusionWithPremises.then(selectedConclusion => {
+        if (selectionToken !== this.latestSelectionToken) return;
         const premiseStatements = selectedConclusion.possiblePremises.map(p => p.premise);
         const conclusionStatement = selectedConclusion.conclusion;
         const selectedSubstitutionValues = buildSubstitutionMap(selectedConclusion.variableDefinitions, () => "");
         const forcedPremises = this.props.fetchAutoSubmitCandidate && this.findForcedPremises(selectedConclusion, selectedSubstitutionValues);
         const selectedPremises = forcedPremises || selectedConclusion.possiblePremises.map(p => ["", null]);
         return this.setStatePromise({selectedConclusion, selectedConclusionIndex, premiseStatements, conclusionStatement, selectedPremises, selectedSubstitutionValues})
-          .then(() => this.ref.current.scrollIntoView())
+          .then(this.scrollIntoView)
           .then(() => fetchAutoSubmitCandidate)
           .then(candidate => this.handleAutoSubmitCandidate(candidate, autoSubmitToken));
       });
     } else {
       this.setStatePromise({selectedConclusion: null, selectedConclusionIndex: null, conclusionStatement: null, selectedPremises: [], selectedSubstitutionValues: {}})
-        .then(() => this.ref.current.scrollIntoView());
+        .then(this.scrollIntoView);
     }
   };
 
