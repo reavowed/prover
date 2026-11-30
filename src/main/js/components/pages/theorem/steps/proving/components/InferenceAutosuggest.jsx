@@ -22,6 +22,7 @@ export default class InferenceAutosuggest extends React.Component {
 
   onAutosuggestChange = (event, { newValue }) => {
     this.setState({autosuggestValue: newValue});
+    this.props.onValueChange && this.props.onValueChange(newValue);
   };
   onSuggestionsFetchRequested = ({value}) => {
     if (this.state.lastFetchResult && this.state.lastFetchResult.value === value) {

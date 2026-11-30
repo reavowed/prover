@@ -3,14 +3,13 @@ import React from "react";
 import Form from "react-bootstrap/Form";
 import {renderToString} from "react-dom/server";
 import AvailableEntriesContext from "../../../../../AvailableEntriesContext";
-import DisplaySettings, {DisplaySettingsContext} from "../../../../../DisplaySettings";
+import {DisplaySettingsContext} from "../../../../../DisplaySettings";
 import BoundVariableListContext from "../../../../../expressions/boundVariables/BoundVariableListContext";
 import {CopiableExpression, ExpressionComponent} from "../../../../../expressions/ExpressionComponent";
-import {joinAsList} from "../../../../../helpers/reactFunctions";
 import ProofContext from "../../../ProofContext";
 import ConclusionChooser from "./ConclusionChooser";
 import InferenceAutosuggest from "./InferenceAutosuggest";
-import SuggestionDropdownElement from "./SuggestionDropdownElement";
+import {getInferenceSuggestionValue, renderInferenceSuggestion} from "./inferenceSuggestions";
 
 
 export class InferenceFinder extends React.Component {
@@ -71,19 +70,6 @@ export class InferenceFinder extends React.Component {
     const {title, autofocus} = this.props;
     const {selectedInference, selectedTarget} = this.state;
 
-    let getSuggestionValue = s => s.inference.name;
-    let renderSuggestion = s => <SuggestionDropdownElement
-      mainElement={getSuggestionValue(s)}
-      hoverElement={<AvailableEntriesContext.Consumer>{availableEntries =>
-        <DisplaySettingsContext.Provider value={DisplaySettings.forInferenceSummary(s.inference, availableEntries)}>
-          { s.inference.premises.length && <>
-            {joinAsList(s.inference.premises.map(p => <CopiableExpression expression={p}/>), false)}
-            {" ⊢ "}
-          </>}
-          <CopiableExpression expression={s.inference.conclusion}/>
-        </DisplaySettingsContext.Provider>
-      }</AvailableEntriesContext.Consumer>} />;
-
     const possibleTargets = selectedInference && selectedInference.possibleTargets;
     const possibleConclusions = (selectedInference && selectedInference.possibleConclusions) || (selectedTarget && selectedTarget.possibleConclusions);
 
@@ -94,8 +80,8 @@ export class InferenceFinder extends React.Component {
           autofocus={autofocus}
           fetchSuggestions={this.fetchPossibleInferences}
           setSelectedSuggestion={this.setSelectedInference}
-          getSuggestionValue={getSuggestionValue}
-          renderSuggestion={renderSuggestion}
+          getSuggestionValue={getInferenceSuggestionValue}
+          renderSuggestion={renderInferenceSuggestion}
           readOnly={disabled} />
       </Form.Group>
       {possibleTargets && possibleTargets.length === 1 &&

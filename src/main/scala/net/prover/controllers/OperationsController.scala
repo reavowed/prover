@@ -1,17 +1,22 @@
 package net.prover.controllers
 
 import net.prover.books.management.BookStateManager
+import net.prover.controllers.models.InferenceSuggestion
+import net.prover.exceptions.{BadRequestException, InferenceReplacementException}
+import net.prover.model.Inference
+import net.prover.proving.suggestions.InferenceFilter
 import net.prover.refactoring.{RederivePremises, ReplaceElidedSteps, ReplaceInference, Reprove}
 import net.prover.theorems.{ClearInference, RecalculateReferences}
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.web.bind.annotation.{GetMapping, PathVariable, RequestMapping, RequestParam, RestController}
+import org.springframework.http.{HttpStatus, ResponseEntity}
+import org.springframework.web.bind.annotation.{GetMapping, PathVariable, PostMapping, RequestMapping, RequestParam, RestController}
 import scalaz.Id.Id
 
-import scala.util.Try
+import scala.util.{Failure, Try}
 
 @RestController
 @RequestMapping(Array("/"))
-class OperationsController @Autowired() (implicit bookService: BookService, bookStateManager: BookStateManager) {
+class OperationsController @Autowired() (implicit bookService: BookService, bookStateManager: BookStateManager) extends ReactViews {
   @GetMapping(value = Array("recalculateReferences"))
   def recalculateReferences(): Unit = {
     RecalculateReferences()
@@ -72,12 +77,49 @@ class OperationsController @Autowired() (implicit bookService: BookService, book
     }).toResponseEntity
   }
 
-  @GetMapping(value = Array("replaceInference"))
+  @GetMapping(value = Array("replaceInference"), produces = Array("text/html;charset=UTF-8"))
+  def getReplaceInferencePage(): ResponseEntity[_] = {
+    val availableEntries = bookStateManager.globalContext.definitions.allAvailableEntries
+    new ResponseEntity(createReactView("ReplaceInferencePage", "Replace Inference", getGeneralDisplayProps(availableEntries)), HttpStatus.OK)
+  }
+
+  @GetMapping(value = Array("replaceInference/suggestOldInferences"), produces = Array("application/json;charset=UTF-8"))
+  def suggestOldInferences(@RequestParam("searchText") searchText: String): ResponseEntity[_] = {
+    // Include ignored theorems, as existing proofs can still cite them
+    val inferences = bookStateManager.globalContext.definitions.allAvailableEntries.allInferencesWithContext.map(_._1)
+    Try(suggestInferences(inferences, searchText)).toResponseEntity
+  }
+
+  @GetMapping(value = Array("replaceInference/suggestNewInferences"), produces = Array("application/json;charset=UTF-8"))
+  def suggestNewInferences(@RequestParam("searchText") searchText: String): ResponseEntity[_] = {
+    Try(suggestInferences(bookStateManager.globalContext.definitions.allInferences, searchText)).toResponseEntity
+  }
+
+  /** The latest matches, as when proving, except that exact matches come first so that they can always be selected. */
+  private def suggestInferences(inferences: Seq[Inference], searchText: String): Seq[InferenceSuggestion] = {
+    inferences
+      .filter(InferenceFilter(searchText).apply)
+      .reverse
+      .distinctBy(_.id)
+      .sortBy(inference => !inference.name.equalsIgnoreCase(searchText.trim))
+      .take(10)
+      .map(inference => InferenceSuggestion(inference.summary))
+  }
+
+  @PostMapping(value = Array("replaceInference"))
   def replaceInference(
     @RequestParam("old") oldInferenceId: String,
     @RequestParam("new") newInferenceId: String
-  ): Unit = {
-    ReplaceInference(oldInferenceId, newInferenceId)
+  ): ResponseEntity[_] = {
+    val inferencesById = bookStateManager.globalContext.definitions.allAvailableEntries.inferencesById
+    (for {
+      _ <- inferencesById.get(oldInferenceId).orNotFound(s"Inference $oldInferenceId")
+      _ <- inferencesById.get(newInferenceId).orNotFound(s"Inference $newInferenceId")
+      _ <- (oldInferenceId != newInferenceId).orBadRequest("Cannot replace an inference with itself")
+      _ <- Try(ReplaceInference(oldInferenceId, newInferenceId)).recoverWith {
+        case e: InferenceReplacementException => Failure(BadRequestException(e.getMessage))
+      }
+    } yield ()).toResponseEntity
   }
 
   @GetMapping(value = Array("replaceInference/{bookKey}/{chapterKey}/{theoremKey}"))
