@@ -94,12 +94,14 @@ export default class Rewriter extends React.Component {
   };
 
   again = () => {
+    this.cancelPremiseSuggestions();
     this.setState({
+      availableRewrites: [],
       chosenRewrites: [...this.state.chosenRewrites, []],
       inferenceSuggestions: [],
       selectedInferenceSuggestion: null,
       selectedPremiseSuggestion: null
-    })
+    }, () => this.loadPremiseSuggestions(this.state.currentExpression, this.getCurrentPaths()));
   };
 
   render() {
