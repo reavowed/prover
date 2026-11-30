@@ -96,6 +96,39 @@ class ReplaceInferenceSpec extends Specification with StepBuilderHelper {
           assertion(elementOfSubsetAndSet, Nil, Seq(a, d, First(c))),
           sc => Seq(assertion(extractLeftConjunct, Seq(ElementOf(First(c), d), ElementOf(First(c), a)), Nil)(sc))))
     }
+
+    "replace an inference in a rewrite premise that has premise derivations" in {
+      given variableDefinitions: VariableDefinitions = getVariableDefinitions(Nil, Seq(a -> 0, b -> 0, c -> 0, d -> 0))
+
+      val elementOfCartesianProductProperties = createInference(
+        "Properties of Element of Cartesian Product",
+        Seq(ElementOf(a, Product(b, c))),
+        Conjunction(Equals(a, Pair(First(a), Second(a))), ElementOf(First(a), b)))
+      given availableEntries: AvailableEntries = defaultAvailableEntries.addEntry(elementOfCartesianProductProperties)
+      val premises = Seq[Statement](ElementOf(d, Product(Product(a, b), c)), ElementOf(First(d), c))
+      given stepContext: StepContext = createBaseStepContext(premises)
+
+      // The equality being rewritten doesn't determine the sets a and b, so they have to be found by matching
+      // "d_0 ∈ a × b", which is derived within the rewrite premise
+      val coordinatePair = Pair(First(First(d)), Second(First(d)))
+      val initialStep = recalculateReferences(rewriteStep(
+        (sc: SubstitutionContext) => Seq(composed(assertion(firstCoordinateOfElementOfCartesianProduct, Nil, Seq(d, Product(a, b), c)))(sc)),
+        assertion(elementOfCartesianProductFromCoordinates, Nil, Seq(First(d), a, b)),
+        assertion(substitutionOfEquals, Seq(ElementOf($, c)), Seq(First(d), coordinatePair))
+      )(SubstitutionContext.outsideProof))
+
+      val result = ReplaceInference(
+        elementOfCartesianProductFromCoordinates,
+        elementOfCartesianProductProperties)(
+        createStepWithContext(initialStep)
+      ).get.asInstanceOf[Step.RewriteStep]
+      val RewritePremise.ByInference(newPremises, extraction) = result.premise: @unchecked
+
+      (extraction.inference must beEqualTo(elementOfCartesianProductProperties.summary)) and
+        (newPremises.map(_.statement) must beEqualTo(Seq(ElementOf(First(d), Product(a, b))))) and
+        (GetReferencedInferences(result) must not(contain[Inference](elementOfCartesianProductFromCoordinates.summary))) and
+        (result must beStepThatMakesValidAndCompleteTheorem(premises, initialStep.statement))
+    }
   }
 
 }

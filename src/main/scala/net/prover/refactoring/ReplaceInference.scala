@@ -61,9 +61,12 @@ case class ReplaceInference(oldInference: Inference, newInference: Inference) ex
     proofWithContext: ProofWithContext
   ): Try[RewritePremise] = {
     rewritePremise match {
-      case RewritePremise.ByInference(_, extraction) if extraction.inference == oldInference =>
+      case RewritePremise.ByInference(premises, extraction) if extraction.inference == oldInference =>
+        // As for a step with premise derivations, match the premises of the extraction itself
+        val extractionContext = stepContext.forChild().addSteps(premises.flatMap(_.toProofSteps))
+        val oldPremises = GetReferencedPremises.removeInternalPremises(GetReferencedPremises(extraction), extractionContext)
         for {
-          (newExtraction, newPremises) <- reproveExtraction(extraction, stepContext, proofWithContext)
+          (newExtraction, newPremises) <- reproveExtraction(Some(oldPremises), extraction.statement)(stepContext, proofWithContext)
           premise <- RecalculateReferences.updateRewritePremise(
             RewritePremise.ByInference(newPremises, newExtraction),
             stepContext,
