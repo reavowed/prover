@@ -64,6 +64,30 @@ describe("ReplaceInferencePage", () => {
     expect(getSubmitButton().props.disabled).toBe(false);
   });
 
+  const theorem = {...createSuggestion("t"), bookKey: "set-theory", chapterKey: "subsets", theoremKey: "existence-of-ℤ"};
+  const typeTheorem = (text: string) => act(() => getAutosuggests()[2].props.onValueChange(text));
+
+  it("should scope the suggestions and the replacement to the selected theorem", async () => {
+    mockFetchJson.mockReturnValue(Promise.resolve([]));
+    selectInference(0, "a");
+    selectInference(1, "b");
+    typeTheorem("Inference t");
+    act(() => getAutosuggests()[2].props.setSelectedSuggestion(theorem));
+    await act(async () => { await getAutosuggests()[1].props.fetchSuggestions("x"); });
+    await submitReplacement();
+    const theoremUrl = "/replaceInference/set-theory/subsets/existence-of-%E2%84%A4";
+    expect(mockFetchJson.mock.calls.map((call: any) => call[0])).toEqual([`${theoremUrl}/suggestNewInferences?searchText=x`, `${theoremUrl}?old=a&new=b`]);
+  });
+
+  it("should not replace in all theorems if the theorem text is not a selected theorem", () => {
+    selectInference(0, "a");
+    selectInference(1, "b");
+    typeTheorem("Inference");
+    expect(getSubmitButton().props.disabled).toBe(true);
+    typeTheorem("");
+    expect(getSubmitButton().props.disabled).toBe(false);
+  });
+
   it("should encode the search text when fetching suggestions", async () => {
     mockFetchJson.mockReturnValue(Promise.resolve([]));
     await act(async () => { await getAutosuggests()[0].props.fetchSuggestions("a & b"); });

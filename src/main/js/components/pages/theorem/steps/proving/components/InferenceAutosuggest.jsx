@@ -20,6 +20,13 @@ export default class InferenceAutosuggest extends React.Component {
     }
   }
 
+  componentDidUpdate(prevProps) {
+    // Suggestions that were fetched from a different source can't be reused
+    if (prevProps.suggestionSource !== this.props.suggestionSource) {
+      this.setState({suggestions: [], lastFetchResult: null, valueCurrentlyBeingFetched: null});
+    }
+  }
+
   onAutosuggestChange = (event, { newValue }) => {
     this.setState({autosuggestValue: newValue});
     this.props.onValueChange && this.props.onValueChange(newValue);
@@ -28,10 +35,11 @@ export default class InferenceAutosuggest extends React.Component {
     if (this.state.lastFetchResult && this.state.lastFetchResult.value === value) {
       this.setState({suggestions: this.state.lastFetchResult.suggestions})
     } else if (value !== this.state.valueCurrentlyBeingFetched) {
+      const {suggestionSource} = this.props;
       this.setStatePromise({valueCurrentlyBeingFetched: value})
         .then(() => this.props.fetchSuggestions(value))
         .then(suggestions => {
-          if (this.state.autosuggestValue === value) {
+          if (this.state.autosuggestValue === value && this.props.suggestionSource === suggestionSource) {
             this.setState({
               suggestions,
               valueCurrentlyBeingFetched: null,
