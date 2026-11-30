@@ -25,7 +25,7 @@ class TermDefinitionSpec extends Specification {
     TermDefinitionEntry(symbol, Nil, Nil, None, None, Format.default(Nil, Nil), Nil, definition, None, Nil, Nil)
   }
   private def createPropertyDefinitionWithJustification(predicate: Statement, justification: Axiom): TermDefinitionEntry.Definition = {
-    TermDefinitionEntry.Property(predicate, Some(TermJustification(justification.summary)))
+    TermDefinitionEntry.Property(predicate, TermJustification(justification.summary))
   }
 
   private val isEmpty = ForAll("x")(Negation(ElementOf(FunctionParameter(0, 0), FunctionParameter(0, 1))))
@@ -37,10 +37,6 @@ class TermDefinitionSpec extends Specification {
   "term definition parser" should {
     "parse a term constant" in {
       testParsingAndSerialization(createConstantTermDefinition("∅", createPropertyDefinitionWithJustification(isEmpty, emptySetExistsUniquely)), emptySetExistsUniquely)
-    }
-
-    "parse a term justified by existence without uniqueness" in {
-      testParsingAndSerialization(createConstantTermDefinition("∅", createPropertyDefinitionWithJustification(isEmpty, emptySetExists)), emptySetExists)
     }
 
     "parse a term with premises" in {
@@ -85,7 +81,7 @@ class TermDefinitionSpec extends Specification {
 
     "parse a term defined by an equality that mentions the term itself as a property" in {
       val predicate = Equals($, Singleton($))
-      val exists = createInference("Quine Atom Exists", Nil, Exists("a")(predicate))
+      val exists = createInference("Quine Atom Exists", Nil, ExistsUnique("a")(predicate))
       val term = createConstantTermDefinition("Q", createPropertyDefinitionWithJustification(predicate, exists))
       testParsingAndSerialization(term, exists)
       parseTermDefinition(term.serializedLines.mkString("\n"), Seq(exists)).value must beNone
@@ -97,15 +93,16 @@ class TermDefinitionSpec extends Specification {
       justification.inference must beEqualTo(emptySetExistsAndMore.summary)
       justification.result.conclusion must beEqualTo(ExistsUnique("a")(isEmpty))
       justification.referencedInferences.map(_.id) must beEqualTo(Seq(emptySetExistsAndMore.id, extractRightConjunct.id))
-      testParsingAndSerialization(createConstantTermDefinition("∅", TermDefinitionEntry.Property(isEmpty, Some(justification))), emptySetExistsAndMore)
+      testParsingAndSerialization(createConstantTermDefinition("∅", TermDefinitionEntry.Property(isEmpty, justification)), emptySetExistsAndMore)
     }
 
     "reject invalid justifications" in {
       val definition = s"term ∅ () (${isEmpty.serialized})"
-      val entries = Seq(emptySetExistsUniquely, emptySetExistsConditionally, emptySetExistsAndMore)
+      val entries = Seq(emptySetExists, emptySetExistsUniquely, emptySetExistsConditionally, emptySetExistsAndMore)
       parseTermDefinition(s"$definition justification (${emptySetExistsUniquely.id})", entries).justificationInferenceId must beSome(emptySetExistsUniquely.id)
       parseTermDefinition(definition, entries) must throwAn[Exception]("no justification given")
       parseTermDefinition(s"$definition justification (unknown)", entries) must throwAn[Exception]("Could not find justification inference with id unknown")
+      parseTermDefinition(s"$definition justification (${emptySetExists.id})", entries) must throwAn[Exception]("it must prove that a unique term with the defined property exists")
       parseTermDefinition(s"$definition justification (${emptySetExistsConditionally.id})", entries) must throwAn[Exception]("does not justify this definition")
       parseTermDefinition(s"$definition justification (${emptySetExistsAndMore.id})", entries) must throwAn[Exception]("does not justify this definition")
       parseTermDefinition(s"$definition justification (${emptySetExistsAndMore.id} unknown)", entries) must throwAn[Exception]("Could not find extraction of 'Empty Set Exists and More' with id unknown")
@@ -144,12 +141,11 @@ class TermDefinitionSpec extends Specification {
     "follow from an extraction of unique existence" in {
       given availableEntries: AvailableEntries = defaultAvailableEntriesPlus(emptySetExistsAndMore)
       val justification = TermJustification.find(emptySetExistsAndMore.id, Nil, isEmpty).get
-      val term = createConstantTermDefinition("N", TermDefinitionEntry.Property(isEmpty, Some(justification)))
+      val term = createConstantTermDefinition("N", TermDefinitionEntry.Property(isEmpty, justification))
       parseAndGetUniqueness(term, emptySetExistsAndMore).map(_.conclusion) must beSome(Equals(a, term.defaultValue): Statement)
     }
 
-    "not follow from existence alone, or for a term defined by equality" in {
-      parseAndGetUniqueness(createConstantTermDefinition("N", createPropertyDefinitionWithJustification(isEmpty, emptySetExists)), emptySetExists) must beNone
+    "not be generated for a term defined by equality" in {
       parseAndGetUniqueness(createConstantTermDefinition("N", TermDefinitionEntry.Equality(EmptySet, Equals))) must beNone
     }
 
@@ -175,21 +171,12 @@ class TermDefinitionSpec extends Specification {
       uniqueness.conclusion must beEqualTo(Equals(b, term.bind("x")(a, φ($))))
     }
 
-    "be determined by the justification" in {
-      def isUniqueWhenJustifiedBy(justification: Axiom): Boolean = {
-        createConstantTermDefinition("N", createPropertyDefinitionWithJustification(isEmpty, justification)).isUnique
-      }
-      isUniqueWhenJustifiedBy(emptySetExistsUniquely) must beTrue
-      isUniqueWhenJustifiedBy(emptySetExists) must beFalse
-    }
-
-    "be recalculated when the justification or its context changes" in {
+    "be calculated when the context is refreshed" in {
       val unrefreshed = createConstantTermDefinition("N", createPropertyDefinitionWithJustification(isEmpty, emptySetExistsUniquely))
       unrefreshed.uniquenessInference must beNone
       val refreshed = unrefreshed.refreshDerivedContext(defaultAvailableEntriesPlus(emptySetExistsUniquely))
       refreshed.uniquenessInference must beSome
       refreshed.refreshDerivedContext(defaultAvailableEntriesPlus(emptySetExistsUniquely)) must be(refreshed)
-      refreshed.withDefinition(createPropertyDefinitionWithJustification(isEmpty, emptySetExists)).refreshDerivedContext(defaultAvailableEntriesPlus(emptySetExists)).uniquenessInference must beNone
     }
 
     "be generated, and sent to the entry page" in {

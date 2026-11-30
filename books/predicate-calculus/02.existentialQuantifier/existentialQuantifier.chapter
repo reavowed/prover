@@ -4,7 +4,6 @@ statement ∃ ($x with x φ)
   format ((∃x)φ)
   definition (¬ ∀ x ¬ with ($0) s0)
   shorthand (ex)
-  attributes (existence)
 
 theorem Existence by Exhibiting Value
 statementVariables(φ 1)

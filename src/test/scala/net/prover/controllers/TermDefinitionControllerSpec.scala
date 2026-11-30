@@ -17,16 +17,16 @@ import scala.util.Try
 
 class TermDefinitionControllerSpec extends ControllerSpec with InMemoryBooks {
   private val predicate = ElementOf($, Naturals)
-  private val exists = createInference("Natural Exists", Nil, Exists("n")(predicate))
-  private val existsAlternative = createInference("Natural Exists Uniquely", Nil, ExistsUnique("n")(predicate))
-  private val existsAndMore = createInference("Natural Exists and More", Nil, Conjunction(Equals(a, a), Exists("n")(predicate)))
+  private val exists = createInference("Natural Exists", Nil, ExistsUnique("n")(predicate))
+  private val existsWithoutUniqueness = createInference("Natural Exists Without Uniqueness", Nil, Exists("n")(predicate))
+  private val existsAndMore = createInference("Natural Exists and More", Nil, Conjunction(Equals(a, a), ExistsUnique("n")(predicate)))
   private def createTheoremWithUnprovedConclusion(axiom: Axiom): Theorem = {
     Theorem(axiom.name, axiom.variableDefinitions, axiom.premises, axiom.conclusion, Seq(Theorem.Proof(Seq(Step.TargetStep(axiom.conclusion)))))
   }
   private val incompleteExists = createTheoremWithUnprovedConclusion(exists)
 
   private def createTermWithJustification(justification: TermJustification): TermDefinitionEntry = {
-    simpleTermDefinition("N", Nil, Format.default(0)).withDefinition(TermDefinitionEntry.Property(predicate, Some(justification)))
+    simpleTermDefinition("N", Nil, Format.default(0)).withDefinition(TermDefinitionEntry.Property(predicate, justification))
   }
   private val justifiedTerm = createTermWithJustification(TermJustification(exists.summary))
   private val equalTerm = simpleTermDefinition("Z", Nil, Format.default(0), Nil, Equals($, EmptySet))
@@ -35,10 +35,10 @@ class TermDefinitionControllerSpec extends ControllerSpec with InMemoryBooks {
 
   // Unlike the default entries, these come after everything they use, as they would in real books. Editing an entry
   // updates each of the entries after it in turn, so relies on this.
-  private val orderedEntries: Seq[ChapterEntry] = Seq(
+  private val orderedEntries: Seq[ChapterEntry] = addTermPrerequisites(Seq(
     Implication, Negation, Conjunction, Equivalence, ForAllDefinition, ExistsDefinition, Equals, ExistsUniqueDefinition, ElementOf,
-    BlankDefinition.definition.associatedChapterEntry, EmptySetDefinition, Singleton, NaturalsDefinition, IntegersDefinition,
-    specification, modusPonens, extractLeftConjunct, extractRightConjunct)
+    EmptySetDefinition, Singleton, NaturalsDefinition, IntegersDefinition,
+    specification, modusPonens, extractLeftConjunct, extractRightConjunct))
 
   private class TermBooks(additionalEntries: ChapterEntry*) extends Books(orderedEntries ++ additionalEntries) {
     val chapterController = new ChapterController(bookService)
@@ -104,7 +104,7 @@ class TermDefinitionControllerSpec extends ControllerSpec with InMemoryBooks {
     "use the given justification" in {
       val books = new TermBooks(exists)
       books.createTermDefinitionByProperty("∈ _ ℕ", exists.id) must beSuccessfulResponse
-      books.getTermDefinition("New").definition must beEqualTo(TermDefinitionEntry.Property(predicate, Some(TermJustification(exists.summary))))
+      books.getTermDefinition("New").definition must beEqualTo(TermDefinitionEntry.Property(predicate, TermJustification(exists.summary)))
     }
     "find the extraction that matches" in {
       val books = new TermBooks(existsAndMore)
@@ -117,10 +117,11 @@ class TermDefinitionControllerSpec extends ControllerSpec with InMemoryBooks {
       books.isInferenceComplete(books.getTermDefinition("New").definitionInference) must beFalse
     }
     "reject a missing, unknown or invalid justification" in {
-      val books = new TermBooks(exists)
+      val books = new TermBooks(exists, existsWithoutUniqueness)
       books.createTermDefinitionByProperty("∈ _ ℕ", "") must beBadRequestWithMessage("Justification must be given")
       books.createTermDefinitionByProperty("∈ _ ℕ", "unknown") must beBadRequestWithMessage("Could not find justification inference")
       books.createTermDefinitionByProperty("∈ _ ℤ", exists.id) must beBadRequestWithMessage("'Natural Exists' does not justify this definition")
+      books.createTermDefinitionByProperty("∈ _ ℕ", existsWithoutUniqueness.id) must beBadRequestWithMessage("'Natural Exists Without Uniqueness' does not justify this definition")
     }
     "reject an equality" in {
       new TermBooks(exists).createTermDefinitionByProperty("= _ ∅", exists.id) must beBadRequestWithMessage("should be defined by equality instead")
@@ -134,23 +135,24 @@ class TermDefinitionControllerSpec extends ControllerSpec with InMemoryBooks {
       books.getTermDefinition("Z").definition must beEqualTo(TermDefinitionEntry.Equality(Naturals, Equals))
     }
     "change the property and justification together" in {
-      val otherExists = createInference("Integer Exists", Nil, Exists("n")(ElementOf($, Integers)))
-      val books = new TermBooks(exists, otherExists, justifiedTerm)
+      val otherExists = createInference("Integer Exists", Nil, ExistsUnique("n")(ElementOf($, Integers)))
+      val books = new TermBooks(exists, existsWithoutUniqueness, otherExists, justifiedTerm)
       books.editTermProperty("N", "∈ _ ℤ", exists.id) must beBadRequestWithMessage("does not justify")
+      books.editTermProperty("N", "∈ _ ℕ", existsWithoutUniqueness.id) must beBadRequestWithMessage("does not justify")
       books.editTermProperty("N", "∈ _ ℤ", otherExists.id) must beSuccessfulResponse
       books.getTermDefinition("N").justificationInferenceId must beSome(otherExists.id)
     }
     "allow only the justification of a cited term to change" in {
-      val books = new TermBooks(exists, existsAlternative, justifiedTerm, usesTerm)
-      books.editTermProperty("N", "∈ _ ℕ", existsAlternative.id) must beSuccessfulResponse
-      books.getTermDefinition("N").justificationInferenceId must beSome(existsAlternative.id)
+      val books = new TermBooks(exists, existsAndMore, justifiedTerm, usesTerm)
+      books.editTermProperty("N", "∈ _ ℕ", existsAndMore.id) must beSuccessfulResponse
+      books.getTermDefinition("N").justificationInferenceId must beSome(existsAndMore.id)
     }
     "reject changing the property of a cited term" in {
-      val otherExists = createInference("Integer Exists", Nil, Exists("n")(ElementOf($, Integers)))
+      val otherExists = createInference("Integer Exists", Nil, ExistsUnique("n")(ElementOf($, Integers)))
       new TermBooks(exists, otherExists, justifiedTerm, usesTerm).editTermProperty("N", "∈ _ ℤ", otherExists.id) must beBadRequestWithMessage("already depended on by Uses N")
     }
     "reject a justification that comes after the term" in {
-      new TermBooks(exists, justifiedTerm, existsAlternative).editTermProperty("N", "∈ _ ℕ", existsAlternative.id) must beBadRequestWithMessage("Could not find justification inference")
+      new TermBooks(exists, justifiedTerm, existsAndMore).editTermProperty("N", "∈ _ ℕ", existsAndMore.id) must beBadRequestWithMessage("Could not find justification inference")
     }
     "reject changing the kind of definition" in {
       val books = new TermBooks(exists, justifiedTerm, equalTerm)
@@ -177,9 +179,9 @@ class TermDefinitionControllerSpec extends ControllerSpec with InMemoryBooks {
       val books = new TermBooks(incompleteExists, justifiedTerm)
       books.theoremController.updatePremises(books.bookKey, books.chapterKey, books.getEntryKey("Natural Exists"), Seq("∈ ∅ ℕ")) must beBadRequestWithMessage("""Entry "N" depends on "Natural Exists"""")
     }
-    "prevent the existence attribute from being removed" in {
+    "prevent the uniqueness attribute from being removed" in {
       val books = new TermBooks(exists, justifiedTerm)
-      Try(books.entryController.editAttributes(books.bookKey, books.chapterKey, books.getEntryKey("∃"), Nil)).fold(_.getMessage, _.getBody.toString) must contain("""the definition of "N" would be invalid""")
+      Try(books.entryController.editAttributes(books.bookKey, books.chapterKey, books.getEntryKey("∃!"), Nil)).fold(_.getMessage, _.getBody.toString) must contain("does not justify this definition")
     }
     "be updated when the justifying inference is renamed" in {
       val books = new TermBooks(exists, justifiedTerm)
@@ -210,12 +212,12 @@ class TermDefinitionControllerSpec extends ControllerSpec with InMemoryBooks {
       val argument = TermVariablePlaceholder("a", 1)
       val premises = Seq(Function(function), ElementOf(argument, Domain(function)))
       val applyPredicate = ElementOf(Pair(argument, $), function)
-      val justification = createInference("Application Exists", premises, Exists("b")(applyPredicate))
+      val justification = createInference("Application Exists", premises, ExistsUnique("b")(applyPredicate))
       val unproved = createTheoremWithUnprovedConclusion(justification)
       given availableEntries: AvailableEntries = defaultAvailableEntries
       val applyTerm = simpleTermDefinition("applyNew", Seq(function, argument).map(placeholderToTermComponent), Format.default(2), premises, applyPredicate)
         .copy(determiningQualifiers = TermDefinitionEntry.getDeterminingQualifiers(premises))
-        .withDefinition(TermDefinitionEntry.Property(applyPredicate, Some(TermJustification(justification.summary))))
+        .withDefinition(TermDefinitionEntry.Property(applyPredicate, TermJustification(justification.summary)))
       val Seq((_, qualifiedInference)) = applyTerm.qualifiedDefinitionInferences
       def isQualifiedDefinitionCompleteWithEntries(entries: ChapterEntry*) = context(defaultEntries ++ entries).definitions.isInferenceComplete(qualifiedInference)
       isQualifiedDefinitionCompleteWithEntries(justification, applyTerm) must beTrue
@@ -224,60 +226,49 @@ class TermDefinitionControllerSpec extends ControllerSpec with InMemoryBooks {
   }
 
   "a term's uniqueness" should {
-    val existsUniquely = existsAlternative
-    val uniqueTerm = createTermWithJustification(TermJustification(existsUniquely.summary))
-      .refreshDerivedContext(createAvailableEntries(orderedEntries :+ existsUniquely))
-    val uniqueness = uniqueTerm.uniquenessInference.get
+    val uniqueness = justifiedTerm.uniquenessInference.get
     val usesUniqueness = Theorem("Uses Uniqueness", uniqueness.variableDefinitions, uniqueness.premises, Conjunction(uniqueness.conclusion, uniqueness.conclusion), Seq(Theorem.Proof(Seq(
       Step.AssertionStep(uniqueness.conclusion, uniqueness.summary, Nil, Substitutions(Nil, Seq(a)))))))
 
     "be available once a term is created" in {
-      val books = new TermBooks(existsUniquely)
-      books.createTermDefinitionByProperty("∈ _ ℕ", existsUniquely.id) must beSuccessfulResponse
+      val books = new TermBooks(exists)
+      books.createTermDefinitionByProperty("∈ _ ℕ", exists.id) must beSuccessfulResponse
       books.getTermDefinition("New").uniquenessInference.map(_.name) must beSome("Uniqueness of New")
       books.getTermDefinition("New").uniquenessInference.map(books.isInferenceComplete) must beSome(true)
     }
-    "be added or removed when the justification changes" in {
-      val books = new TermBooks(exists, existsUniquely, uniqueTerm)
-      books.editTermProperty("N", "∈ _ ℕ", exists.id) must beSuccessfulResponse
-      books.getTermDefinition("N").uniquenessInference must beNone
-      books.editTermProperty("N", "∈ _ ℕ", existsUniquely.id) must beSuccessfulResponse
-      books.getTermDefinition("N").uniquenessInference must beSome(uniqueness)
-    }
-    "prevent a justification it depends on from being replaced while it's cited" in {
-      val books = new TermBooks(exists, existsUniquely, uniqueTerm, usesUniqueness)
-      Try(books.editTermProperty("N", "∈ _ ℕ", exists.id)).fold(_.getMessage, _.getBody.toString) must contain("""the proof of "Uses Uniqueness" uses "Uniqueness of N"""")
+    "stay the same when only the justification changes, even while it's cited" in {
+      val books = new TermBooks(exists, existsAndMore, justifiedTerm, usesUniqueness)
+      books.editTermProperty("N", "∈ _ ℕ", existsAndMore.id) must beSuccessfulResponse
       books.getTermDefinition("N").uniquenessInference must beSome(uniqueness)
     }
     "prevent the term from being deleted while it's cited" in {
-      new TermBooks(existsUniquely, uniqueTerm, usesUniqueness).deleteEntry("N") must beBadRequestWithMessage("""Entry "Uses Uniqueness" depends on "N"""")
+      new TermBooks(exists, justifiedTerm, usesUniqueness).deleteEntry("N") must beBadRequestWithMessage("""Entry "Uses Uniqueness" depends on "N"""")
     }
     "be updated, along with its citations, when a symbol it uses is renamed" in {
-      val books = new TermBooks(existsUniquely, uniqueTerm, usesUniqueness)
+      val books = new TermBooks(exists, justifiedTerm, usesUniqueness)
       books.entryController.editSymbol(books.bookKey, books.chapterKey, books.getEntryKey("ℕ"), "NN") must beSuccessfulResponse
       val newUniqueness = books.getTermDefinition("N").uniquenessInference.get
       newUniqueness.id must not(beEqualTo(uniqueness.id))
       GetReferencedInferences(books.getEntry("Uses Uniqueness")).map(_.id) must contain(newUniqueness.id)
     }
     "be listed in the usages of the term" in {
-      val books = new TermBooks(existsUniquely, uniqueTerm, usesUniqueness)
+      val books = new TermBooks(exists, justifiedTerm, usesUniqueness)
       books.entryController.getInferenceUsages(books.getTermDefinition("N")).flatMap(_.entryUsages).map(u => (u.link.title, u.inferenceIds)) must beEqualTo(Seq(("Uses Uniqueness", Set(uniqueness.id))))
     }
     "be complete only if the justification is" in {
-      val incompleteExistsUniquely = createTheoremWithUnprovedConclusion(existsUniquely)
-      new TermBooks(existsUniquely, uniqueTerm).isInferenceComplete(uniqueness) must beTrue
-      val incompleteBooks = new TermBooks(incompleteExistsUniquely, uniqueTerm, usesUniqueness)
+      new TermBooks(exists, justifiedTerm).isInferenceComplete(uniqueness) must beTrue
+      val incompleteBooks = new TermBooks(incompleteExists, justifiedTerm, usesUniqueness)
       incompleteBooks.isInferenceComplete(uniqueness) must beFalse
       incompleteBooks.isInferenceComplete(usesUniqueness) must beFalse
     }
     "not be duplicated by a new theorem" in {
-      val books = new TermBooks(existsUniquely, uniqueTerm)
+      val books = new TermBooks(exists, justifiedTerm)
       val model = NewTheoremModel("Duplicate", "termVariables(a 0)", Seq("∈ a ℕ"), "= a N")
       books.chapterController.createTheorem(books.bookKey, books.chapterKey, model) must beBadRequestWithMessage("An inference with these premises and conclusion already exists")
     }
     "not be duplicated by editing a theorem" in {
       val similarTheorem = createTheoremWithUnprovedConclusion(createInference("Similar", Seq(ElementOf(a, Integers)), uniqueness.conclusion))
-      val books = new TermBooks(existsUniquely, uniqueTerm, similarTheorem)
+      val books = new TermBooks(exists, justifiedTerm, similarTheorem)
       books.theoremController.updatePremises(books.bookKey, books.chapterKey, books.getEntryKey("Similar"), uniqueness.premises.map(_.serialized)) must
         beBadRequestWithMessage("""Cannot have "Similar", as it's the same as "Uniqueness of N"""")
     }

@@ -256,7 +256,7 @@ class StepRewriteSpec extends ControllerSpec {
         theoremKey,
         proofIndex,
         PathData(stepPath),
-        "",
+        "cartesian",
         statement.serialized,
         ""
       ).asInstanceOf[ResponseEntity[Seq[InferenceRewriteSuggestion]]]

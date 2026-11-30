@@ -119,7 +119,7 @@ class DerivationFinderSpec extends Specification with StepBuilderHelper {
         Some("negated integer"),
         Format.Explicit("-%1", "-a", 2, false, true),
         Seq(ElementOf(a, Naturals)),
-        createDefinitionFromPredicate(Conjunction(ElementOf($, Naturals), Equals(add($, a), Zero))),
+        createDefinitionFromPredicate(Conjunction(ElementOf($, Naturals), Equals(add($, a), Zero)), Seq(ElementOf(a, Naturals))),
         None,
         Nil,
         Nil)
@@ -229,7 +229,7 @@ class DerivationFinderSpec extends Specification with StepBuilderHelper {
       // a ∈ ℕ^+
       val PositiveNaturalsDefinition = TermDefinitionEntry("ℕ^+", Nil, Nil, None, None, Format.default(Nil, Nil), Nil, createDefinitionFromPredicate(Equals($, Comprehension.bind("a")(Naturals, lessThan(Zero, $)))), None, Nil, Nil)
       val PositiveNaturals = PositiveNaturalsDefinition()
-      val Inject = TermDefinitionEntry("⍳", Nil, Seq(ComponentType.TermComponent("a", Nil)), None, None, Format.Explicit("%0(%1)", "⍳(a)", 2, false, false), Nil, createDefinitionFromPredicate(BlankDefinition), None, Nil, Nil)
+      val Inject = TermDefinitionEntry("⍳", Nil, Seq(ComponentType.TermComponent("a", Nil)), None, None, Format.Explicit("%0(%1)", "⍳(a)", 2, false, false), Nil, createDefinitionFromPredicate(createBlankPredicate("⍳", Seq(ComponentType.TermComponent("a", Nil)))), None, Nil, Nil)
       val DefinitionOfPositiveNatural = createInference("Definition of Positive Natural", Nil, ForAll("n")(Equivalence(ElementOf($, PositiveNaturals), Conjunction(ElementOf($, Naturals), lessThan(Inject(Zero), $)))))
       val Relation = TypeDefinition("relation", "R", Some(Qualifier(Seq("A"), Format.Explicit("on A", Seq("A"), true, false))), None, BlankDefinition)
       val Irreflexive = PropertyDefinitionOnType("irreflexive", ParentTypeConditions(Relation, None, None, None, ConjunctionDefinition), None, BlankDefinition)()

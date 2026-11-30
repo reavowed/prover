@@ -2,24 +2,18 @@ package net.prover.model.entries
 
 import net.prover.model.*
 import net.prover.model.definitions.{Definitions, ExpressionDefinition}
-import net.prover.model.expressions.{DefinedStatement, Statement}
+import net.prover.model.expressions.Statement
 import net.prover.proving.extraction.{ExtractionCalculator, InferenceExtraction}
 
 import scala.util.{Failure, Success, Try}
 
 /**
-  * The reason that a term defined by a property exists: an inference that concludes `∃x φ(x)` or `∃!x φ(x)`, where
-  * φ(T) is the definition of the term T, either directly or via an extraction.
+  * The reason that a term defined by a property exists and is unique: an inference that concludes `∃!x φ(x)`, where φ(T)
+  * is the definition of the term T, either directly or via an extraction.
   */
 case class TermJustification(inference: Inference.Summary, extraction: Option[TermJustification.Extraction] = None) {
   /** The statement that justifies the definition. */
   def result: Inference.Summary = extraction.map(_.result).getOrElse(inference)
-
-  /** Whether the result is of the form `∃!x φ(x)`, rather than only `∃x φ(x)`. */
-  def provesUniqueness: Boolean = result.conclusion match {
-    case DefinedStatement(_, definition) => definition.attributes.contains("uniqueness")
-    case _ => false
-  }
 
   /** Every inference that the justification depends on. */
   def referencedInferences: Seq[Inference.Summary] = inference +: extraction.toSeq.flatMap(_.extractionInferences)
@@ -68,10 +62,18 @@ object TermJustification {
     }
   }
 
-  /** Whether an inference proves the existence of a term satisfying `predicate`, for a term with the given premises. */
+  /** Whether an inference proves the unique existence of a term satisfying `predicate`, for a term with the given premises. */
   def justifies(inference: Inference, premises: Seq[Statement], predicate: Statement)(implicit availableEntries: AvailableEntries): Boolean = {
-    val quantifiers = availableEntries.existenceDefinitionOption.toSeq ++ availableEntries.uniquenessDefinitionOption
-    quantifiers.exists(_.unapply(inference.conclusion).exists(_._2 == predicate)) && inference.premises.forall(premises.contains)
+    availableEntries.uniquenessDefinitionOption.exists(_.unapply(inference.conclusion).exists(_._2 == predicate)) &&
+      inference.premises.forall(premises.contains)
+  }
+
+  // The uniqueness of the term is stated using equality
+  private def checkEqualityExists(implicit availableEntries: AvailableEntries): Try[Unit] = {
+    if (availableEntries.equalityDefinitionOption.isDefined)
+      Success(())
+    else
+      Failure(new Exception("Definition by a property is not possible without equality"))
   }
 
   private def getInference(id: String)(implicit availableEntries: AvailableEntries): Try[Inference] = {
@@ -87,12 +89,12 @@ object TermJustification {
   }
 
   private def mismatch(inference: Inference): Exception = {
-    new Exception(s"'${inference.name}' does not justify this definition - it must prove that a term with the defined property exists, with no premises other than the definition's")
+    new Exception(s"'${inference.name}' does not justify this definition - it must prove that a unique term with the defined property exists, with no premises other than the definition's")
   }
 
   /** Finds the justification given by an inference, directly if possible, and otherwise by an extraction of it. */
   def find(inferenceId: String, premises: Seq[Statement], predicate: Statement)(implicit availableEntries: AvailableEntries): Try[TermJustification] = {
-    getInference(inferenceId).flatMap { inference =>
+    checkEqualityExists.flatMap(_ => getInference(inferenceId)).flatMap { inference =>
       if (justifies(inference, premises, predicate))
         Success(TermJustification(inference.summary))
       else
@@ -106,6 +108,7 @@ object TermJustification {
   /** Gets the justification with exactly the given ids, checking that it's valid. */
   def fromIds(inferenceId: String, extractionId: Option[String], premises: Seq[Statement], predicate: Statement)(implicit availableEntries: AvailableEntries): Try[TermJustification] = {
     for {
+      _ <- checkEqualityExists
       inference <- getInference(inferenceId)
       justification <- extractionId match {
         case None =>

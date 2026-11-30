@@ -58,7 +58,7 @@ trait ParameterValidation {
       _ <- TermDefinitionEntry.Equality.fromPredicate(predicate).isEmpty.orBadRequest("A term defined to be equal to another should be defined by equality instead")
       justificationText <- getMandatoryString(justificationText, "Justification")
       justification <- TermJustification.find(justificationText, premises, predicate).get.recoverWithBadRequest
-    } yield TermDefinitionEntry.Property(predicate, Some(justification))
+    } yield TermDefinitionEntry.Property(predicate, justification)
   }
   def getTypeDefinition(symbol: String)(implicit availableEntries: AvailableEntries): Try[TypeDefinition] = {
     availableEntries.typeDefinitions.get(symbol).orBadRequest(s"Unknown type '$symbol'")

@@ -153,7 +153,7 @@ trait TestExpressionDefinitions extends TestVariableDefinitions {
     symbol: String,
     components: Seq[ComponentType],
     format: Format.Basic
-  ): TermDefinitionEntry = simpleTermDefinition(symbol, components, format, Nil, BlankDefinition)
+  ): TermDefinitionEntry = simpleTermDefinition(symbol, components, format, Nil, createBlankPredicate(symbol, components))
   def simpleTermDefinition(
     symbol: String,
     components: Seq[ComponentType],
@@ -168,14 +168,45 @@ trait TestExpressionDefinitions extends TestVariableDefinitions {
     format: Format.Basic,
     premises: Seq[Statement],
     definition: Statement
-  ): TermDefinitionEntry = TermDefinitionEntry(symbol, boundVariables, components, None, None, format, premises, createDefinitionFromPredicate(definition), None, Nil, Nil, equalityDefinition = Some(Equals))
+  ): TermDefinitionEntry = TermDefinitionEntry(symbol, boundVariables, components, None, None, format, premises, createDefinitionFromPredicate(definition, premises), None, Nil, Nil, equalityDefinition = Some(Equals))
 
-  /** The definition of a term by the given predicate - without a justification, if it needs one. */
-  def createDefinitionFromPredicate(predicate: Statement): TermDefinitionEntry.Definition = predicate match {
+  /**
+    * A predicate to define a term by when it doesn't matter what the term is. Each term needs its own, as otherwise their
+    * uniqueness would mean that they were all equal.
+    */
+  def createBlankPredicate(symbol: String, components: Seq[ComponentType]): Statement = {
+    val name = s"is-$symbol"
+    val variables = VariableDefinitions.fromComponentTypes(components).terms.indices.map(TermVariable(_, Nil))
+    val definition = StatementDefinitionEntry(name, Nil, TermComponent("value", Nil) +: components, None, Format.Explicit("%0", name, components.length + 2, requiresBrackets = false, requiresComponentBrackets = true), None, None, Nil)
+    definition(($ +: variables)*)
+  }
+
+  /** The definition of a term by the given predicate, with an axiom as its justification if it needs one. */
+  def createDefinitionFromPredicate(predicate: Statement, premises: Seq[Statement] = Nil): TermDefinitionEntry.Definition = predicate match {
     case DefinedStatement(Seq(FunctionParameter(0, 0), value: Term), definition) if definition.attributes.contains("equality") && value.removeExternalParameters(1).isDefined =>
       TermDefinitionEntry.Equality(value.removeExternalParameters(1).get, definition)
     case _ =>
-      TermDefinitionEntry.Property(predicate)
+      TermDefinitionEntry.Property(predicate, TermJustification(createJustifyingAxiom(predicate, premises).summary))
+  }
+  private def createJustifyingAxiom(predicate: Statement, premises: Seq[Statement]): Axiom = {
+    val conclusion = ExistsUnique("x")(predicate)
+    Axiom(s"Unique Existence of $predicate", getVariableDefinitionsFromStatements(premises :+ conclusion), premises, conclusion)
+  }
+
+  /**
+    * Adds whatever each term's definition relies on directly before it, if it isn't already there: the axiom that
+    * justifies it, and the statement it's defined by if that's blank.
+    */
+  def addTermPrerequisites(entries: Seq[ChapterEntry], existingEntries: Seq[ChapterEntry] = Nil): Seq[ChapterEntry] = {
+    entries.foldLeft(existingEntries) {
+      case (previousEntries, term: TermDefinitionEntry) =>
+        val blankStatements = term.definitionPredicate.referencedDefinitions.map(_.associatedChapterEntry).toSeq.ofType[StatementDefinitionEntry].filter(_.baseSymbol.startsWith("is-"))
+        val axioms = term.justification.toSeq.map(_.inference).map(i => Axiom(i.name, i.variableDefinitions, i.premises, i.conclusion))
+          .filter(axiom => !previousEntries.exists(_.inferences.contains(axiom)))
+        (previousEntries ++ blankStatements.filterNot(previousEntries.contains) ++ axioms) :+ term
+      case (previousEntries, entry) =>
+        previousEntries :+ entry
+    }.drop(existingEntries.length)
   }
 
   val Implication = connective("→", 2, None).copy(attributes = Seq("deduction"))
@@ -190,7 +221,7 @@ trait TestExpressionDefinitions extends TestVariableDefinitions {
   def ForAll(name: String)(expression: Statement) = ForAllDefinition.bind(name)(expression)
   def ForAllIn(name: String, term: Term)(expression: Statement) = ForAll(name)(Implication(ElementOf($, term), expression))
   val GeneralizationDefinition = definitions.GeneralizationDefinition(ForAllDefinition)
-  val ExistsDefinition = quantifier("∃", Some(Negation(ForAll("x")(Negation(φ($)))))).copy(attributes = Seq("existence"))
+  val ExistsDefinition = quantifier("∃", Some(Negation(ForAll("x")(Negation(φ($))))))
   def Exists(name: String)(expression: Statement) = ExistsDefinition.bind(name)(expression)
   def ExistsIn(name: String, term: Term)(expression: Statement) = Exists(name)(Conjunction(ElementOf($, term), expression))
   val Equals = predicate("=", 2, None).copy(attributes = Seq("equality"))
@@ -270,7 +301,7 @@ trait TestExpressionDefinitions extends TestVariableDefinitions {
   val One = DefinedTerm(Nil, OneDefinition)(Nil)
   val AdditionDefinition = simpleTermDefinition("+", Nil, Format.default(0)).withDisambiguator(Some("ℕ"))
   val Addition = DefinedTerm(Nil, AdditionDefinition)(Nil)
-  val MultiplicationDefinition = simpleTermDefinition("×", Nil, Format.default(0), Nil, BlankDefinition).withDisambiguator(Some("ℕ"))
+  val MultiplicationDefinition = simpleTermDefinition("×", Nil, Format.default(0)).withDisambiguator(Some("ℕ"))
   val Multiplication = DefinedTerm(Nil, MultiplicationDefinition)(Nil)
   val LessThanDefinition = TermDefinitionEntry(
     "<",
@@ -280,7 +311,7 @@ trait TestExpressionDefinitions extends TestVariableDefinitions {
     None,
     Format.default(Nil, Nil),
     Nil,
-    createDefinitionFromPredicate(BlankDefinition),
+    createDefinitionFromPredicate(createBlankPredicate("<", Nil)),
     None,
     Seq("infix-relation"),
     Nil,
@@ -405,7 +436,7 @@ trait TestInferenceDefinitions extends TestExpressionDefinitions {
 }
 
 object TestDefinitions extends TestVariableDefinitions with TestExpressionDefinitions with TestInferenceDefinitions with ContextHelper {
-  val defaultAvailableEntries: AvailableEntries = createAvailableEntries(
+  val defaultAvailableEntries: AvailableEntries = createAvailableEntries(addTermPrerequisites(
     Seq(
       Implication, Negation, Conjunction, Disjunction, Equivalence,
       ForAllDefinition, ExistsDefinition, ExistsUniqueDefinition,
@@ -431,7 +462,7 @@ object TestDefinitions extends TestVariableDefinitions with TestExpressionDefini
       orderingIsTransitive,
       integerAdditionIsClosed, integerAdditionIsAssociative, integerAdditionIsCommutative, identityForIntegerAddition, integerSubtraction, negationOfIntegerAddition, integerEqualsDoubleNegative,
       integerMultiplicationIsClosed, integerMultiplicationIsAssociative, integerMultiplicationIsCommutative, integerMultiplicationDistributesOverAddition, identityForIntegerMultiplication, absorberForIntegerMultiplication, negationOfIntegerMultiplication) ++
-    Seq(InfixRelationShorthand, NotElementOfShorthand, NotEqualShorthand))
+    Seq(InfixRelationShorthand, NotElementOfShorthand, NotEqualShorthand)))
 
   implicit class ParserOps[T](parser: Parser[T]) {
     def parseAndDiscard(text: String): T = {
@@ -440,7 +471,7 @@ object TestDefinitions extends TestVariableDefinitions with TestExpressionDefini
   }
 
   def defaultAvailableEntriesPlus(entries: ChapterEntry*): AvailableEntries = {
-    createAvailableEntries(defaultAvailableEntries.allEntries ++ entries)
+    createAvailableEntries(defaultAvailableEntries.allEntries ++ addTermPrerequisites(entries, defaultAvailableEntries.allEntries))
   }
 
   extension (availableEntries: AvailableEntries) {

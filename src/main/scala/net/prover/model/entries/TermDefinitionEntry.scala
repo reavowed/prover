@@ -37,14 +37,10 @@ case class TermDefinitionEntry(
   @JsonSerialize
   def value: Option[Term] = definition.asOptionalInstanceOf[TermDefinitionEntry.Equality].map(_.value)
   @JsonIgnore
-  def justification: Option[TermJustification] = definition.asOptionalInstanceOf[TermDefinitionEntry.Property].flatMap(_.justification)
+  def justification: Option[TermJustification] = definition.asOptionalInstanceOf[TermDefinitionEntry.Property].map(_.justification)
   /** For the entry page: the inference that justifies this term's definition, if it's defined by a property. */
   @JsonSerialize
   def justificationInferenceId: Option[String] = justification.map(_.inference.id)
-
-  /** Whether this term's justification proves that it's the only one with the property that defines it. */
-  @JsonIgnore
-  def isUnique: Boolean = justification.exists(_.provesUniqueness)
 
   override def typeName: String = "Term"
   override def referencedEntries: Set[ChapterEntry] = (definingStatement.referencedDefinitions ++ premises.flatMap(_.referencedDefinitions).toSet).map(_.associatedChapterEntry) - this
@@ -108,7 +104,7 @@ case class TermDefinitionEntry(
   lazy val uniquenessInference: Option[Inference.TermUniqueness] = {
     for {
       equality <- equalityDefinition
-      if isUnique
+      if justification.isDefined
     } yield {
       val variable = TermVariable(variableDefinitions.terms.length, Nil)
       Inference.TermUniqueness(
@@ -260,24 +256,21 @@ object TermDefinitionEntry extends ChapterEntryParser {
   }
 
   /**
-    * Defines a term to be something with a given property. The justification is that such a thing exists. This is always
-    * given when parsing or editing - it's only optional so that definitions can be constructed without one in tests.
+    * Defines a term to be something with a given property. The justification is that such a thing exists and is
+    * unique.
     */
-  case class Property(predicate: Statement, justification: Option[TermJustification] = None) extends Definition {
+  case class Property(predicate: Statement, justification: TermJustification) extends Definition {
     override def updateJustificationInferenceSummaries(availableEntries: AvailableEntries): Definition = {
-      val newJustification = justification.map(_.updateInferenceSummaries(availableEntries))
-      if (newJustification.zip(justification).forall(_ eq _)) this else copy(justification = newJustification)
+      val newJustification = justification.updateInferenceSummaries(availableEntries)
+      if (newJustification eq justification) this else copy(justification = newJustification)
     }
     override def replaceDefinitions(expressionDefinitionReplacements: Map[ExpressionDefinition, ExpressionDefinition], availableEntries: AvailableEntries): Definition = {
       Property(
         predicate.replaceDefinitions(expressionDefinitionReplacements),
-        justification.map(_.replaceDefinitions(expressionDefinitionReplacements, availableEntries)))
+        justification.replaceDefinitions(expressionDefinitionReplacements, availableEntries))
     }
     override def validate(premises: Seq[Statement])(implicit availableEntries: AvailableEntries): Try[Unit] = {
-      justification match {
-        case Some(justification) => justification.validate(premises, predicate)
-        case None => Success(())
-      }
+      justification.validate(premises, predicate)
     }
   }
 
@@ -300,7 +293,7 @@ object TermDefinitionEntry extends ChapterEntryParser {
         case (None, None) =>
           fail("no justification given")
         case (None, Some(inferenceId +: extractionIds)) if extractionIds.length <= 1 =>
-          Property(predicate, Some(TermJustification.fromIds(inferenceId, extractionIds.headOption, premises, predicate).recover(e => fail(e.getMessage)).get))
+          Property(predicate, TermJustification.fromIds(inferenceId, extractionIds.headOption, premises, predicate).recover(e => fail(e.getMessage)).get)
         case (None, Some(_)) =>
           fail("a justification must be an inference id and optionally an extraction id")
       }

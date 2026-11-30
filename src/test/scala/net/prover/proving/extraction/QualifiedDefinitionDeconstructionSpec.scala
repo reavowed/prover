@@ -531,7 +531,7 @@ class QualifiedDefinitionDeconstructionSpec extends Specification with StepBuild
       val predicate = unjustifiedApply.definitionPredicate
       val existsUniquely = createInference("Application Exists Uniquely", unjustifiedApply.premises, ExistsUnique("b")(predicate))
       val apply = unjustifiedApply
-        .withDefinition(TermDefinitionEntry.Property(predicate, Some(TermJustification(existsUniquely.summary))))
+        .withDefinition(TermDefinitionEntry.Property(predicate, TermJustification(existsUniquely.summary)))
         .refreshDerivedContext(defaultAvailableEntriesPlus(existsUniquely))
       val Seq((_, inference)) = apply.qualifiedUniquenessInferences
       val value = TermVariable(2, Nil)
