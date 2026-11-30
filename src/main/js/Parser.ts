@@ -408,6 +408,7 @@ export class Parser {
     return suggestions.map(suggestionJson => {
       const suggestion = _.cloneDeep(suggestionJson);
       suggestion.inference = this.parseInference(suggestion.inference);
+      _.forEach(suggestion.rewriteSuggestions, s => s.result = this.parseExpression(s.result));
       suggestion.source = this.parseExpression(suggestion.source);
       suggestion.result = this.parseExpression(suggestion.result);
       return suggestion;

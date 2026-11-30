@@ -1,6 +1,6 @@
 package net.prover.controllers
 
-import net.prover.controllers.StepRewriteController.{InferenceRewriteSuggestion, PremiseRewritePath, PremiseSuggestion}
+import net.prover.controllers.StepRewriteController.{InferenceRewriteSuggestion, PremiseSuggestion, RewritePath}
 import net.prover.controllers.models.{PathData, PremiseRewrite}
 import net.prover.model.TestDefinitions.*
 import net.prover.model.expressions.Statement
@@ -266,7 +266,7 @@ class StepRewriteSpec extends ControllerSpec {
 
       responseEntity.getBody must contain { (inferenceSuggestion: InferenceRewriteSuggestion) =>
         inferenceSuggestion.inference must beEqualTo(elementOfCartesianProductFromCoordinates)
-        inferenceSuggestion.paths must contain(Seq(0, 1, 0))
+        inferenceSuggestion.rewriteSuggestions.map(_.path) must contain(Seq(0, 1, 0))
       }
     }
 
@@ -278,6 +278,47 @@ class StepRewriteSpec extends ControllerSpec {
       controller.getSuggestions(bookKey, chapterKey, theoremKey, proofIndex, PathData(stepPath), searchText, target.serialized, "")
         .asInstanceOf[ResponseEntity[Seq[InferenceRewriteSuggestion]]]
         .getBody
+    }
+
+    "give the bound variables of the unwrapped generalizations with an inference suggestion" in {
+      given StepContext = createOuterStepContext(Seq("x"))
+      val target = ForAll("y")(ElementOf(First(Pair($, $.^)), a))
+      getInferenceSuggestions(target, firstElement.name) must beEqualTo(Seq(
+        InferenceRewriteSuggestion(
+          firstElement.summary,
+          ExtractionDefinition.Empty.serialized,
+          First(Pair($, $.^)),
+          $,
+          Seq(Seq("y")),
+          Seq(RewritePath(Seq(0, 0), $)))))
+    }
+
+    "give both sides of an inference suggestion outside a binder that can't be unwrapped" in {
+      given StepContext = createOuterStepContext(Seq("x"))
+      val target = Exists("y")(ElementOf(First(Pair($.^, a)), $))
+      getInferenceSuggestions(target, firstElement.name) must beEqualTo(Seq(
+        InferenceRewriteSuggestion(
+          firstElement.summary,
+          ExtractionDefinition.Empty.serialized,
+          First(Pair($, a)),
+          $,
+          Nil,
+          Seq(RewritePath(Seq(0, 0), $.^)))))
+    }
+
+    "not combine inference suggestions for different bound variables" in {
+      given StepContext = createOuterStepContext(Seq("x"))
+      val target = Implication(ElementOf(First(Pair($, a)), b), ForAll("y")(ElementOf(First(Pair($, a)), b)))
+      getInferenceSuggestions(target, firstElement.name).map(s => (s.additionalBoundVariables, s.rewriteSuggestions)) must beEqualTo(Seq(
+        (Nil, Seq(RewritePath(Seq(0, 0), $))),
+        (Seq(Seq("y")), Seq(RewritePath(Seq(1, 0, 0), $)))))
+    }
+
+    "combine inference suggestions for the same term at different depths" in {
+      given StepContext = createOuterStepContext(Seq("x"))
+      val target = Conjunction(ElementOf(First(Pair($, a)), b), Exists("y")(ElementOf(First(Pair($.^, a)), b)))
+      getInferenceSuggestions(target, firstElement.name).map(_.rewriteSuggestions) must beEqualTo(Seq(
+        Seq(RewritePath(Seq(0, 0), $), RewritePath(Seq(1, 0, 0), $.^))))
     }
 
     "not suggest rewriting a term to itself using an inference" in {
@@ -613,7 +654,24 @@ class StepRewriteSpec extends ControllerSpec {
       responseEntity.getBody must beEqualTo(Seq(PremiseSuggestion(
         premise,
         Some(premiseReference),
-        Seq(PremiseRewritePath(Seq(0, 1, 1), $.^)))))
+        Seq(RewritePath(Seq(0, 1, 1), $.^^)))))
+    }
+
+    "correctly increase depth of bound variables when getting rewrite premise suggestions inside a binder that can't be unwrapped" in {
+      given service: BookService = mock[BookService]
+      val controller = new StepRewriteController
+
+      val premise = Equals($, $.^)
+      val premiseReference = StepReference(outerStepPath :+ (stepIndex - 1))
+      val target = ForAll("x")(Exists("y")(ElementOf($.^^, $)))
+      given stepContext: StepContext = createOuterStepContext(Seq("a", "b")).addPremise(premise, premiseReference)
+
+      service.findStep[Step](bookKey, chapterKey, theoremKey, proofIndex, PathData(stepPath)) returns
+        Success(createTargetStepWithContext(target))
+
+      controller.getRewritePremiseSuggestions(bookKey, chapterKey, theoremKey, proofIndex, PathData(stepPath), target.serialized, "")
+        .asInstanceOf[ResponseEntity[Seq[PremiseSuggestion]]]
+        .getBody must beEqualTo(Seq(PremiseSuggestion(premise, Some(premiseReference), Seq(RewritePath(Seq(0, 0, 0), $.^^^)))))
     }
 
     "correctly increase depth of bound variables when applying rewrite inside a generalization" in {

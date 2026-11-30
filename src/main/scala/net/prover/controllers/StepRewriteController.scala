@@ -71,7 +71,7 @@ class StepRewriteController @Autowired() (implicit val bookService: BookService)
       } yield {
         val replacementPossibilities = getRewritePossibilities(expression, pathsAlreadyRewrittenText)
 
-        def getRewritePath(termRewriteInference: TermRewriteInference, replacementPossibility: RewritePossibility[_ <: Expression]): Option[(Term, Term, Seq[Int])] = {
+        def getRewritePath(termRewriteInference: TermRewriteInference, replacementPossibility: RewritePossibility[_ <: Expression]): Option[(Term, Term, Seq[Seq[String]], RewritePath)] = {
           import replacementPossibility.{depth, path, term, unwrappers}
           for {
             substitutionsAfterLhs <- termRewriteInference.lhs.calculateSubstitutions(term)(SubstitutionContext.withExtraParameters(unwrappers.depth))
@@ -79,24 +79,25 @@ class StepRewriteController @Autowired() (implicit val bookService: BookService)
             substitutions <- substitutionsAfterPremises.confirmTotality(termRewriteInference.variableDefinitions)
             result <- termRewriteInference.rhs.applySubstitutions(substitutions)(SubstitutionContext.withExtraParameters(unwrappers.depth))
             if result != term
-          } yield (term, result.insertExternalParameters(depth), path)
+          } yield (term, result, unwrappers.additionalBoundVariables, RewritePath(path, result.insertExternalParameters(depth)))
         }
 
         def getSuggestionsForInference(termRewriteInference: TermRewriteInference): Seq[InferenceRewriteSuggestion] = {
           val paths = replacementPossibilities.mapCollect(getRewritePath(termRewriteInference, _))
           if (paths.nonEmpty) {
             paths
-              .groupBy(x => (x._1, x._2))
-              .mapValues(_.map(_._3))
+              .groupBy { case (source, result, additionalBoundVariables, _) => (source, result, additionalBoundVariables) }
+              .mapValues(_.map(_._4))
               .toSeq
-              .sortBy(_._2.min)
-              .map { case ((source, result), paths) =>
+              .sortBy { case (_, rewritePaths) => rewritePaths.map(_.path).min }
+              .map { case ((source, result, additionalBoundVariables), rewritePaths) =>
                 InferenceRewriteSuggestion(
                   termRewriteInference.baseInference.summary,
                   termRewriteInference.extractionDefinition.serialized,
                   source,
                   result,
-                  paths)
+                  additionalBoundVariables,
+                  rewritePaths)
               }
           } else
             Nil
@@ -143,7 +144,9 @@ class StepRewriteController @Autowired() (implicit val bookService: BookService)
           for {
             (lhs, rhs) <- equality.unapply(statement)
             if lhs != rhs
-            results = replacementPossibilities.filter(p => p.term == lhs.insertExternalParameters(p.unwrappers.depth)).map(_.path).map(PremiseRewritePath(_, rhs))
+            results = replacementPossibilities
+              .filter(p => p.term == lhs.insertExternalParameters(p.unwrappers.depth))
+              .map(p => RewritePath(p.path, rhs.insertExternalParameters(p.unwrappers.depth + p.depth)))
             if results.nonEmpty
           } yield PremiseSuggestion(statement, reference, results)
         }
@@ -480,7 +483,7 @@ class StepRewriteController @Autowired() (implicit val bookService: BookService)
 object StepRewriteController {
   val logger: Logger = LoggerFactory.getLogger(StepRewriteController.getClass)
 
-  case class InferenceRewriteSuggestion(inference: Inference.Summary, extractionDefinition: ExtractionDefinition.Serialized, source: Term, result: Term, paths: Seq[Seq[Int]])
-  case class PremiseSuggestion(statement: Statement, reference: Option[PreviousLineReference], rewriteSuggestions: Seq[PremiseRewritePath])
-  case class PremiseRewritePath(path: Seq[Int], result: Term)
+  case class InferenceRewriteSuggestion(inference: Inference.Summary, extractionDefinition: ExtractionDefinition.Serialized, source: Term, result: Term, additionalBoundVariables: Seq[Seq[String]], rewriteSuggestions: Seq[RewritePath])
+  case class PremiseSuggestion(statement: Statement, reference: Option[PreviousLineReference], rewriteSuggestions: Seq[RewritePath])
+  case class RewritePath(path: Seq[Int], result: Term)
 }

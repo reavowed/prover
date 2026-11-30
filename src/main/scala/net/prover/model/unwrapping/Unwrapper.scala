@@ -15,6 +15,7 @@ import scala.util.{Success, Try}
 sealed trait Unwrapper {
   def definitionSymbol: String
   def depth: Int
+  def additionalBoundVariables: Seq[Seq[String]]
   def inference: Inference
   def enhanceStepContext(implicit stepContext: StepContext): StepContext
   def enhanceStepProvingContext(implicit stepProvingContext: StepProvingContext): StepProvingContext = {
@@ -31,6 +32,7 @@ sealed trait Unwrapper {
 case class GeneralizationUnwrapper(variableName: String, generalizationDefinition: GeneralizationDefinition, specificationInference: SpecificationInference) extends Unwrapper {
   val definitionSymbol: String = generalizationDefinition.statementDefinition.symbol
   val depth = 1
+  def additionalBoundVariables: Seq[Seq[String]] = Seq(Seq(variableName))
   def inference = specificationInference.inference
   def enhanceStepContext(implicit stepContext: StepContext): StepContext = {
     stepContext.addBoundVariable(variableName).forChild()
@@ -71,6 +73,7 @@ case class GeneralizationUnwrapper(variableName: String, generalizationDefinitio
 case class DeductionUnwrapper(antecedent: Statement, deductionDefinition: DeductionDefinition, deductionEliminationInference: DeductionEliminationInference) extends Unwrapper {
   val definitionSymbol: String = deductionDefinition.statementDefinition.symbol
   val depth = 0
+  def additionalBoundVariables: Seq[Seq[String]] = Nil
   def inference = deductionEliminationInference.inference
   def enhanceStepContext(implicit stepContext: StepContext): StepContext = {
     stepContext.addAssumption(antecedent).forChild()
@@ -111,6 +114,7 @@ object Unwrapper {
 
   implicit class Unwrappers(unwrappers: Seq[Unwrapper]) {
     def depth: Int = unwrappers.map(_.depth).sum
+    def additionalBoundVariables: Seq[Seq[String]] = unwrappers.flatMap(_.additionalBoundVariables)
 
     def enhanceStepContext(implicit stepContext: StepContext): StepContext = {
       unwrappers.foldLeft(stepContext) { case (context, unwrapper) => unwrapper.enhanceStepContext(context) }

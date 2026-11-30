@@ -2,6 +2,7 @@ import _ from "lodash";
 import React from "react";
 import {Button} from "react-bootstrap";
 import Form from "react-bootstrap/Form";
+import AddBoundVariableLists from "../../../../../expressions/boundVariables/AddBoundVariableLists";
 import {CopiableExpression} from "../../../../../expressions/ExpressionComponent";
 import InferenceAutosuggest from "./InferenceAutosuggest";
 import PremiseChooser from "./PremiseChooser";
@@ -57,9 +58,9 @@ export default class Rewriter extends React.Component {
 
   onInferenceSelected = (selectedInferenceSuggestion) => {
     const currentPaths = this.getCurrentPaths();
-    const availableRewrites = _.chain(selectedInferenceSuggestion.paths)
-      .filter(path => !_.some(currentPaths, currentPath => _.startsWith(path, currentPath)))
-      .map(path => { return { path, replacementExpression: selectedInferenceSuggestion.result, rewrite: { path, inferenceId: selectedInferenceSuggestion.inference.id, extractionDefinition: selectedInferenceSuggestion.extractionDefinition }}})
+    const availableRewrites = _.chain(selectedInferenceSuggestion.rewriteSuggestions)
+      .filter(({path}) => !_.some(currentPaths, currentPath => _.startsWith(path, currentPath)))
+      .map(({path, result}) => { return { path, replacementExpression: result, rewrite: { path, inferenceId: selectedInferenceSuggestion.inference.id, extractionDefinition: selectedInferenceSuggestion.extractionDefinition }}})
       .value();
     this.setState({availableRewrites});
     this.resetPremiseSuggestions();
@@ -112,7 +113,7 @@ export default class Rewriter extends React.Component {
     let getSuggestionValue = s => s.inference.name;
     let renderSuggestion = s => <SuggestionDropdownElement
       mainElement={getSuggestionValue(s)}
-      hoverElement={<><CopiableExpression expression={s.source} /> -&gt; <CopiableExpression expression={s.result} /></>} />;
+      hoverElement={<AddBoundVariableLists variableLists={s.additionalBoundVariables}><CopiableExpression expression={s.source} /> -&gt; <CopiableExpression expression={s.result} /></AddBoundVariableLists>} />;
 
     const saveDisabled = saving || chosenRewrites.length === 0 || chosenRewrites[chosenRewrites.length - 1].length === 0;
 
