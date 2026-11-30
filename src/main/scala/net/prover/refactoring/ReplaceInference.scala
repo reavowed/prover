@@ -45,7 +45,11 @@ case class ReplaceInference(oldInference: Inference, newInference: Inference) ex
     stepWithContext: StepWithContext
   ): Try[Step] = {
     if (step.inference == oldInference) {
-      reproveExtractionAsStep(stepWithContext)
+      // Match the premises of the assertion itself, some of which are derived within this step, rather than the premises
+      // that they're derived from
+      val assertionContext = stepWithContext.stepContext.forChild().addSteps(step.premises.flatMap(_.toProofSteps))
+      val assertionWithContext = TypedStepWithContext(step.assertionStep, stepWithContext.proofWithContext)(using summon, assertionContext)
+      reproveExtractionAsStep(stepWithContext, GetReferencedPremises(assertionWithContext))
     } else {
       super.updateInferenceWithPremiseDerivations(step, stepWithContext)
     }
@@ -98,8 +102,19 @@ case class ReplaceInference(oldInference: Inference, newInference: Inference) ex
   private def reproveExtractionAsStep(
     stepWithContext: StepWithContext
   ): Try[Step] = {
+    reproveExtractionAsStep(stepWithContext, GetReferencedPremises(stepWithContext))
+  }
+
+  private def reproveExtractionAsStep(
+    stepWithContext: StepWithContext,
+    oldPremises: Seq[Premise]
+  ): Try[Step] = {
     for {
-      (appliedExtraction, premises) <- reproveExtraction(stepWithContext)
+      (appliedExtraction, premises) <- reproveExtraction(
+        Some(oldPremises),
+        stepWithContext.step.statement)(
+        stepWithContext.stepContext,
+        stepWithContext.proofWithContext)
       step = Step.InferenceWithPremiseDerivationsStep.ifNecessary(premises, appliedExtraction.toProofStep)
       updatedStep <- RecalculateReferences(stepWithContext.withStep(step)).map(_._1)
     } yield updatedStep
