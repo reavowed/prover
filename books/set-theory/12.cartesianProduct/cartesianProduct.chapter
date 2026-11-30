@@ -16,11 +16,6 @@ theorem Membership Condition for Cartesian Product
 termVariables(A 0, B 0)
 conclusion ∀ x ↔ ∈ $0 product t0 t1 ∃ a ∧ ∈ $0 t0 ∃ b ∧ ∈ $0 t1 = $$$0 orderedPair $$0 $0
 
-theorem Element of Cartesian Product
-termVariables(X 0, A 0, B 0)
-premise ∈ t0 product t1 t2
-conclusion ∃ a ∧ ∈ $0 t1 ∃ b ∧ ∈ $0 t2 = t0 orderedPair $$0 $0
-
 theorem First Coordinate of Element of Cartesian Product
 termVariables(x 0, A 0, B 0)
 premise ∈ t0 product t1 t2

@@ -17,11 +17,6 @@ theorem A Set Is an Element of Its Singleton
 termVariables(a 0)
 conclusion ∈ t0 singleton t0
 
-theorem Element of Singleton
-termVariables(b 0, a 0)
-premise ∈ t0 singleton t1
-conclusion = t0 t1
-
 theorem Sets Are Equal If Singletons Are Equal
 termVariables(a 0, b 0)
 premise = singleton t0 singleton t1

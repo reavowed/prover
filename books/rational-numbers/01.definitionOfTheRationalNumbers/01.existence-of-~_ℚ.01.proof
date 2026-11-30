@@ -166,7 +166,11 @@ let ~_ℚ = $0 comprehension x product product ℤ diff ℤ singleton apply ⍳_
         take x {
           assume ∈ $0 $$0 {
             prove ⊆ $$0 product product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ e3a7e3f727ccfe95728f3df8bab36dc71f8f578c1df1cabdf75f51ddfe4baaa2 () ($$0, product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ) 0.3.0.0a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
-            prove ∈ $0 product product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ f9d937ffa0b4c7068d922c2a548727a612996a02128f5f8fca658589c746a35b () ($$0, product product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ, $0) 0.3.0.0.0.0.0 0.3.0.0.0.0a
+            inferenceExtraction {
+              prove ∀ x → ∈ $0 $$$0 ∈ $0 product product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ 59a7a75a2feae42c0d95e4e9d96bef2181b841b7cb7cf9f053067278ac132833 () ($$0, product product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ) 0.3.0.0.0.0.0
+              prove → ∈ $0 $$0 ∈ $0 product product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$0 $$0 ∈ $$$$0 product product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ) ($0) 0.3.0.0.0.0.1.0
+              prove ∈ $0 product product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $0 $$0, ∈ $0 product product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ) () 0.3.0.0.0.0.1.1 0.3.0.0.0.0a
+            }
             elided (Rewritten) {
               prove = $0 orderedPair first $0 second $0 0d9874e10c8a554e3e3e9d5aaaae5098d3b9491326f1456c84d92adee078e327 () ($0, product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ, product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ) 0.3.0.0.0.0.1
               elided 0d9874e10c8a554e3e3e9d5aaaae5098d3b9491326f1456c84d92adee078e327 {
@@ -258,7 +262,11 @@ let ~_ℚ = $0 comprehension x product product ℤ diff ℤ singleton apply ⍳_
             }
           }
           assume ∈ $0 $$$0 {
-            prove ∈ $0 product product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ f9d937ffa0b4c7068d922c2a548727a612996a02128f5f8fca658589c746a35b () ($$$0, product product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ, $0) 0.0 0.3.0.0.0.1a
+            inferenceExtraction {
+              prove ∀ x → ∈ $0 $$$$0 ∈ $0 product product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ 59a7a75a2feae42c0d95e4e9d96bef2181b841b7cb7cf9f053067278ac132833 () ($$$0, product product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ) 0.0
+              prove → ∈ $0 $$$0 ∈ $0 product product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$0 $$$0 ∈ $$$$0 product product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ) ($0) 0.3.0.0.0.1.0.0
+              prove ∈ $0 product product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $0 $$$0, ∈ $0 product product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ) () 0.3.0.0.0.1.0.1 0.3.0.0.0.1a
+            }
             inferenceExtraction {
               prove ∀ y ↔ ∈ $0 $$$$0 ∧ ∈ $0 product product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ = apply ×ℤ orderedPair first first $0 second second $0 apply ×ℤ orderedPair second first $0 first second $0 6182c4f89ff3e95edcf4678ad5622f078eb321080692cb692a77dd4080579754 (= apply ×ℤ orderedPair first first $$$$0 second second $$$$0 apply ×ℤ orderedPair second first $$$$0 first second $$$$0) ($$$0, product product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ) 0a
               prove ↔ ∈ $0 $$$0 ∧ ∈ $0 product product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ = apply ×ℤ orderedPair first first $0 second second $0 apply ×ℤ orderedPair second first $0 first second $0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (↔ ∈ $$$$0 $$$0 ∧ ∈ $$$$0 product product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ product ℤ diff ℤ singleton apply ⍳_ℤ 0ℕ = apply ×ℤ orderedPair first first $$$$0 second second $$$$0 apply ×ℤ orderedPair second first $$$$0 first second $$$$0) ($0) 0.3.0.0.0.1.1.0

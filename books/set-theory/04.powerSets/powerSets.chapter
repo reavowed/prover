@@ -15,16 +15,6 @@ term powerSet (a)
   justification (4e92611cceb4466e23f643a63f4fdba5f7abcd01810ded7a6e15aa87b7a85b8e)
   shorthand (power)
 
-theorem Subset Is in Power Set
-termVariables(b 0, a 0)
-premise ⊆ t0 t1
-conclusion ∈ t0 powerSet t1
-
-theorem Element of Power Set Is Subset
-termVariables(b 0, a 0)
-premise ∈ t0 powerSet t1
-conclusion ⊆ t0 t1
-
 theorem ∅ Is in Any Power Set
 termVariables(a 0)
 conclusion ∈ ∅ powerSet t0

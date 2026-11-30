@@ -1,0 +1,21 @@
+Define the set of natural numbers, ℕ.
+
+statement inductive (S)
+  format (S is inductive) requires-brackets
+  definition (∧ ∈ ∅ t0 ∀ n → ∈ $0 t0 ∈ successor $0 t0)
+
+axiom Axiom of Infinity
+conclusion ∃ X inductive $0
+
+theorem The Natural Numbers Exist
+conclusion ∃! Y ∀ n ↔ ∈ $0 $$0 ∀ X → inductive $0 ∈ $$0 $0
+
+term ℕ ()
+  (∀ n ↔ ∈ $0 $$0 ∀ X → inductive $0 ∈ $$0 $0)
+  justification (992d02a41fa53955570eef80074a2771da9fd8c9f3574a486460006e28e8aa9b)
+  shorthand (nat)
+
+theorem A Successor of a Natural Number Is a Natural Number
+termVariables(n 0)
+premise ∈ t0 ℕ
+conclusion ∈ successor t0 ℕ

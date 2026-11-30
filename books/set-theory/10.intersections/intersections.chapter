@@ -25,11 +25,6 @@ theorem Membership Condition for Binary Intersection
 termVariables(a 0, b 0)
 conclusion ∀ x ↔ ∈ $0 ∩ t0 t1 ∧ ∈ $0 t0 ∈ $0 t1
 
-theorem Element of Binary Intersection
-termVariables(a 0, A 0, B 0)
-premise ∈ t0 ∩ t1 t2
-conclusion ∧ ∈ t0 t1 ∈ t0 t2
-
 theorem Binary Intersection Is Symmetric
 termVariables(a 0, b 0)
 conclusion = ∩ t0 t1 ∩ t1 t0
@@ -51,16 +46,6 @@ termVariables(A 0, B 0, a 0)
 premise = ∩ t0 t1 ∅
 premise ∈ t2 t1
 conclusion ¬ ∈ t2 t0
-
-theorem Element Transfers from Intersection
-termVariables(a 0, A 0, B 0)
-premise ∈ t0 ∩ t1 t2
-conclusion ∈ t0 t1
-
-theorem Element Transfers from Intersection
-termVariables(a 0, A 0, B 0)
-premise ∈ t0 ∩ t1 t2
-conclusion ∈ t0 t2
 
 theorem Disjoint Pair
 termVariables(A 0, B 0)

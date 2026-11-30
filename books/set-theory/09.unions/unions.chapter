@@ -14,11 +14,6 @@ term union (a)
   (∀ x ↔ ∈ $0 $$0 ∃ y ∧ ∈ $0 t0 ∈ $$0 $0)
   justification (94f6a0638721c7be5945ce6a740f65bc49bfe63c8138a744d1c1a7a78281a2a4)
 
-theorem Element of Arbitrary Union
-termVariables(a 0, A 0)
-premise ∈ t0 union t1
-conclusion ∃ x ∧ ∈ $0 t1 ∈ t0 $0
-
 theorem Element of Element Is Element of Union
 termVariables(b 0, a 0, A 0)
 premise ∈ t0 t1
@@ -32,11 +27,6 @@ term ∪ (a b)
 theorem Membership Condition for Binary Union
 termVariables(a 0, b 0)
 conclusion ∀ x ↔ ∈ $0 ∪ t0 t1 ∨ ∈ $0 t0 ∈ $0 t1
-
-theorem Element of Binary Union
-termVariables(c 0, a 0, b 0)
-premise ∈ t0 ∪ t1 t2
-conclusion ∨ ∈ t0 t1 ∈ t0 t2
 
 theorem Binary Union Is Symmetric
 termVariables(a 0, b 0)
@@ -65,18 +55,6 @@ theorem A Union of a Non-Empty Set Is Non-Empty
 termVariables(a 0, b 0)
 premise ¬ = t0 ∅
 conclusion ¬ = ∪ t1 t0 ∅
-
-theorem Set Is in One Part of a Binary Union
-termVariables(a 0, b 0, c 0)
-premise ∈ t0 ∪ t1 t2
-premise ¬ ∈ t0 t1
-conclusion ∈ t0 t2
-
-theorem Set Is in One Part of a Binary Union
-termVariables(a 0, b 0, c 0)
-premise ∈ t0 ∪ t1 t2
-premise ¬ ∈ t0 t2
-conclusion ∈ t0 t1
 
 theorem Union Membership Equivalence If Not In One Set
 termVariables(a 0, c 0, b 0)

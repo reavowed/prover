@@ -1,0 +1,8 @@
+prove ∈ t1 pair t0 t1 05287abf6a6e482b2b48e0a3b0f98c056f0af8dccab6fe5122615f084b72b8b1 () (t1, t0)
+prove ∈ t1 singleton t2 0bc84cc60c63f0bedf5c3154e0f6f9cea15795bc911992d3489e79c2f021d6ed (∈ t1 $0) (pair t0 t1, singleton t2) p0 0
+inferenceExtraction {
+  prove ∀ x ↔ ∈ $0 singleton t2 = $0 t2 19e511af33b9278a59a765d4b36d99c1e7725ab7eeb23390bf272ad621a42ff1 () (t2)
+  prove ↔ ∈ t1 singleton t2 = t1 t2 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (↔ ∈ $0 singleton t2 = $0 t2) (t1) 2.0
+  prove → ∈ t1 singleton t2 = t1 t2 3dee2da91a324273fff20924f29a7df9b6388f1f48ae09e93b292e42b3546ae7 (∈ t1 singleton t2, = t1 t2) () 2.1
+  prove = t1 t2 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ t1 singleton t2, = t1 t2) () 2.2 1
+}

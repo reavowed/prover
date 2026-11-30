@@ -1,0 +1,23 @@
+take X {
+  assume inductive $0 {
+    inferenceExtraction {
+      prove ∀ n ↔ ∈ $0 ℕ ∀ X → inductive $0 ∈ $$0 $0 69ab0035b05f277d98392c7b596d7e0dfef8953dd2f283a416a33e3c3ffcec6f () ()
+      prove ↔ ∈ t0 ℕ ∀ X → inductive $0 ∈ t0 $0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (↔ ∈ $$0 ℕ ∀ X → inductive $0 ∈ $$$0 $0) (t0) 0.0.0.0
+      prove → ∈ t0 ℕ ∀ X → inductive $0 ∈ t0 $0 3dee2da91a324273fff20924f29a7df9b6388f1f48ae09e93b292e42b3546ae7 (∈ t0 ℕ, ∀ X → inductive $0 ∈ t0 $0) () 0.0.0.1
+      prove ∀ X → inductive $0 ∈ t0 $0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ t0 ℕ, ∀ X → inductive $0 ∈ t0 $0) () 0.0.0.2 p0
+      prove → inductive $0 ∈ t0 $0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ inductive $$0 ∈ t0 $$0) ($0) 0.0.0.3
+      prove ∈ t0 $0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (inductive $0, ∈ t0 $0) () 0.0.0.4 0.0a
+    }
+    prove ∧ ∈ ∅ $0 ∀ n → ∈ $0 $$0 ∈ successor $0 $$0 f2b7cefc49d2f0737d6a298a095bc653c10d6ec6e37017d9c09cc29edb582431 () ($0) 0.0a
+    existingStatementExtraction {
+      prove → ∈ t0 $0 ∈ successor t0 $0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$0 $0 ∈ successor $$0 $0) (t0) 0.0.1 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+      prove ∈ successor t0 $0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ t0 $0, ∈ successor t0 $0) () 0.0.2.0 0.0.0
+    }
+  }
+}
+inferenceExtraction {
+  prove ∀ n ↔ ∈ $0 ℕ ∀ X → inductive $0 ∈ $$0 $0 69ab0035b05f277d98392c7b596d7e0dfef8953dd2f283a416a33e3c3ffcec6f () ()
+  prove ↔ ∈ successor t0 ℕ ∀ X → inductive $0 ∈ successor t0 $0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (↔ ∈ $0 ℕ ∀ X → inductive $0 ∈ $$0 $0) (successor t0) 1.0
+  prove → ∀ X → inductive $0 ∈ successor t0 $0 ∈ successor t0 ℕ 282eb8b17a1260b27adcabbcf0e8b894697750b7d7f4fb3aacf467cf90ad46d6 (∈ successor t0 ℕ, ∀ X → inductive $0 ∈ successor t0 $0) () 1.1
+  prove ∈ successor t0 ℕ 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∀ X → inductive $0 ∈ successor t0 $0, ∈ successor t0 ℕ) () 1.2 0
+}

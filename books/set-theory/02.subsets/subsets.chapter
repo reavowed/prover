@@ -8,12 +8,6 @@ display ∀ A → ⊆ $0 B φ as ((∀A ⊆ B)φ)
 
 display ∃ A ∧ ⊆ $0 B φ as ((∀A ⊆ B)φ)
 
-theorem Element of Subset Is Element of Set
-termVariables(A 0, B 0, a 0)
-premise ⊆ t0 t1
-premise ∈ t2 t0
-conclusion ∈ t2 t1
-
 theorem Subset Is Antisymmetric
 termVariables(A 0, B 0)
 premise ⊆ t0 t1

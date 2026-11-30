@@ -3,11 +3,6 @@ Introduce the Axiom of Regularity.
 axiom Axiom of Regularity
 conclusion ∀ x → ¬ = $0 ∅ ∃ y ∧ ∈ $0 $$0 = ∩ $0 $$0 ∅
 
-theorem Regularity
-termVariables(a 0)
-premise ¬ = t0 ∅
-conclusion ∃ x ∧ ∈ $0 t0 = ∩ $0 t0 ∅
-
 theorem No Set Contains Itself
 termVariables(a 0)
 conclusion ¬ ∈ t0 t0

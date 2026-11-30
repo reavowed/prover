@@ -1,0 +1,7 @@
+prove ⊆ pair t0 t2 t1 71b790545d840e2f245c868d9305daec77f180a1e01362df08698edd960ff9d8 () (t0, t1, t2) p0 p1
+inferenceExtraction {
+  prove ∀ x ↔ ∈ $0 powerSet t1 ⊆ $0 t1 ab22215b9e9ab2f32e4fdd795de72aa621ea1c776d69a6d5d3692469ba4ecdcf () (t1)
+  prove ↔ ∈ pair t0 t2 powerSet t1 ⊆ pair t0 t2 t1 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (↔ ∈ $0 powerSet t1 ⊆ $0 t1) (pair t0 t2) 1.0
+  prove → ⊆ pair t0 t2 t1 ∈ pair t0 t2 powerSet t1 282eb8b17a1260b27adcabbcf0e8b894697750b7d7f4fb3aacf467cf90ad46d6 (∈ pair t0 t2 powerSet t1, ⊆ pair t0 t2 t1) () 1.1
+  prove ∈ pair t0 t2 powerSet t1 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (⊆ pair t0 t2 t1, ∈ pair t0 t2 powerSet t1) () 1.2 0
+}

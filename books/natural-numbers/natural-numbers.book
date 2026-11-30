@@ -2,7 +2,6 @@ import Functions
 import Relations
 
 chapter Successors
-chapter Inductive Sets
 chapter Definition of the Natural Numbers
 chapter Natural Number Literals
 chapter Induction
