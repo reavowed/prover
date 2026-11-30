@@ -136,7 +136,7 @@ case class TypeQualifierDefinition(
       qualifier,
       explicitName,
       definingStatement.replaceDefinitions(expressionDefinitionReplacements),
-      entryWithContext.availableEntries.conjunctionDefinitionOption.get)()
+      entryWithContext.availableEntries.requiredConjunctionDefinition)()
       .refreshDerivedContext(entryWithContext.availableEntries)
   }
 }

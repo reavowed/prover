@@ -3,8 +3,8 @@ package net.prover.controllers
 import net.prover.books.keys.ListWithKeys
 import net.prover.books.model.Book
 import net.prover.controllers.models.LinkSummary
-import net.prover.entries.GlobalContext
-import net.prover.exceptions.BadRequestException
+import net.prover.entries.{EntryWithContext, GlobalContext}
+import net.prover.exceptions.{BadRequestException, MissingAttributeException}
 import net.prover.model._
 import net.prover.model.definitions.ExpressionDefinition
 import net.prover.model.entries._
@@ -324,6 +324,15 @@ class EntryController @Autowired() (val bookService: BookService) extends UsageF
     }
   }
 
+  private def replaceDefinitionsInEntry(entry: ChapterEntry, changes: Changes, updatedEntryWithContext: EntryWithContext): ChapterEntry = {
+    try {
+      entry.replaceDefinitions(changes.changedEntries, changes.changedDefinitions, updatedEntryWithContext)
+    } catch {
+      case MissingAttributeException(attribute) =>
+        throw BadRequestException(s"""Cannot make this change: "${entry.name}" needs a definition with the '$attribute' attribute""")
+    }
+  }
+
   private def replaceEntryInBooks(globalContext: GlobalContext, oldEntry: ChapterEntry, newEntry: ChapterEntry): Seq[Book] = {
     globalContext.booksWithContexts.mapFoldWithPrevious[Changes, Book](Changes(Map.empty, Map.empty)) { case (changes, previousBooks, bookToModify) =>
       bookToModify.chaptersWithContexts.mapFoldWithPrevious[Changes, Chapter](changes) { case (changes, previousChapters, chapterToModify) =>
@@ -337,7 +346,7 @@ class EntryController @Autowired() (val bookService: BookService) extends UsageF
               bookWithContext = bookToModify.copy(
                 book = bookWithEntry,
                 globalContext = globalContext.copy(booksWithKeys = ListWithKeys(previousBooks.toList :+ bookWithEntry)))))
-          val modifiedEntry = if (entryToModify == oldEntry) newEntry else entryToModify.replaceDefinitions(changes.changedEntries, changes.changedDefinitions, updatedEntryWithContext)
+          val modifiedEntry = if (entryToModify == oldEntry) newEntry else replaceDefinitionsInEntry(entryToModify, changes, updatedEntryWithContext)
           val changesWithEntry = changes.addChangedEntry(entryToModify, modifiedEntry)
           val changesWithExpressionDefinitions = AvailableEntries.getStatementDefinitionFromEntry(entryToModify) match {
             case Some(old) =>
@@ -361,7 +370,7 @@ class EntryController @Autowired() (val bookService: BookService) extends UsageF
       for {
         oldEntryWithContext <- globalContext.findEntry[ChapterEntry](bookKey, chapterKey, entryKey)
         newEntry <- f(oldEntryWithContext.entry, oldEntryWithContext.availableEntries)
-        newBooks = replaceEntryInBooks(globalContext, oldEntryWithContext.entry, newEntry)
+        newBooks <- Try(replaceEntryInBooks(globalContext, oldEntryWithContext.entry, newEntry))
       } yield (newBooks, newEntry)
     }).flatMap { case (globalContext, newEntry) =>
       for {

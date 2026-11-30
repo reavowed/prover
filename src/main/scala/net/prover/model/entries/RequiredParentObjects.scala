@@ -15,9 +15,9 @@ case class RequiredParentObjects(
   def replaceDefinitions(entryReplacements: Map[ChapterEntry, ChapterEntry], availableEntries: AvailableEntries): RequiredParentObjects = {
     RequiredParentObjects(
       objectDefinitions.map(d => entryReplacements(d).asInstanceOf[RelatedObjectDefinition]),
-      availableEntries.uniquenessDefinitionOption.get,
-      availableEntries.generalizationDefinitionOption.get,
-      availableEntries.deductionDefinitionOption.get)
+      availableEntries.requiredUniquenessDefinition,
+      availableEntries.requiredGeneralizationDefinition,
+      availableEntries.requiredDeductionDefinition)
   }
   def conditionConstructor(conjunctionDefinition: ConjunctionDefinition, offset: Int)(statement: Statement): Statement = {
     val existenceStatements = objectDefinitions.map { objectDefinition =>

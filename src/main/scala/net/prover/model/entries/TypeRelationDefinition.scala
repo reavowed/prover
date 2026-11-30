@@ -174,7 +174,7 @@ case class TypeRelationDefinition(
       linkingPhrase,
       explicitName,
       definingStatement.replaceDefinitions(expressionDefinitionReplacements),
-      entryWithContext.availableEntries.conjunctionDefinitionOption.get)(
+      entryWithContext.availableEntries.requiredConjunctionDefinition)(
       DeterminingQualifier.forType(entryReplacements(firstType).asInstanceOf[TypeDefinition])(entryWithContext.availableEntries),
       DeterminingQualifier.forType(entryReplacements(secondType).asInstanceOf[TypeDefinition])(entryWithContext.availableEntries))
   }

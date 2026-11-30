@@ -69,7 +69,7 @@ case class ParentTypeConditions(
       requiredParentQualifier.map(q => entryReplacements(q).asInstanceOf[TypeQualifierDefinition]),
       requiredParentObjects.map(_.replaceDefinitions(entryReplacements, availableEntries)),
       termListAdapter.map(_.replaceDefinitions(expressionDefinitionReplacements)),
-      availableEntries.conjunctionDefinitionOption.get)
+      availableEntries.requiredConjunctionDefinition)
   }
 
   /**

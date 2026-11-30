@@ -40,12 +40,12 @@ case class ReplaceDefinitions(definitionsToReplace: Map[ExpressionDefinition, Ex
   override def updateDeductionDefinition(
     deductionDefinition: DeductionDefinition
   ): DeductionDefinition = {
-    availableEntries.deductionDefinitionOption.get
+    availableEntries.requiredDeductionDefinition
   }
 
   override def updateGeneralizationDefinition(
     generalizationDefinition: GeneralizationDefinition
   ): GeneralizationDefinition = {
-    availableEntries.generalizationDefinitionOption.get
+    availableEntries.requiredGeneralizationDefinition
   }
 }

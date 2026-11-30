@@ -2,6 +2,7 @@ package net.prover.model
 
 import net.prover.books.model.Book
 import net.prover.entries.{BookWithContext, ChapterWithContext, EntryParsingContext, EntryWithContext}
+import net.prover.exceptions.MissingAttributeException
 import net.prover.model.AvailableEntries.getStatementDefinitionFromEntry
 import net.prover.model.definitions._
 import net.prover.model.entries._
@@ -51,6 +52,10 @@ case class AvailableEntries(entriesWithContexts: Seq[EntryWithContext])
   lazy val uniquenessDefinitionOption: Option[UniqueExistenceDefinition] = {
     statementDefinitions.find(_.attributes.contains("uniqueness")).map(UniqueExistenceDefinition)
   }
+  def requiredDeductionDefinition: DeductionDefinition = deductionDefinitionOption.getOrElse(throw MissingAttributeException("deduction"))
+  def requiredGeneralizationDefinition: GeneralizationDefinition = generalizationDefinitionOption.getOrElse(throw MissingAttributeException("generalization"))
+  def requiredConjunctionDefinition: ConjunctionDefinition = conjunctionDefinitionOption.getOrElse(throw MissingAttributeException("conjunction"))
+  def requiredUniquenessDefinition: UniqueExistenceDefinition = uniquenessDefinitionOption.getOrElse(throw MissingAttributeException("uniqueness"))
 
   lazy val typeStatementDefinitionsByType: Map[String, Seq[StatementDefinition]] = {
     typeDefinitions.view.mapValues { t =>
