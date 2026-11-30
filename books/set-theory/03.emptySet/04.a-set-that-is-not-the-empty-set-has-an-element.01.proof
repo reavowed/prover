@@ -1,0 +1,5 @@
+assume ¬ ∃ x ∈ $0 t0 {
+  prove ∀ x ¬ ∈ $0 t0 e324cf1b7d57c0bced47a61afd2278eb487178017eddc32eff8a035fcb7da9b7 (∈ $0 t0) () 0a
+  prove = t0 ∅ 486b54d6aae6ee342bf0d2dc2f5c8cbf7cd8b55d00a364066240c0bca925c1f4 () (t0) 0.0
+}
+prove ∃ x ∈ $0 t0 b031e4f2f4f85c8c0022e2fe1a7e107e8da8ad80902e1a8ba5f1b40a9deecc73 (∃ x ∈ $0 t0, = t0 ∅) () 0 p0

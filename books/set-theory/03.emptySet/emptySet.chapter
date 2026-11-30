@@ -17,11 +17,6 @@ term ∅ ()
   justification (37bba0ee9eaed03a74f0554bfa2a39d48216e95d4b8603267f0e757594c2217a)
   shorthand (empty)
 
-theorem A Set with No Elements Is the Empty Set
-termVariables(a 0)
-premise ¬ ∃ x ∈ $0 t0
-conclusion = t0 ∅
-
 theorem A Set with an Element Is Not the Empty Set
 termVariables(b 0, a 0)
 premise ∈ t0 t1
