@@ -471,9 +471,13 @@ case class Definitions(allAvailableEntries: AvailableEntries) {
 
   lazy val termRewriteInferences: Seq[TermRewriteInference] = {
     implicit val substitutionContext: SubstitutionContext = SubstitutionContext.outsideProof
+    // Uniqueness results are all very general and could in theory match any term. Excluding them costs little, as they
+    // are in general significant enough results to deserve their own step anyway.
+    val uniquenessInferenceIds = allInferences.ofType[Inference.TermUniqueness].map(_.id).toSet
     for {
       equality <- equalityOption.toSeq
       inferenceExtraction <- allInferenceExtractions
+      if !uniquenessInferenceIds.contains(inferenceExtraction.inference.id)
       (lhs, rhs) <- equality.unapply(inferenceExtraction.conclusion)
     } yield TermRewriteInference(inferenceExtraction, lhs, rhs)
   }

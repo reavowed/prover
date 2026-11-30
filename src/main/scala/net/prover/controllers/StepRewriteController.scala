@@ -77,8 +77,9 @@ class StepRewriteController @Autowired() (implicit val bookService: BookService)
             substitutionsAfterLhs <- termRewriteInference.lhs.calculateSubstitutions(term)(SubstitutionContext.withExtraParameters(unwrappers.depth))
             (_, substitutionsAfterPremises) <- DerivationFinder.findDerivationsForStatementsBySubstituting(termRewriteInference.premises, substitutionsAfterLhs)(unwrappers.enhanceStepProvingContext)
             substitutions <- substitutionsAfterPremises.confirmTotality(termRewriteInference.variableDefinitions)
-            result <- termRewriteInference.rhs.applySubstitutions(substitutions)(SubstitutionContext.withExtraParameters(unwrappers.depth)).map(_.insertExternalParameters(depth))
-          } yield (term, result, path)
+            result <- termRewriteInference.rhs.applySubstitutions(substitutions)(SubstitutionContext.withExtraParameters(unwrappers.depth))
+            if result != term
+          } yield (term, result.insertExternalParameters(depth), path)
         }
 
         def getSuggestionsForInference(termRewriteInference: TermRewriteInference): Seq[InferenceRewriteSuggestion] = {
@@ -141,6 +142,7 @@ class StepRewriteController @Autowired() (implicit val bookService: BookService)
         (premisesWithReferencedLines ++ extractedPremises).mapCollect { case (statement, reference) =>
           for {
             (lhs, rhs) <- equality.unapply(statement)
+            if lhs != rhs
             results = replacementPossibilities.filter(p => p.term == lhs.insertExternalParameters(p.unwrappers.depth)).map(_.path).map(PremiseRewritePath(_, rhs))
             if results.nonEmpty
           } yield PremiseSuggestion(statement, reference, results)

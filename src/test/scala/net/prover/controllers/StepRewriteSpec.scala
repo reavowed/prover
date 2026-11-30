@@ -3,6 +3,7 @@ package net.prover.controllers
 import net.prover.controllers.StepRewriteController.{InferenceRewriteSuggestion, PremiseRewritePath, PremiseSuggestion}
 import net.prover.controllers.models.{PathData, PremiseRewrite}
 import net.prover.model.TestDefinitions.*
+import net.prover.model.expressions.Statement
 import net.prover.model.proof.{Step, StepContext, StepReference}
 import net.prover.model.{AvailableEntries, TermVariablePlaceholder, TestDefinitions, VariableDefinitions}
 import net.prover.proving.extraction.ExtractionDefinition
@@ -256,7 +257,7 @@ class StepRewriteSpec extends ControllerSpec {
         theoremKey,
         proofIndex,
         PathData(stepPath),
-        "cartesian",
+        "",
         statement.serialized,
         ""
       ).asInstanceOf[ResponseEntity[Seq[InferenceRewriteSuggestion]]]
@@ -267,6 +268,44 @@ class StepRewriteSpec extends ControllerSpec {
         inferenceSuggestion.inference must beEqualTo(elementOfCartesianProductFromCoordinates)
         inferenceSuggestion.paths must contain(Seq(0, 1, 0))
       }
+    }
+
+    def getInferenceSuggestions(target: Statement, searchText: String)(using StepContext, VariableDefinitions): Seq[InferenceRewriteSuggestion] = {
+      given service: BookService = mock[BookService]
+      val controller = new StepRewriteController
+      service.findStep[Step](bookKey, chapterKey, theoremKey, proofIndex, PathData(stepPath)) returns
+        Success(createTargetStepWithContext(target))
+      controller.getSuggestions(bookKey, chapterKey, theoremKey, proofIndex, PathData(stepPath), searchText, target.serialized, "")
+        .asInstanceOf[ResponseEntity[Seq[InferenceRewriteSuggestion]]]
+        .getBody
+    }
+
+    "not suggest rewriting a term to itself using an inference" in {
+      given StepContext = createOuterStepContext(Nil)
+      getInferenceSuggestions(φ(a), equalityIsReflexive.name) must beEmpty
+    }
+
+    "not suggest rewriting a term to itself using an inference inside a binder" in {
+      given StepContext = createOuterStepContext(Seq("x"))
+      getInferenceSuggestions(Exists("y")(ElementOf($.^, $)), equalityIsReflexive.name) must beEmpty
+    }
+
+    "not suggest rewriting using the uniqueness of a term" in {
+      val emptinessPremise = ForAll("x")(Negation(ElementOf($, a)))
+      given StepContext = createOuterStepContext(Nil).addPremise(emptinessPremise, StepReference(outerStepPath :+ (stepIndex - 1)))
+      getInferenceSuggestions(φ(a), EmptySetDefinition.uniquenessInference.get.name) must beEmpty
+    }
+
+    "not suggest rewriting a term to itself using a premise" in {
+      given service: BookService = mock[BookService]
+      val controller = new StepRewriteController
+      given StepContext = createOuterStepContext(Nil).addPremise(Equals(a, a), StepReference(outerStepPath :+ (stepIndex - 1)))
+      service.findStep[Step](bookKey, chapterKey, theoremKey, proofIndex, PathData(stepPath)) returns
+        Success(createTargetStepWithContext(φ(a)))
+
+      controller.getRewritePremiseSuggestions(bookKey, chapterKey, theoremKey, proofIndex, PathData(stepPath), φ(a).serialized, "")
+        .asInstanceOf[ResponseEntity[Seq[PremiseSuggestion]]]
+        .getBody must beEmpty
     }
 
     "apply rewrite using a generalized deduction premise" in {
