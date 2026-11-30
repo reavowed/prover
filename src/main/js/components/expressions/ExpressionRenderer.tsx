@@ -18,6 +18,7 @@ import React from "react";
 import _ from "lodash";
 import ExpressionHighlighting, {ExpressionHighlightingProps} from "./ExpressionHighlighting";
 import {formatHtml, formatHtmlWithoutWrapping, replacePlaceholders} from "../helpers/Formatter";
+import {getIndefiniteArticle} from "../helpers/indefiniteArticle";
 import {joinAsList} from "../helpers/reactFunctions";
 import {matchDisambiguatorAdder, matchDisplayShorthand} from "./ShorthandMatching";
 import {QualifierDefinition} from "../definitions/DefinitionParts";
@@ -274,7 +275,7 @@ export default {
     const formattedIs = this.highlightAtMultiplePaths("is", sharedTermHighlightPaths, props);
 
     const articleWord = expression.properties.length ? expression.properties[0].name : expression.definition.name;
-    const article = _.includes("aeiou", articleWord[0]) ? "an" : "a";
+    const article = getIndefiniteArticle(articleWord);
     const formattedArticle = this.highlightAtMultiplePaths(article, [typePath], props);
     const formattedName = this.highlightAtMultiplePaths(expression.definition.name, [typePath], props);
 

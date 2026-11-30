@@ -7,6 +7,7 @@ import net.prover.model.definitions.{ExpressionDefinition, StatementDefinition}
 import net.prover.model.expressions.Statement
 import net.prover.model.{AvailableEntries, ExpressionParsingContext, Inference, SimpleVariableDefinition}
 import net.prover.parsing.{KnownWordParser, Parser}
+import net.prover.util.IndefiniteArticle
 
 trait ChapterEntry {
   @JsonSerialize
@@ -75,7 +76,7 @@ object ChapterEntry {
   }
   trait HasArticle extends ChapterEntry {
     @JsonSerialize
-    val article: String = if (name.headOption.exists("aeiou".contains(_))) "an" else "a"
+    val article: String = IndefiniteArticle.forPhrase(name)
   }
 
   val parsers: Seq[ChapterEntryParser] = Seq(

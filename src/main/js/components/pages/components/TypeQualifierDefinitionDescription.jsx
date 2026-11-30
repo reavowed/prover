@@ -10,6 +10,6 @@ export default function TypeQualifierDefinitionDescription({typeQualifierDefinit
   const variableDefinitions = [typeQualifierDefinition.parentType.mainVariableDefinition, ...typeQualifierDefinition.qualifier.variableDefinitions];
 
   return <DisplaySettingsContext.Provider value={DisplaySettings.forTypeLikeDefinition(typeQualifierDefinition.definingStatement, variableDefinitions, availableEntries)}>
-    {typeDefinition.article.capitalize()} <u>{typeDefinition.name} {formatQualifier(typeQualifierDefinition.qualifier)}</u> is a {typeDefinition.name} {typeDefinition.mainVariableDefinition.name} such that <CopiableExpression expression={typeQualifierDefinition.definingStatement} splitConjunction/>.
+    {typeDefinition.article.capitalize()} <u>{typeDefinition.name} {formatQualifier(typeQualifierDefinition.qualifier)}</u> is {typeDefinition.article} {typeDefinition.name} {typeDefinition.mainVariableDefinition.name} such that <CopiableExpression expression={typeQualifierDefinition.definingStatement} splitConjunction/>.
   </DisplaySettingsContext.Provider>;
 }

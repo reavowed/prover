@@ -1,0 +1,32 @@
+a binary operation
+a function
+a group
+a unary operation
+a uniform structure
+a union
+a unique factorization domain
+a unit
+a unital ring
+a unitary matrix
+a unimodal function
+a unimodular matrix
+a unipotent element
+a unidirectional relation
+a useful function
+a usual topology
+a Euclidean domain
+a one-to-one function
+an Abelian group
+an abelian group
+an equivalence relation
+an identity
+an inverse operation
+an inverting operation
+an operation
+an unambiguous grammar
+an unbounded set
+an uncountable set
+an unidentified object
+an unimportant set
+an unindexed family
+an unordered pair
