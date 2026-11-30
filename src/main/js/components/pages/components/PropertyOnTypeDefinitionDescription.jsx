@@ -4,7 +4,7 @@ import DisplaySettings, {DisplaySettingsContext} from "../../DisplaySettings";
 import AddBoundVariableLists from "../../expressions/boundVariables/AddBoundVariableLists";
 import {CopiableExpression} from "../../expressions/ExpressionComponent";
 import {formatQualifier} from "../../helpers/Formatter";
-import {joinAsList} from "../../helpers/reactFunctions";
+import RequiredParentObjectsDescription from "./RequiredParentObjectsDescription";
 
 export default function PropertyOnTypeDefinitionDescription({propertyDefinition}) {
   const availableEntries = useContext(AvailableEntriesContext);
@@ -14,9 +14,6 @@ export default function PropertyOnTypeDefinitionDescription({propertyDefinition}
     propertyDefinition.usedQualifier?.qualifier.qualifier ??
     typeDefinition.defaultQualifier;
   const requiredObjects = propertyDefinition.parentTypeConditions.requiredParentObjects?.objectDefinitions ?? [];
-  const requiredObjectsText = requiredObjects.length ?
-    <>with {joinAsList(requiredObjects.map(o => o.name + " " + o.mainVariableDefinition.name))}</> :
-    "";
   const requiredObjectVariableNames = _.map(requiredObjects, o => o.mainVariableDefinition.name);
   const variableDefinitions = [typeDefinition.mainVariableDefinition, ...(qualifier ? qualifier.variableDefinitions : [])];
 
@@ -25,6 +22,6 @@ export default function PropertyOnTypeDefinitionDescription({propertyDefinition}
   </AddBoundVariableLists>;
 
   return <DisplaySettingsContext.Provider value={DisplaySettings.forTypeLikeDefinition(propertyDefinition.definingStatement, variableDefinitions, availableEntries)}>
-    {typeDefinition.article.capitalize()} {typeDefinition.name} {typeDefinition.mainVariableDefinition.name} {formatQualifier(qualifier)} {requiredObjectsText} is <u>{propertyDefinition.name}</u> if {definingStatementElement}.
+    {typeDefinition.article.capitalize()} {typeDefinition.name} {typeDefinition.mainVariableDefinition.name} {formatQualifier(qualifier)} <RequiredParentObjectsDescription requiredObjects={requiredObjects}/> is <u>{propertyDefinition.name}</u> if {definingStatementElement}.
   </DisplaySettingsContext.Provider>;
 }
