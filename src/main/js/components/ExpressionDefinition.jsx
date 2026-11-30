@@ -1,3 +1,4 @@
+import _ from "lodash";
 import React from "react";
 import AvailableEntriesContext from "./AvailableEntriesContext";
 import DisplaySettings, {DisplaySettingsContext} from "./DisplaySettings";
@@ -25,8 +26,8 @@ export function ExpressionDefinition({url, title, definition, setDefinition, boo
     {label: "Attributes", initialValue: definition.attributes.join(" "), endpointName: "attributes", process: newAttributesText => newAttributesText.split(" ")},
     hasDisambiguator && {
       label: "Disambiguator Adders",
-      initialValue: definition.disambiguatorAdders.map(d => d.template.serializeNicely([["_"]], displaySettings.variableDefinitions) + " " + d.disambiguator).join("\n"),
-      endpointName: "disambiguator",
+      initialValue: definition.disambiguatorAdders.map(d => d.template.serialize() + " " + d.disambiguator).join("\n"),
+      endpointName: "disambiguatorAdders",
       process: newDisambiguatorAddersText => _.filter(newDisambiguatorAddersText.split(/\r?\n/).map(_.trim), s => s.length),
       inputType: InputWithShorthandReplacement,
       inputProps: {as: "textarea"}
