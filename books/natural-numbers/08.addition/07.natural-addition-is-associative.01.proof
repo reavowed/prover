@@ -110,7 +110,7 @@ take a {
                   known ∈ $$0 ℕ
                   inferenceExtraction {
                     prove ∧ = apply +ℕ orderedPair $$$0 successor $$0 successor apply +ℕ orderedPair $$$0 $$0 = apply +ℕ orderedPair successor $$$0 $$0 successor apply +ℕ orderedPair $$$0 $$0 15afcd4f64ea7a3bb18951e941d12de674d3a737fd1f07ead1ca98ae18bd0fbc () ($$$0, $$0) 1.0a 1.0.0.0.0a
-                    prove = successor apply +ℕ orderedPair $$$0 $$0 apply +ℕ orderedPair successor $$$0 $$0 da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (apply +ℕ orderedPair successor $$$0 $$0, successor apply +ℕ orderedPair $$$0 $$0) 1.0.0.0.0.0.0.6.0.0.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                    prove = successor apply +ℕ orderedPair $$$0 $$0 apply +ℕ orderedPair successor $$$0 $$0 da679729d278df4b182648b422dd5be34e04602616257aa55b676ca4f04bce58 () (apply +ℕ orderedPair successor $$$0 $$0, successor apply +ℕ orderedPair $$$0 $$0) 1.0.0.0.0.0.0.6.0.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
                   }
                 }
                 prove = apply +ℕ orderedPair successor apply +ℕ orderedPair $$$0 $$0 $0 apply +ℕ orderedPair apply +ℕ orderedPair successor $$$0 $$0 $0 b3cf65da10b2d31bf0e17308e57437ad84e56e1c8aa7bf0e452b4577173e2f54 () (successor apply +ℕ orderedPair $$$0 $$0, apply +ℕ orderedPair successor $$$0 $$0, apply +ℕ orderedPair $$$$0 $0) 1.0.0.0.0.0.0.6.0

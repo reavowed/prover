@@ -40,13 +40,23 @@ object RewritePremise {
     override def primaryInference(rewriteStep: Option[Step.AssertionStep]): Option[Inference.Summary] = Some(extraction.inference.summary)
     override def serializedLines: Seq[String] = (premises.flatMap(_.serializedLines) ++ extraction.serializedLines).indentInLabelledBracesIfPresent("byInference")
   }
+  object ByInference {
+    /**
+      * The context of the extraction. It's only in a child context, after the premises, if the premises need any steps,
+      * since otherwise it's the only step and isn't elided.
+      */
+    def extractionContext(premises: Seq[DerivedStatement], stepContext: StepContext): StepContext = {
+      val premiseSteps = premises.flatMap(_.toProofSteps)
+      if (premiseSteps.nonEmpty) stepContext.forChild().addSteps(premiseSteps) else stepContext
+    }
+  }
 
   def parser(implicit stepContext: StepContext, provingContext: ProvingContext): Parser[RewritePremise] = {
     val knownParser = DerivedStatement.parser.map(Known(_))
     val inferenceParser = KnownWordParser("byInference") {
       (for {
         premises <- DerivedStatement.listParser(stepContext.forChild(), implicitly).map(_._1)
-        extraction <- AppliedInferenceExtraction.parser(stepContext.forChild().addSteps(premises.flatMap(_.toProofSteps)), implicitly)
+        extraction <- AppliedInferenceExtraction.parser(ByInference.extractionContext(premises, stepContext), implicitly)
       } yield ByInference(premises, extraction)).inBraces
     }
     KnownWordParser.select(Seq(knownParser, inferenceParser))

@@ -61,6 +61,13 @@ object RecalculateReferences extends CompoundStepUpdater[FWithValue[Try, List[St
     }
   }
 
+  /**
+    * A repeated element isn't in the proof steps, so there is no step to report the changes to.
+    */
+  override protected def updateRepeatedElement[T](updated: Try[(T, List[StepWithReferenceChange])]): Try[(T, List[StepWithReferenceChange])] = {
+    updated.map { case (element, _) => (element, Nil) }
+  }
+
   override def updatePremise(
     premise: Premise,
     stepWithContext: StepWithContext

@@ -144,27 +144,34 @@ abstract class CompoundStepUpdater[F[+_] : Monad] {
   }
 
   def updateAppliedInferenceExtraction(appliedInferenceExtraction: AppliedInferenceExtraction, stepContext: StepContext, proofWithContext: ProofWithContext): F[AppliedInferenceExtraction] = {
+    // An assertion that nothing is extracted from isn't elided, so is a step in its own right
+    val assertionContext = if (appliedInferenceExtraction.extraction.nonEmpty) stepContext.forChild() else stepContext
     for {
       newAssertionStep <- updateAssertion(
         appliedInferenceExtraction.assertionStep,
-        stepContext.forChild(),
+        assertionContext,
         proofWithContext)
       newExtraction <- updateAppliedExtraction(
         appliedInferenceExtraction.extraction,
-        stepContext.forChild().addStep(newAssertionStep),
+        assertionContext.addStep(newAssertionStep),
         proofWithContext)
     } yield AppliedInferenceExtraction(newAssertionStep, newExtraction)
+  }
+  def updateDefinitionDeconstruction(definitionDeconstruction: DefinitionDeconstruction, stepContext: StepContext, proofWithContext: ProofWithContext): F[DefinitionDeconstruction] = {
+    import definitionDeconstruction.{additionalSteps, deconstructionStep, endsInReversal}
+    // As for an inference extraction, a deconstruction with no additional steps isn't elided
+    val deconstructionContext = if (additionalSteps.nonEmpty) stepContext.forChild() else stepContext
+    for {
+      newDeconstructionStep <- updateAssertion(deconstructionStep, deconstructionContext, proofWithContext)
+      newAdditionalSteps <- updateAssertions(additionalSteps, deconstructionContext.addStep(newDeconstructionStep), proofWithContext)
+    } yield DefinitionDeconstruction(newDeconstructionStep, newAdditionalSteps, endsInReversal)
   }
   def updateAppliedExtractionStep(appliedExtractionStep: AppliedExtractionStep, stepContext: StepContext, proofWithContext: ProofWithContext): F[AppliedExtractionStep] = {
     appliedExtractionStep match {
       case step: Step.AssertionStep =>
         updateAssertion(step, stepContext, proofWithContext)
-      case DefinitionDeconstruction(deconstructionStep, additionalSteps, endsInReversal) =>
-        val innerContext = stepContext.forChild()
-        for {
-          newDeconstructionStep <- updateAssertion(deconstructionStep, innerContext, proofWithContext)
-          newAdditionalSteps <- updateAssertions(additionalSteps, innerContext.addStep(deconstructionStep), proofWithContext)
-        } yield DefinitionDeconstruction(newDeconstructionStep, newAdditionalSteps, endsInReversal)
+      case step: DefinitionDeconstruction =>
+        updateDefinitionDeconstruction(step, stepContext, proofWithContext)
       case ConjunctionRearrangement(steps) =>
         updateAssertions(steps, stepContext.forChild(), proofWithContext).map(ConjunctionRearrangement(_))
     }
@@ -189,7 +196,7 @@ abstract class CompoundStepUpdater[F[+_] : Monad] {
       case RewritePremise.ByInference(premises, extraction) =>
         for {
           newPremises <- updateDerivedStatements(premises, stepContext.forChild(), proofWithContext)
-          newExtraction <- updateAppliedInferenceExtraction(extraction, stepContext.forChild().addSteps(newPremises.flatMap(_.toProofSteps)), proofWithContext)
+          newExtraction <- updateAppliedInferenceExtraction(extraction, RewritePremise.ByInference.extractionContext(newPremises, stepContext), proofWithContext)
         } yield RewritePremise.ByInference(newPremises, newExtraction)
     }
   }
@@ -219,13 +226,17 @@ abstract class CompoundStepUpdater[F[+_] : Monad] {
         node(derivedStatement, context).map { case (updated, newContext) => (updatedSoFar :+ updated, newContext) }
       }
     }
+    def updateElement[T <: DerivedStatement.DerivationElement](element: T, context: DerivationContext)(update: (T, StepContext) => F[T]): F[T] = {
+      val updated = update(element, context.stepContext)
+      if (context.contains(element)) updateRepeatedElement(updated) else updated
+    }
     def steps[T <: DerivedStatement.DerivationElement](steps: Seq[T], context: DerivationContext)(update: (T, StepContext) => F[T]): F[(Seq[T], DerivationContext)] = {
       steps.toList.foldLeftM((List.empty[T], context)) { case ((updatedSoFar, context), step) =>
-        update(step, context.stepContext).map(updated => (updatedSoFar :+ updated, context.add(updated)))
+        updateElement(step, context)(update).map(updated => (updatedSoFar :+ updated, context.add(updated)))
       }
     }
     def step[T <: DerivedStatement.DerivationElement](step: T, context: DerivationContext)(update: (T, StepContext) => F[T]): F[(T, DerivationContext)] = {
-      update(step, context.stepContext).map(updated => (updated, context.add(updated)))
+      updateElement(step, context)(update).map(updated => (updated, context.add(updated)))
     }
     def assertion(assertionStep: Step.AssertionStep, context: DerivationContext) = step(assertionStep, context)(updateAssertion(_, _, proofWithContext))
     def inferenceExtraction(extraction: AppliedInferenceExtraction, context: DerivationContext) = step(extraction, context)(updateAppliedInferenceExtraction(_, _, proofWithContext))
@@ -283,15 +294,21 @@ abstract class CompoundStepUpdater[F[+_] : Monad] {
           (newSecond, contextAfterSecond) <- node(second, contextAfterFirst)
           (newTransitivity, newContext) <- assertion(transitivity, contextAfterSecond)
         } yield (DerivedStatement.Transitive(newFirst, newSecond, newTransitivity), newContext)
-      case DerivedStatement.Wrapped(unwrappers, inner) =>
-        for {
-          (newUnwrappers, innerStepContext) <- updateUnwrappers(unwrappers, context.stepContext)
-          // The inner derivation is flattened into the steps of the generalization or deduction, so starts afresh
-          (newInner, _) <- node(inner, DerivationContext(innerStepContext))
-          newWrapped = DerivedStatement.Wrapped(newUnwrappers, newInner)
-        } yield (newWrapped, context.add(newWrapped))
+      case wrapped: DerivedStatement.Wrapped =>
+        step(wrapped, context) { (wrapped, stepContext) =>
+          for {
+            (newUnwrappers, innerStepContext) <- updateUnwrappers(wrapped.unwrappers, stepContext)
+            // The inner derivation is flattened into the steps of the generalization or deduction, so starts afresh
+            (newInner, _) <- node(wrapped.inner, DerivationContext(innerStepContext))
+          } yield DerivedStatement.Wrapped(newUnwrappers, newInner)
+        }
     }
   }
+  /**
+    * Called with the update of an element of a derivation whose statement was already derived earlier in it. Such an
+    * element is omitted from the proof steps, so its step context is that of whatever step follows it.
+    */
+  protected def updateRepeatedElement[T](updated: F[T]): F[T] = updated
   /**
     * Updates the unwrappers of a wrapped derivation in order, returning the step context of the wrapped derivation.
     */
@@ -313,11 +330,8 @@ abstract class CompoundStepUpdater[F[+_] : Monad] {
     simpleDerivationStep match {
       case step: Step.AssertionStep =>
         updateAssertion(step, stepContext, proofWithContext)
-      case DefinitionDeconstruction(deconstructionStep, additionalSteps, endsInReversal) =>
-        for {
-          newDeconstructionStep <- updateAssertion(deconstructionStep, stepContext.forChild(), proofWithContext)
-          newAdditionalSteps <- updateAssertions(additionalSteps, stepContext.forChild().addStep(newDeconstructionStep), proofWithContext)
-        } yield DefinitionDeconstruction(newDeconstructionStep, newAdditionalSteps, endsInReversal)
+      case step: DefinitionDeconstruction =>
+        updateDefinitionDeconstruction(step, stepContext, proofWithContext)
       case extraction: AppliedInferenceExtraction =>
         updateAppliedInferenceExtraction(extraction, stepContext, proofWithContext)
     }

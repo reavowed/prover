@@ -390,12 +390,12 @@ object DerivedStatement {
     * with the same statement has already been added. This matches the proof steps that the derivation flattens to.
     */
   case class DerivationContext(stepContext: StepContext, derivedStatements: Set[Statement]) {
+    def contains(element: DerivationElement): Boolean = derivedStatements.contains(elementStatement(element))
     def add(element: DerivationElement): DerivationContext = {
-      val statement = elementStatement(element)
-      if (derivedStatements.contains(statement))
+      if (contains(element))
         this
       else
-        DerivationContext(stepContext.addStep(elementProofStep(element)), derivedStatements + statement)
+        DerivationContext(stepContext.addStep(elementProofStep(element)), derivedStatements + elementStatement(element))
     }
     def addAll(elements: Seq[DerivationElement]): DerivationContext = elements.foldLeft(this)(_.add(_))
   }
