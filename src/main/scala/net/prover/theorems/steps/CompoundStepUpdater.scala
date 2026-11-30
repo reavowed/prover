@@ -49,7 +49,10 @@ abstract class CompoundStepUpdater[F[+_] : Monad] {
       newSubstitutions <- updateSubstitutions(step.substitutions, stepWithContext)
     } yield Step.AssertionStep(newStatement, newInference, newPremises, newSubstitutions)
   }
-  private def updateAssertion(step: Step.AssertionStep, stepContext: StepContext, proofWithContext: ProofWithContext): F[Step.AssertionStep] = {
+  /**
+    * Updates an assertion in a position that can only hold an assertion, e.g. a step of an extraction.
+    */
+  protected def updateAssertion(step: Step.AssertionStep, stepContext: StepContext, proofWithContext: ProofWithContext): F[Step.AssertionStep] = {
     updateAssertion(step, TypedStepWithContext(step, proofWithContext)(using summon, stepContext))
       .map(_.asInstanceOf[Step.AssertionStep])
   }
@@ -200,7 +203,10 @@ abstract class CompoundStepUpdater[F[+_] : Monad] {
   def updateDerivedStatement(derivedStatement: DerivedStatement, stepContext: StepContext, proofWithContext: ProofWithContext): F[DerivedStatement] = {
     updateDerivedStatementInContext(derivedStatement, DerivationContext(stepContext), proofWithContext).map(_._1)
   }
-  private def updateDerivedStatementInContext(
+  /**
+    * Updates a derivation that may be part of a larger one, also returning the context of whatever follows it.
+    */
+  def updateDerivedStatementInContext(
     derivedStatement: DerivedStatement,
     context: DerivationContext,
     proofWithContext: ProofWithContext

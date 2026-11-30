@@ -8,14 +8,16 @@ import net.prover.model.*
 import net.prover.model.entries.Theorem
 import net.prover.model.expressions.Statement
 import net.prover.model.proof.{Premise, Step, StepContext, StepProvingContext}
-import net.prover.proving.derivation.DerivedStatement
+import net.prover.proving.derivation.{DerivedStatement, SimpleDerivationStep}
+import net.prover.proving.derivation.DerivedStatement.DerivationContext
+import net.prover.proving.derivation.SimpleDerivationStep.toProofStep
 import net.prover.proving.extraction.{AppliedInferenceExtraction, ExtractionApplier, InferenceExtraction}
 import net.prover.proving.premiseFinding.DerivationOrTargetFinder
 import net.prover.proving.rewrite.RewritePremise
 import net.prover.theorems.{CompoundTheoremUpdater, GetReferencedPremises, RecalculateReferences}
 import net.prover.util.FunctorTypes.*
 
-import scala.util.{Failure, Try}
+import scala.util.{Failure, Success, Try}
 
 case class ReplaceInference(oldInference: Inference, newInference: Inference) extends CompoundTheoremUpdater[Try] {
   override def updateAssertion(
@@ -51,7 +53,7 @@ case class ReplaceInference(oldInference: Inference, newInference: Inference) ex
       val assertionWithContext = TypedStepWithContext(step.assertionStep, stepWithContext.proofWithContext)(using summon, assertionContext)
       reproveExtractionAsStep(stepWithContext, GetReferencedPremises(assertionWithContext))
     } else {
-      super.updateInferenceWithPremiseDerivations(step, stepWithContext)
+      super.updateInferenceWithPremiseDerivations(step, stepWithContext).flatMap(recalculateReferencesIfChanged(_, stepWithContext))
     }
   }
 
@@ -86,20 +88,109 @@ case class ReplaceInference(oldInference: Inference, newInference: Inference) ex
     }
   }
 
-  override def updateAppliedInferenceExtraction(
-    appliedInferenceExtraction: AppliedInferenceExtraction,
+  override def updateRewriteStep(step: Step.RewriteStep, stepWithContext: StepWithContext): Try[Step] = {
+    super.updateRewriteStep(step, stepWithContext).flatMap(recalculateReferencesIfChanged(_, stepWithContext))
+  }
+
+  override def updateExistingStatementExtraction(
+    step: Step.ExistingStatementExtractionStep,
+    stepWithContext: StepWithContext
+  ): Try[Step] = {
+    super.updateExistingStatementExtraction(step, stepWithContext).flatMap(recalculateReferencesIfChanged(_, stepWithContext))
+  }
+
+  /**
+    * Replacing an inference within a derivation can change how many steps it flattens to, so any steps after it that
+    * refer to its result need to be updated.
+    */
+  private def recalculateReferencesIfChanged(newStep: Step, stepWithContext: StepWithContext): Try[Step] = {
+    if (newStep == stepWithContext.step)
+      Success(newStep)
+    else
+      RecalculateReferences(stepWithContext.withStep(newStep)).map(_._1)
+  }
+
+  override protected def updateAssertion(
+    step: Step.AssertionStep,
     stepContext: StepContext,
     proofWithContext: ProofWithContext
-  ): Try[AppliedInferenceExtraction] = {
-    if (appliedInferenceExtraction.inference == oldInference) {
+  ): Try[Step.AssertionStep] = {
+    def stepWithContext(step: Step) = TypedStepWithContext(step, proofWithContext)(using summon, stepContext)
+    if (step.inference == oldInference) {
       for {
-        (newAppliedExtraction, premises) <- reproveExtraction(appliedInferenceExtraction, stepContext, proofWithContext)
-        _ <- premises.isEmpty.orException(
-          InferenceReplacementException("Could not apply extraction without premises", stepContext, proofWithContext))
-        updatedExtraction <- RecalculateReferences.updateAppliedInferenceExtraction(newAppliedExtraction, stepContext, proofWithContext).map(_._1)
-      } yield updatedExtraction
-    } else
-      super.updateAppliedInferenceExtraction(appliedInferenceExtraction, stepContext, proofWithContext)
+        // Earlier parts of the same step may have been replaced, so the step's references may be out of date
+        (recalculatedStep, _) <- RecalculateReferences(stepWithContext(step))
+        newStep <- reproveExtractionAsStep(stepWithContext(recalculatedStep))
+        newAssertion <- newStep.asOptionalInstanceOf[Step.AssertionStep]
+          .failIfUndefined(InferenceReplacementException("Cannot replace this assertion with an elided step", stepContext, proofWithContext))
+      } yield newAssertion
+    } else {
+      super.updateAssertion(step, stepContext, proofWithContext)
+    }
+  }
+
+  override def updateDerivedStatementInContext(
+    derivedStatement: DerivedStatement,
+    context: DerivationContext,
+    proofWithContext: ProofWithContext
+  ): Try[(DerivedStatement, DerivationContext)] = {
+    derivedStatement match {
+      case ReplaceInference.SourcesAndFinalStep(sources, finalStep) if finalStep.toProofStep.inference == oldInference =>
+        for {
+          (newSources, contextAfterSources) <- updateSources(sources, context, proofWithContext)
+          (newExtraction, premises) <- reproveFinalStep(finalStep, contextAfterSources.stepContext, proofWithContext)
+          newDerivedStatement = ReplaceInference.replaceFinalStep(
+            derivedStatement,
+            newSources,
+            getNecessarySources(newSources, newExtraction, premises),
+            newExtraction)
+          (result, _) <- RecalculateReferences.updateDerivedStatementInContext(newDerivedStatement, context, proofWithContext)
+        } yield result
+      case _ =>
+        super.updateDerivedStatementInContext(derivedStatement, context, proofWithContext)
+    }
+  }
+
+  private def updateSources(
+    sources: Seq[DerivedStatement],
+    context: DerivationContext,
+    proofWithContext: ProofWithContext
+  ): Try[(Seq[DerivedStatement], DerivationContext)] = {
+    sources.foldLeft(Try((Seq.empty[DerivedStatement], context))) { case (resultSoFar, source) =>
+      for {
+        (sourcesSoFar, currentContext) <- resultSoFar
+        (newSource, newContext) <- updateDerivedStatementInContext(source, currentContext, proofWithContext)
+      } yield (sourcesSoFar :+ newSource, newContext)
+    }
+  }
+
+  private def reproveFinalStep(
+    finalStep: SimpleDerivationStep,
+    stepContext: StepContext,
+    proofWithContext: ProofWithContext
+  ): Try[(AppliedInferenceExtraction, Seq[DerivedStatement])] = {
+    for {
+      // The sources of the step may have been replaced, so its references may be out of date
+      (recalculatedStep, _) <- RecalculateReferences.updateSimpleDerivationStep(finalStep, stepContext, proofWithContext)
+      stepWithContext = TypedStepWithContext(recalculatedStep.toProofStep, proofWithContext)(using summon, stepContext)
+      result <- reproveExtraction(stepWithContext)
+    } yield result
+  }
+
+  /**
+    * The derivations that the new extraction needs: whichever of the existing sources it makes use of, followed by any
+    * of its premises that they don't provide.
+    */
+  private def getNecessarySources(
+    sources: Seq[DerivedStatement],
+    extraction: AppliedInferenceExtraction,
+    premises: Seq[DerivedStatement]
+  ): Seq[DerivedStatement] = {
+    val usedStatements = (GetReferencedPremises(extraction) ++ premises.flatMap(GetReferencedPremises(_))).map(_.statement).toSet
+    def providedStatements(source: DerivedStatement) = source.derivationSteps.map(DerivedStatement.elementStatement) :+ source.statement
+    val usedSources = sources.filter(providedStatements(_).exists(usedStatements.contains))
+    val statementsFromSources = usedSources.flatMap(providedStatements)
+    usedSources ++ premises.filterNot(p => statementsFromSources.contains(p.statement)).deduplicate
   }
 
   private def reproveExtractionAsStep(
@@ -131,18 +222,6 @@ case class ReplaceInference(oldInference: Inference, newInference: Inference) ex
       stepWithContext.step.statement)(
       stepWithContext.stepContext,
       stepWithContext.proofWithContext)
-  }
-
-  private def reproveExtraction(
-    appliedInferenceExtraction: AppliedInferenceExtraction,
-    stepContext: StepContext,
-    proofWithContext: ProofWithContext
-  ): Try[(AppliedInferenceExtraction, Seq[DerivedStatement])] = {
-    reproveExtraction(
-      Some(GetReferencedPremises.removeInternalPremises(GetReferencedPremises(appliedInferenceExtraction), stepContext)),
-      appliedInferenceExtraction.statement)(
-      stepContext,
-      proofWithContext)
   }
 
   def reproveExtraction(
@@ -274,6 +353,57 @@ object ReplaceInference {
     def unapply(derivation: DerivedStatement): Option[Step.AssertionStep] = derivation.derivationSteps match {
       case Seq(step: Step.AssertionStep) => Some(step)
       case _ => None
+    }
+  }
+
+  /**
+    * Matches a derivation that ends in the application of an inference to statements derived from other sources.
+    */
+  private object SourcesAndFinalStep {
+    def unapply(derivation: DerivedStatement): Option[(Seq[DerivedStatement], SimpleDerivationStep)] = derivation match {
+      case DerivedStatement.Simplified(source, simplification) => Some((Seq(source), simplification))
+      case DerivedStatement.RelationRewritten(source, supportingPremise, rewrite) => Some((source +: supportingPremise.toSeq, rewrite))
+      case DerivedStatement.Reversed(source, reversal) => Some((Seq(source), reversal))
+      case DerivedStatement.Asserted(assertion) => Some((Nil, assertion))
+      case DerivedStatement.Combined(components, combination) => Some((components, combination))
+      case DerivedStatement.Composed(components, composition) => Some((components, composition))
+      case DerivedStatement.Substituted(source, equality, substitution) => Some((Seq(source, equality), substitution))
+      case DerivedStatement.Transitive(first, second, transitivity) => Some((Seq(first, second), transitivity))
+      case _: DerivedStatement.Known | _: DerivedStatement.Extracted | _: DerivedStatement.Wrapped => None
+    }
+  }
+
+  /**
+    * Replaces the final step of a derivation. The derivation remains of the same kind if that kind of derivation can hold
+    * the new step and the sources that it needs, and becomes a composition if not.
+    */
+  private def replaceFinalStep(
+    derivation: DerivedStatement,
+    originalSources: Seq[DerivedStatement],
+    newSources: Seq[DerivedStatement],
+    newExtraction: AppliedInferenceExtraction
+  ): DerivedStatement = {
+    val newStep: SimpleDerivationStep = if (newExtraction.extraction.nonEmpty) newExtraction else newExtraction.assertionStep
+    val derivationOfSameKind = if (newSources == originalSources) {
+      (derivation, newSources, newStep) match {
+        case (_: DerivedStatement.Simplified, Seq(source), _) =>
+          Some(DerivedStatement.Simplified(source, newExtraction))
+        case (_: DerivedStatement.RelationRewritten, source +: supportingPremises, _) =>
+          Some(DerivedStatement.RelationRewritten(source, supportingPremises.headOption, newExtraction))
+        case (_: DerivedStatement.Reversed, Seq(source), assertion: Step.AssertionStep) =>
+          Some(DerivedStatement.Reversed(source, assertion))
+        case (_: DerivedStatement.Combined, components, assertion: Step.AssertionStep) =>
+          Some(DerivedStatement.Combined(components, assertion))
+        case (_: DerivedStatement.Substituted, Seq(source, equality), assertion: Step.AssertionStep) =>
+          Some(DerivedStatement.Substituted(source, equality, assertion))
+        case (_: DerivedStatement.Transitive, Seq(first, second), assertion: Step.AssertionStep) =>
+          Some(DerivedStatement.Transitive(first, second, assertion))
+        case _ =>
+          None
+      }
+    } else None
+    derivationOfSameKind.getOrElse {
+      if (newSources.isEmpty) DerivedStatement.Asserted(newExtraction) else DerivedStatement.Composed(newSources, newStep)
     }
   }
 
