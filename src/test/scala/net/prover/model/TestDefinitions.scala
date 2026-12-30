@@ -186,7 +186,7 @@ trait TestExpressionDefinitions extends TestVariableDefinitions {
     case DefinedStatement(Seq(FunctionParameter(0, 0), value: Term), definition) if definition.attributes.contains("equality") && value.removeExternalParameters(1).isDefined =>
       TermDefinitionEntry.Equality(value.removeExternalParameters(1).get, definition)
     case _ =>
-      TermDefinitionEntry.Property(predicate, TermJustification(createJustifyingAxiom(predicate, premises).summary))
+      TermDefinitionEntry.Property(predicate, Justification(createJustifyingAxiom(predicate, premises).summary))
   }
   private def createJustifyingAxiom(predicate: Statement, premises: Seq[Statement]): Axiom = {
     val conclusion = ExistsUnique("x")(predicate)

@@ -3,7 +3,7 @@ package net.prover.model
 import net.prover.JsonMapping
 import net.prover.model.TestDefinitions.{*, given}
 import net.prover.model.definitions.ExpressionDefinition.{ComponentArgument, ComponentType}
-import net.prover.model.entries.{Axiom, ChapterEntry, TermDefinitionEntry, TermJustification}
+import net.prover.model.entries.{Axiom, ChapterEntry, Justification, TermDefinitionEntry, UniqueExistenceRequirement}
 import net.prover.model.expressions.{FunctionParameter, Statement}
 import org.specs2.execute.Result
 import org.specs2.mutable.Specification
@@ -25,7 +25,7 @@ class TermDefinitionSpec extends Specification {
     TermDefinitionEntry(symbol, Nil, Nil, None, None, Format.default(Nil, Nil), Nil, definition, None, Nil, Nil)
   }
   private def createPropertyDefinitionWithJustification(predicate: Statement, justification: Axiom): TermDefinitionEntry.Definition = {
-    TermDefinitionEntry.Property(predicate, TermJustification(justification.summary))
+    TermDefinitionEntry.Property(predicate, Justification(justification.summary))
   }
 
   private val isEmpty = ForAll("x")(Negation(ElementOf(FunctionParameter(0, 0), FunctionParameter(0, 1))))
@@ -89,7 +89,7 @@ class TermDefinitionSpec extends Specification {
 
     "parse a term justified by an extraction" in {
       given availableEntries: AvailableEntries = defaultAvailableEntriesPlus(emptySetExistsAndMore)
-      val justification = TermJustification.find(emptySetExistsAndMore.id, Nil, isEmpty).get
+      val justification = Justification.find(emptySetExistsAndMore.id, UniqueExistenceRequirement(Nil, isEmpty)).get
       justification.inference must beEqualTo(emptySetExistsAndMore.summary)
       justification.result.conclusion must beEqualTo(ExistsUnique("a")(isEmpty))
       justification.referencedInferences.map(_.id) must beEqualTo(Seq(emptySetExistsAndMore.id, extractRightConjunct.id))
@@ -115,12 +115,12 @@ class TermDefinitionSpec extends Specification {
   "finding a term justification" should {
     "use the inference itself rather than an extraction if it's enough" in {
       given availableEntries: AvailableEntries = defaultAvailableEntriesPlus(emptySetExistsUniquely)
-      TermJustification.find(emptySetExistsUniquely.id, Nil, isEmpty) must beSuccessfulTry(TermJustification(emptySetExistsUniquely.summary))
+      Justification.find(emptySetExistsUniquely.id, UniqueExistenceRequirement(Nil, isEmpty)) must beSuccessfulTry(Justification(emptySetExistsUniquely.summary))
     }
     "allow a premise of the term, and others that the inference doesn't use" in {
       given availableEntries: AvailableEntries = defaultAvailableEntriesPlus(emptySetExistsConditionally)
-      TermJustification.find(emptySetExistsConditionally.id, Seq(Equals(a, b), ElementOf(a, b)), isEmpty) must beSuccessfulTry
-      TermJustification.find(emptySetExistsConditionally.id, Seq(ElementOf(b, a)), isEmpty) must beFailedTry
+      Justification.find(emptySetExistsConditionally.id, UniqueExistenceRequirement(Seq(Equals(a, b), ElementOf(a, b)), isEmpty)) must beSuccessfulTry
+      Justification.find(emptySetExistsConditionally.id, UniqueExistenceRequirement(Seq(ElementOf(b, a)), isEmpty)) must beFailedTry
     }
   }
 
@@ -140,7 +140,7 @@ class TermDefinitionSpec extends Specification {
 
     "follow from an extraction of unique existence" in {
       given availableEntries: AvailableEntries = defaultAvailableEntriesPlus(emptySetExistsAndMore)
-      val justification = TermJustification.find(emptySetExistsAndMore.id, Nil, isEmpty).get
+      val justification = Justification.find(emptySetExistsAndMore.id, UniqueExistenceRequirement(Nil, isEmpty)).get
       val term = createConstantTermDefinition("N", TermDefinitionEntry.Property(isEmpty, justification))
       parseAndGetUniqueness(term, emptySetExistsAndMore).map(_.conclusion) must beSome(Equals(a, term.defaultValue): Statement)
     }

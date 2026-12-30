@@ -1,42 +1,57 @@
 package net.prover.model.entries
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties
+import com.fasterxml.jackson.databind.annotation.JsonSerialize
 import net.prover.model._
-import net.prover.model.expressions.Statement
-import net.prover.parsing.Parser
-import net.prover.proving.structure.definitions.{ConjunctionDefinition, DeductionDefinition, GeneralizationDefinition, UniqueExistenceDefinition}
+import net.prover.model.definitions.ExpressionDefinition
+import net.prover.model.expressions.{Statement, Term}
 
-case class RequiredParentObjects(
-  objectDefinitions: Seq[RelatedObjectDefinition],
-  uniqueExistenceDefinition: UniqueExistenceDefinition,
-  generalizationDefinition: GeneralizationDefinition,
-  deductionDefinition: DeductionDefinition)
-{
-  def referencedEntries: Set[ChapterEntry] = objectDefinitions.flatMap(_.referencedEntries).toSet ++ Set(uniqueExistenceDefinition, generalizationDefinition, deductionDefinition).map(_.referencedEntry)
-  def replaceDefinitions(entryReplacements: Map[ChapterEntry, ChapterEntry], availableEntries: AvailableEntries): RequiredParentObjects = {
-    RequiredParentObjects(
-      objectDefinitions.map(d => entryReplacements(d).asInstanceOf[RelatedObjectDefinition]),
-      availableEntries.requiredUniquenessDefinition,
-      availableEntries.requiredGeneralizationDefinition,
-      availableEntries.requiredDeductionDefinition)
+/** A related object that a definition is in terms of, and the reason that there's at most one for any parent. */
+case class RequiredParentObject(definition: RelatedObjectDefinition, justification: Justification)
+
+/**
+  * The related objects of the parent type that a definition is in terms of - e.g. the identity, for invertibility. In the
+  * defining statement they're parameters, as if each were bound by a quantifier with the first outermost.
+  */
+@JsonIgnoreProperties(Array("objects"))
+case class RequiredParentObjects(objects: Seq[RequiredParentObject]) {
+  @JsonSerialize
+  def objectDefinitions: Seq[RelatedObjectDefinition] = objects.map(_.definition)
+  def justifications: Seq[Justification] = objects.map(_.justification)
+
+  def referencedEntries: Set[ChapterEntry] = objectDefinitions.flatMap(d => d.referencedEntries + d).toSet
+
+  /** The defining statement, with the given terms as the objects. */
+  def specifyDefiningStatement(definingStatement: Statement, objectTerms: Seq[Term]): Statement = {
+    objectTerms.reverse.zipWithIndex.foldLeft(definingStatement) { case (statement, (objectTerm, level)) =>
+      statement.specify(Seq(objectTerm), 0, level).getOrElse(throw new Exception(s"Could not specify related object in $statement"))
+    }
   }
-  def conditionConstructor(conjunctionDefinition: ConjunctionDefinition, offset: Int)(statement: Statement): Statement = {
-    val existenceStatements = objectDefinitions.map { objectDefinition =>
-      uniqueExistenceDefinition(objectDefinition.mainVariableDefinition.name, objectDefinition.condition(offset))
-    }
-    def helper(statement: Statement, extractedStatements: Seq[Statement]): (Statement, Seq[Statement]) = {
-      def byExtractingLeft = for {
-        (l, r) <- conjunctionDefinition.unapply(statement)
-        extractedL <- l.removeExternalParameters(objectDefinitions.length)
-      } yield helper(r, extractedStatements :+ extractedL)
-      byExtractingLeft getOrElse (statement, extractedStatements)
-    }
-    val (innerStatement, extractedStatements) = helper(statement, Nil)
-    val generalizedInnerStatement = objectDefinitions.foldRight(innerStatement) { (objectDefinition, currentStatement) =>
-      generalizationDefinition(objectDefinition.mainVariableDefinition.name, deductionDefinition(objectDefinition.condition(offset), currentStatement))
-    }
-    conjunctionDefinition.all(extractedStatements ++ existenceStatements :+ generalizedInnerStatement :_*)
+
+  private def updateJustifications(update: Justification => Justification): RequiredParentObjects = {
+    RequiredParentObjects(objects.map(o => o.copy(justification = update(o.justification))))
   }
-  def serialized: String = Seq("parentObjects", objectDefinitions.map(_.symbol).mkString(" ").inParens).mkString(" ")
+
+  /** As [[Justification.updateInferenceSummaries]]. Returns this same object if nothing has changed. */
+  def updateJustificationInferenceSummaries(availableEntries: AvailableEntries): RequiredParentObjects = {
+    val updated = updateJustifications(_.updateInferenceSummaries(availableEntries))
+    if (updated.justifications.zip(justifications).forall { case (newJustification, oldJustification) => newJustification eq oldJustification }) this else updated
+  }
+
+  def replaceDefinitions(
+    entryReplacements: Map[ChapterEntry, ChapterEntry],
+    expressionDefinitionReplacements: Map[ExpressionDefinition, ExpressionDefinition],
+    availableEntries: AvailableEntries
+  ): RequiredParentObjects = {
+    RequiredParentObjects(objects.map { o =>
+      RequiredParentObject(
+        entryReplacements(o.definition).asInstanceOf[RelatedObjectDefinition],
+        o.justification.replaceDefinitions(expressionDefinitionReplacements, availableEntries))
+    })
+  }
+
+  def serializedLines: Seq[String] = Seq("parentObjects", objectDefinitions.map(_.symbol).mkString(" ").inParens).mkString(" ") +:
+    justifications.map(j => s"justification ${j.serialized}")
 }
 
 object RequiredParentObjects {
@@ -46,15 +61,5 @@ object RequiredParentObjects {
       option.map(_.objectDefinitions.foldRight(expressionParsingContext) { (d, c) => c.addInitialParameter(d.mainVariableDefinition.name) })
         .getOrElse(expressionParsingContext)
     }
-  }
-  def parser(parentType: TypeDefinition)(implicit context: AvailableEntries): Parser[Option[RequiredParentObjects]] = {
-    Parser.optional(
-      "parentObjects",
-      for {
-        objectDefinitions <- Parser.wordsInParens.map(_.map(s => context.relatedObjectsByType.getOrElse(parentType.symbol, Nil).find(_.symbol == s).getOrElse(throw new Exception(s"Unrecognised object '$s' on type '${parentType.symbol}'"))))
-        uniquenessDefinition = context.uniquenessDefinitionOption.getOrElse(throw new Exception("Cannot add related objects to property definition without uniqueness"))
-        generalizationDefinition = context.generalizationDefinitionOption.getOrElse(throw new Exception("Cannot add related objects to property definition without generalization"))
-        deductionDefinition = context.deductionDefinitionOption.getOrElse(throw new Exception("Cannot add related objects to property definition without deduction"))
-      } yield RequiredParentObjects(objectDefinitions, uniquenessDefinition, generalizationDefinition, deductionDefinition))
   }
 }

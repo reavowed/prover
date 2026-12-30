@@ -1,5 +1,6 @@
 package net.prover.controllers
 
+import net.prover.exceptions.BadRequestException
 import net.prover.model.*
 import net.prover.model.TestDefinitions.*
 import net.prover.model.definitions.Qualifier
@@ -14,9 +15,10 @@ class EntryAttributesSpec extends ControllerSpec with InMemoryBooks {
   private val parentConditions = ParentTypeConditions(operation, None, None, None, ConjunctionDefinition)
   private val symmetric = PropertyDefinitionOnType("symmetric", parentConditions, None, φ)(Nil)
   private val identity = RelatedObjectDefinition("identity", "e", parentConditions, None, φ)(Nil)
+  private val identitiesAreUnique = createInference("Identities Are Unique", Seq(identity(b, a), identity(c, a)), Equals(b, c))
   private val invertible = PropertyDefinitionOnType(
     "invertible",
-    parentConditions.copy(requiredParentObjects = Some(RequiredParentObjects(Seq(identity), UniqueExistenceDefinition, GeneralizationDefinition, DeductionDefinition))),
+    parentConditions.copy(requiredParentObjects = Some(RequiredParentObjects(Seq(RequiredParentObject(identity, Justification(identitiesAreUnique.summary)))))),
     None,
     φ)(Nil)
   private val relation = TypeRelationDefinition("extends", operation, operation, "f", "g", "extends", None, φ, ConjunctionDefinition)(Nil, Nil)
@@ -37,14 +39,12 @@ class EntryAttributesSpec extends ControllerSpec with InMemoryBooks {
   }
 
   "removing an attribute" should {
-    "be rejected if a property with related objects needs uniqueness" in {
-      checkAttributeCannotBeRemoved("∃!", "uniqueness", invertible, operation, identity)
-    }
-    "be rejected if a property with related objects needs generalization" in {
-      checkAttributeCannotBeRemoved("∀", "generalization", invertible, operation, identity)
-    }
-    "be rejected if a property with related objects needs deduction" in {
-      checkAttributeCannotBeRemoved("→", "deduction", invertible, operation, identity)
+    "be rejected if a property with related objects needs equality" in {
+      val books = new Books(statementDefinitions ++ Seq(operation, identity, identitiesAreUnique, invertible))
+      val contextBeforeEdit = books.globalContext
+      new EntryController(books.bookService).editAttributes(books.bookKey, books.chapterKey, books.getEntryKey("="), Nil) must
+        throwA(BadRequestException("""Cannot make this change: the definition of "invertible" would be invalid: Definition in terms of a related object is not possible without equality"""))
+      books.globalContext must beTheSameAs(contextBeforeEdit)
     }
     "be rejected if a proof needs generalization" in {
       checkAttributeCannotBeRemoved("∀", "generalization", generalizingTheorem)

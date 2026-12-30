@@ -58,11 +58,13 @@ comment Invertible operators.
 
 property invertible on binaryOperation
   parentObjects (identity)
+  justification (38ffda3c650335ebc0a91b154174e46dc3de5a3e283e17ef27b4ad1e0948f70d)
   definition (∀ a → ∈ $0 baseSet t0 ∃ b ∧ ∈ $0 baseSet t0 ∧ = apply t0 orderedPair $$0 $0 $$$0 = apply t0 orderedPair $0 $$0 $$$0)
 
 relatedObject invertingOperation f for binaryOperation
   parentQualifier on
   parentObjects (identity)
+  justification (38ffda3c650335ebc0a91b154174e46dc3de5a3e283e17ef27b4ad1e0948f70d)
   name (inverting operation)
   definition (∧ ∧ unaryOperation t0 unaryOperationOn t0 t2 ∀ a → ∈ $0 t2 ∧ = apply t1 orderedPair $0 apply t0 $0 $$0 = apply t1 orderedPair apply t0 $0 $0 $$0)
 
@@ -72,19 +74,13 @@ relatedObject inverseOperation ∗ (infix-function) for binaryOperation
   definition (∧ ∧ binaryOperation t0 binaryOperationOn t0 t2 ∀ a → ∈ $0 t2 ∀ b → ∈ $0 t2 = apply t0 orderedPair apply t1 orderedPair $$0 $0 $0 $$0)
 
 theorem An Invertible Binary Operation Is Cancellable
-termVariables(∘ 0 (infix-function))
-premise ∧ ∧ binaryOperation t0 associativeBinaryOperation t0 invertibleBinaryOperation t0
+termVariables(∘ 0 (infix-function), A 0, e 0)
+premise ∧ ∧ ∧ ∧ binaryOperation t0 binaryOperationOn t0 t1 associativeBinaryOperation t0 invertibleBinaryOperation t0 identityBinaryOperation t2 t0
 conclusion cancellableBinaryOperation t0
 
-theorem Direct Invertibility Condition for Binary Operator
-termVariables(∘ 0 (infix-function), A 0, e 0)
-premise ∧ ∧ binaryOperation t0 binaryOperationOn t0 t1 identityBinaryOperation t2 t0
-premise ∀ a → ∈ $0 t1 ∃ b ∧ ∈ $0 t1 ∧ = apply t0 orderedPair $$0 $0 t2 = apply t0 orderedPair $0 $$0 t2
-conclusion invertibleBinaryOperation t0
-
 theorem Relationship Between Inverting Operation and Inverse Operation
-termVariables(∘ 0 (infix-function), ∗ 0 (infix-function), f 0, A 0)
-premise ∧ ∧ ∧ ∧ binaryOperation t0 binaryOperationOn t0 t3 associativeBinaryOperation t0 inverseOperationBinaryOperation t1 t0 t3 invertingOperationBinaryOperation t2 t0 t3
+termVariables(∘ 0 (infix-function), ∗ 0 (infix-function), f 0, A 0, e 0)
+premise ∧ ∧ ∧ ∧ ∧ binaryOperation t0 binaryOperationOn t0 t3 associativeBinaryOperation t0 identityBinaryOperation t4 t0 inverseOperationBinaryOperation t1 t0 t3 invertingOperationBinaryOperation t2 t0 t3
 conclusion ∀ a → ∈ $0 t3 ∀ b → ∈ $0 t3 = apply t1 orderedPair $$0 $0 apply t0 orderedPair $$0 apply t2 $0
 
 theorem Associative Invertible Binary Operation Has Unique Inverses

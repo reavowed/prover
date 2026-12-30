@@ -2,7 +2,7 @@ package net.prover.theorems
 
 import net.prover.entries.{EntryWithContext, StepWithContext, TheoremWithContext}
 import net.prover.model.{Inference, Substitutions}
-import net.prover.model.entries.{TermDefinitionEntry, Theorem}
+import net.prover.model.entries.{ChapterEntry, Theorem}
 import net.prover.model.expressions.Statement
 import net.prover.model.proof.{Premise, Step}
 import net.prover.proving.structure.definitions.{DeductionDefinition, GeneralizationDefinition}
@@ -14,8 +14,8 @@ object GetReferencedInferences extends RecursiveStepFinder[Set[Inference]] {
     entryWithContext.entry match {
       case _: Theorem =>
         apply(entryWithContext.asInstanceOf[TheoremWithContext].theorem)
-      case term: TermDefinitionEntry =>
-        term.justification.toSeq.flatMap(_.referencedInferences).toSet
+      case entry: ChapterEntry.HasJustifications =>
+        entry.justifications.flatMap(_.referencedInferences).toSet
       case _ =>
         Set.empty
     }

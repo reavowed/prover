@@ -6,8 +6,10 @@ import net.prover.entries.{EntryParsingContext, EntryWithContext}
 import net.prover.model._
 import net.prover.model.definitions.ExpressionDefinition.ComponentType
 import net.prover.model.definitions.{ExpressionDefinition, StatementDefinition}
-import net.prover.model.expressions.{DefinedStatement, FunctionParameter, Statement, TermVariable}
+import net.prover.model.expressions.{DefinedStatement, Statement, Term, TermVariable}
 import net.prover.parsing.Parser
+
+import scala.util.Try
 
 @JsonIgnoreProperties(Array("determiningQualifiers"))
 case class RelatedObjectDefinition(
@@ -18,7 +20,7 @@ case class RelatedObjectDefinition(
     definingStatement: Statement)(
     // Worked out from the entries before this one, so in a separate parameter list to keep it out of equality
     val determiningQualifiers: Seq[DeterminingQualifier] = Nil)
-  extends ChapterEntry.Standalone with ChapterEntry.HasOptionalExplicitName with ChapterEntry.HasStatementDefinition with ChapterEntry.HasArticle
+  extends ChapterEntry.Standalone with ChapterEntry.HasOptionalExplicitName with ChapterEntry.HasStatementDefinition with ChapterEntry.HasArticle with ChapterEntry.HasJustifications
 {
   def parentType: TypeDefinition = parentTypeConditions.parentType
   override def title: String = s"Definition: ${name.capitalizeWords} for ${parentType.name.capitalizeWords}"
@@ -33,8 +35,16 @@ case class RelatedObjectDefinition(
 
   override def refreshDerivedContext(availableEntries: AvailableEntries): RelatedObjectDefinition = {
     val newDeterminingQualifiers = DeterminingQualifier.forType(parentType)(availableEntries)
-    if (newDeterminingQualifiers == determiningQualifiers) this else copy()(newDeterminingQualifiers)
+    val newParentTypeConditions = parentTypeConditions.updateJustificationInferenceSummaries(availableEntries)
+    if (newDeterminingQualifiers == determiningQualifiers && (newParentTypeConditions eq parentTypeConditions))
+      this
+    else
+      copy(parentTypeConditions = newParentTypeConditions)(newDeterminingQualifiers)
   }
+
+  @JsonIgnore
+  override def justifications: Seq[Justification] = parentTypeConditions.justifications
+  override def validateDefinition(implicit availableEntries: AvailableEntries): Try[Unit] = parentTypeConditions.validateParentObjects
 
   def baseFormat: Format.Explicit = Format.Explicit(s"%1 is $article %0 for %2", s"${mainVariableDefinition.name} is $article $name for ${parentType.mainVariableDefinition.name}", 3, true, true)
   def fullFormat: Format = parentType.defaultQualifier.prependFormat(baseFormat)
@@ -44,8 +54,21 @@ case class RelatedObjectDefinition(
     (mainVariableDefinition +: parentVariableDefinitions).map(_.name).map(ComponentType.TermComponent(_, Nil)),
     Some(name),
     fullFormat,
-    Some(parentTypeConditions.parentConditionConstructor(definingStatement, 1)),
-    this)
+    parentTypeConditions.singleStatementDefinition(definingStatement, 1),
+    this,
+    Some(parentTypeConditions.definitionalComplexity(definingStatement, 1)))
+
+  /** The definition in terms of parent objects, if there are any. See [[ParentTypeConditions.parentObjectsDefinition]]. */
+  @JsonIgnore
+  val parentObjectsDefinition: Option[ParentObjectsDefinition] = {
+    val allVariableDefinitions = mainVariableDefinition +: parentVariableDefinitions
+    parentTypeConditions.parentObjectsDefinition(
+      name,
+      allVariableDefinitions,
+      1,
+      definingStatement,
+      statementDefinition(allVariableDefinitions.indices.map(TermVariable(_, Nil)): _*))
+  }
 
   /**
     * The definition restated in terms of each qualifier on the parent type that fixes a term it mentions - e.g.
@@ -64,16 +87,23 @@ case class RelatedObjectDefinition(
   }
 
   override val inferences: Seq[Inference.FromEntry] = statementDefinition.inferences ++
+    parentObjectsDefinition.toSeq.flatMap(_.inferences) ++
     qualifiedVersions.flatMap(v => Seq(v.constructionInference, v.deconstructionInference))
 
+  /** For the entry page, to show usages of the definition in terms of parent objects - e.g. "with Identity" */
+  @JsonSerialize
+  def parentObjectsInferences: Option[QualifiedInferenceIds] = parentObjectsDefinition.map { d =>
+    QualifiedInferenceIds(d.description, d.constructionInference.id, d.deconstructionInference.id)
+  }
   /** For the entry page, to show usages of each qualified version - e.g. "on A" */
   @JsonSerialize
   def qualifiedInferences: Seq[QualifiedInferenceIds] = qualifiedVersions.map { v =>
     QualifiedInferenceIds(v.qualifier.qualifier.format.originalValue, v.constructionInference.id, v.deconstructionInference.id)
   }
 
-  def condition(offset: Int): DefinedStatement = {
-    statementDefinition(FunctionParameter(0, 0) +: parentVariableDefinitions.indices.map(i => TermVariable(i + offset)): _*)
+  /** States that a term is this object for the parent whose main variable is at index `offset`. */
+  def condition(objectTerm: Term, offset: Int): DefinedStatement = {
+    statementDefinition(objectTerm +: parentVariableDefinitions.indices.map(i => TermVariable(i + offset)): _*)
   }
 
   override def replaceDefinitions(

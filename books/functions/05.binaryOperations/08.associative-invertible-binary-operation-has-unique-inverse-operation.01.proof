@@ -1,0 +1,105 @@
+prove ∃! f invertingOperationBinaryOperation $0 t0 t1 40fe68c7a029520db2f71b1ae89f2ab154d9b609cc5478773976de0020d753c7 () (t0, t1, t2) p0
+let f invertingOperationBinaryOperation $0 t0 t1 c01064f3c40cf0c57562a46738008cfc111791cbb62645d70fcc9a9ae81f4e3f (invertingOperationBinaryOperation $0 t0 t1, ∃! ∗ inverseOperationBinaryOperation $0 t0 t1) () 0 {
+  let g = $0 functionMap2 a b t1 t1 apply t0 orderedPair $0 apply $$$0 $1 70db594f573e921867af9e9ef002f3a90d2342cb14c114a76825a573e18d9d2d (∃! ∗ inverseOperationBinaryOperation $0 t0 t1) (functionMap2 a b t1 t1 apply t0 orderedPair $0 apply $$0 $1) {
+    target ∧ function $0 functionFrom $0 product t1 t1 t1
+    prove ∧ binaryOperation $0 binaryOperationOn $0 t1 b294390d58562fae32101103f071d7839cdcc0eddec1051e9bd35faa63b20165 () ($0, t1) 1.0.0
+    subproof (Inverse) {
+      take a {
+        assume ∈ $0 t1 {
+          take b {
+            assume ∈ $0 t1 {
+              inferenceWithPremiseDerivations {
+                composed {
+                  extracted {
+                    known ∧ binaryOperation t0 binaryOperationOn t0 t1
+                    deconstruction {
+                      prove ∧ function t0 functionFrom t0 product t1 t1 t1 f0eafa8dba0de6cbdca2a9f36d832cba2f92bd0ae48df25a013f7099af97e983 () (t0, t1) p0 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a
+                    }
+                  }
+                  composed {
+                    known ∈ $$0 t1
+                    known ∈ $0 t1
+                    prove ∈ orderedPair $$0 $0 product t1 t1 3983cfbab853e4ac07fdadf0b3ef348485c84f8649c119dd45bbaa849af44c7b () ($$0, t1, $0, t1) 1.0.2.0.0a 1.0.2.0.0.0.0a
+                  }
+                  inferenceExtraction {
+                    prove ∈ apply t0 orderedPair $$0 $0 t1 5565cf3b6aaa18ace381f021cc46cc1327bf2c32e1dbcb5e70e2725f02d78e43 () (t0, product t1 t1, t1, orderedPair $$0 $0) 1.0.2.0.0.0.0.0.0 1.0.2.0.0.0.0.0.1
+                  }
+                }
+                inferenceExtraction {
+                  prove ∀ a → ∈ $0 t1 ∀ b → ∈ $0 t1 = apply $$$$$0 orderedPair $$0 $0 apply t0 orderedPair $$0 apply $$$$$$0 $0 586963320ed6538e64ac71a84d942a392e9b90d386a164ad1be78e9111f6498e () ($$$0, t1, t1, apply t0 orderedPair $$$$$0 apply $$$$0 $$$$$1) 1.0a
+                  prove → ∈ apply t0 orderedPair $$0 $0 t1 ∀ b → ∈ $0 t1 = apply $$$$0 orderedPair apply t0 orderedPair $$$0 $$0 $0 apply t0 orderedPair apply t0 orderedPair $$$0 $$0 apply $$$$$0 $0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$0 t1 ∀ b → ∈ $0 t1 = apply $$$$0 orderedPair $$$$$$0 $0 apply t0 orderedPair $$$$$$0 apply $$$$$0 $0) (apply t0 orderedPair $$0 $0) 1.0.2.0.0.0.0.0.3.0
+                  prove ∀ b → ∈ $0 t1 = apply $$$$0 orderedPair apply t0 orderedPair $$$0 $$0 $0 apply t0 orderedPair apply t0 orderedPair $$$0 $$0 apply $$$$$0 $0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ apply t0 orderedPair $$0 $0 t1, ∀ b → ∈ $0 t1 = apply $$$$0 orderedPair apply t0 orderedPair $$$0 $$0 $0 apply t0 orderedPair apply t0 orderedPair $$$0 $$0 apply $$$$$0 $0) () 1.0.2.0.0.0.0.0.3.1 1.0.2.0.0.0.0.0.2
+                  prove → ∈ $0 t1 = apply $$$0 orderedPair apply t0 orderedPair $$0 $0 $0 apply t0 orderedPair apply t0 orderedPair $$0 $0 apply $$$$0 $0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$0 t1 = apply $$$0 orderedPair apply t0 orderedPair $$0 $0 $$$$$0 apply t0 orderedPair apply t0 orderedPair $$0 $0 apply $$$$0 $$$$$0) ($0) 1.0.2.0.0.0.0.0.3.2
+                  prove = apply $$$0 orderedPair apply t0 orderedPair $$0 $0 $0 apply t0 orderedPair apply t0 orderedPair $$0 $0 apply $$$$0 $0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $0 t1, = apply $$$0 orderedPair apply t0 orderedPair $$0 $0 $0 apply t0 orderedPair apply t0 orderedPair $$0 $0 apply $$$$0 $0) () 1.0.2.0.0.0.0.0.3.3 1.0.2.0.0.0.0a
+                }
+              }
+              target = apply t0 orderedPair apply t0 orderedPair $$0 $0 apply $$$$0 $0 apply t0 orderedPair $$0 apply t0 orderedPair $0 apply $$$$0 $0
+              prove = apply $$$0 orderedPair apply t0 orderedPair $$0 $0 $0 apply t0 orderedPair $$0 apply t0 orderedPair $0 apply $$$$0 $0 4d294cd8ce2d316264853ed793d2a0aea267db95a20130ad5f0f7c0540ae5e83 () (apply $$$0 orderedPair apply t0 orderedPair $$0 $0 $0, apply t0 orderedPair apply t0 orderedPair $$0 $0 apply $$$$0 $0, apply t0 orderedPair $$0 apply t0 orderedPair $0 apply $$$$0 $0) 1.0.2.0.0.0.0.0 1.0.2.0.0.0.0.1
+              target = apply t0 orderedPair $$0 apply t0 orderedPair $0 apply $$$$0 $0 apply t0 orderedPair $$0 t2
+              prove = apply $$$0 orderedPair apply t0 orderedPair $$0 $0 $0 apply t0 orderedPair $$0 t2 4d294cd8ce2d316264853ed793d2a0aea267db95a20130ad5f0f7c0540ae5e83 () (apply $$$0 orderedPair apply t0 orderedPair $$0 $0 $0, apply t0 orderedPair $$0 apply t0 orderedPair $0 apply $$$$0 $0, apply t0 orderedPair $$0 t2) 1.0.2.0.0.0.0.2 1.0.2.0.0.0.0.3
+              inferenceWithPremiseDerivations {
+                combined {
+                  known ∧ binaryOperation t0 binaryOperationOn t0 t1
+                  known identityBinaryOperation t2 t0
+                  prove ∧ ∧ binaryOperation t0 binaryOperationOn t0 t1 identityBinaryOperation t2 t0 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∧ binaryOperation t0 binaryOperationOn t0 t1, identityBinaryOperation t2 t0) () p0 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a p0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                }
+                inferenceExtraction {
+                  prove ∧ ∈ t2 t1 ∀ a → ∈ $0 t1 ∧ = apply t0 orderedPair $0 t2 $0 = apply t0 orderedPair t2 $0 $0 63089102e7edfe4937c28c8c523c49a44c870648502361305496c8072279be55 () (t2, t0, t1) 1.0.2.0.0.0.0.5.0
+                  prove → ∈ $$0 t1 ∧ = apply t0 orderedPair $$0 t2 $$0 = apply t0 orderedPair t2 $$0 $$0 b501ae82c9cd785ac59610aad18f8065a5643b29c10ad4d5821c383cbf7cd34f (→ ∈ $$$$$0 t1 ∧ = apply t0 orderedPair $$$$$0 t2 $$$$$0 = apply t0 orderedPair t2 $$$$$0 $$$$$0) ($$0) 1.0.2.0.0.0.0.5.1.0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29
+                  prove ∧ = apply t0 orderedPair $$0 t2 $$0 = apply t0 orderedPair t2 $$0 $$0 00f52187d02fb3be4132cd306e1d837f6d5c90acd4e3ff73fc02416356b758b4 (∈ $$0 t1, ∧ = apply t0 orderedPair $$0 t2 $$0 = apply t0 orderedPair t2 $$0 $$0) () 1.0.2.0.0.0.0.5.1.1 1.0.2.0.0a
+                  prove = apply t0 orderedPair $$0 t2 $$0 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (= apply t0 orderedPair $$0 t2 $$0, = apply t0 orderedPair t2 $$0 $$0) () 1.0.2.0.0.0.0.5.1.2
+                }
+              }
+              prove = apply $$$0 orderedPair apply t0 orderedPair $$0 $0 $0 $$0 4d294cd8ce2d316264853ed793d2a0aea267db95a20130ad5f0f7c0540ae5e83 () (apply $$$0 orderedPair apply t0 orderedPair $$0 $0 $0, apply t0 orderedPair $$0 t2, $$0) 1.0.2.0.0.0.0.4 1.0.2.0.0.0.0.5
+            }
+          }
+        }
+      }
+      inferenceWithPremiseDerivations {
+        combined {
+          known ∧ binaryOperation t0 binaryOperationOn t0 t1
+          combined {
+            known ∧ binaryOperation $0 binaryOperationOn $0 t1
+            known ∀ a → ∈ $0 t1 ∀ b → ∈ $0 t1 = apply $$$0 orderedPair apply t0 orderedPair $$0 $0 $0 $$0
+            prove ∧ ∧ binaryOperation $0 binaryOperationOn $0 t1 ∀ a → ∈ $0 t1 ∀ b → ∈ $0 t1 = apply $$$0 orderedPair apply t0 orderedPair $$0 $0 $0 $$0 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∧ binaryOperation $0 binaryOperationOn $0 t1, ∀ a → ∈ $0 t1 ∀ b → ∈ $0 t1 = apply $$$0 orderedPair apply t0 orderedPair $$0 $0 $0 $$0) () 1.0.1 1.0.2.0
+          }
+          prove ∧ ∧ binaryOperation t0 binaryOperationOn t0 t1 ∧ ∧ binaryOperation $0 binaryOperationOn $0 t1 ∀ a → ∈ $0 t1 ∀ b → ∈ $0 t1 = apply $$$0 orderedPair apply t0 orderedPair $$0 $0 $0 $$0 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∧ binaryOperation t0 binaryOperationOn t0 t1, ∧ ∧ binaryOperation $0 binaryOperationOn $0 t1 ∀ a → ∈ $0 t1 ∀ b → ∈ $0 t1 = apply $$$0 orderedPair apply t0 orderedPair $$0 $0 $0 $$0) () p0 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a 1.0.2.1.0
+        }
+        prove inverseOperationBinaryOperation $0 t0 t1 e64ac611eb8f6ec66e8c4d18a0f14a7bd99cb4b18db1baaaa881b94abe6c6d9d () ($0, t0, t1) 1.0.2.1.1
+      }
+    }
+    subproof (Uniqueness) {
+      take h {
+        assume inverseOperationBinaryOperation $0 t0 t1 {
+          take a {
+            assume ∈ $0 t1 {
+              take b {
+                assume ∈ $0 t1 {
+                  target = t2 apply t0 orderedPair $0 apply $$$$$0 $0
+                  target = apply $$$0 orderedPair $$0 $0 apply t0 orderedPair $$0 apply $$$$$0 $0
+                  target = apply t0 orderedPair $$0 apply $$$$$0 $0 apply $$$$0 orderedPair $$0 $0
+                  prove = apply $$$0 orderedPair $$0 $0 apply $$$$0 orderedPair $$0 $0 4d294cd8ce2d316264853ed793d2a0aea267db95a20130ad5f0f7c0540ae5e83 () (apply $$$0 orderedPair $$0 $0, apply t0 orderedPair $$0 apply $$$$$0 $0, apply $$$$0 orderedPair $$0 $0) 1.0.3.0.0.0.0.0.0.1 1.0.3.0.0.0.0.0.0.2
+                }
+              }
+            }
+          }
+          inferenceWithPremiseDerivations {
+            extracted {
+              known inverseOperationBinaryOperation $0 t0 t1
+              deconstruction {
+                prove ∧ ∧ binaryOperation t0 binaryOperationOn t0 t1 ∧ ∧ binaryOperation $0 binaryOperationOn $0 t1 ∀ a → ∈ $0 t1 ∀ b → ∈ $0 t1 = apply $$$0 orderedPair apply t0 orderedPair $$0 $0 $0 $$0 2afa88ae4acc163c3a5515f1841982db90fc45caa13910242806ac810a465843 () ($0, t0, t1) 1.0.3.0.0a
+                prove ∧ ∧ binaryOperation $0 binaryOperationOn $0 t1 ∀ a → ∈ $0 t1 ∀ b → ∈ $0 t1 = apply $$$0 orderedPair apply t0 orderedPair $$0 $0 $0 $$0 062123718abc1909811caf4720d2507f5265f54ca9003f4bda14c8d757d44a29 (∧ binaryOperation t0 binaryOperationOn t0 t1, ∧ ∧ binaryOperation $0 binaryOperationOn $0 t1 ∀ a → ∈ $0 t1 ∀ b → ∈ $0 t1 = apply $$$0 orderedPair apply t0 orderedPair $$0 $0 $0 $$0) () 1.0.3.0.0.1.0.0
+                prove ∧ binaryOperation $0 binaryOperationOn $0 t1 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ binaryOperation $0 binaryOperationOn $0 t1, ∀ a → ∈ $0 t1 ∀ b → ∈ $0 t1 = apply $$$0 orderedPair apply t0 orderedPair $$0 $0 $0 $$0) () 1.0.3.0.0.1.0.1
+              }
+              deconstruction {
+                prove ∧ function $0 functionFrom $0 product t1 t1 t1 f0eafa8dba0de6cbdca2a9f36d832cba2f92bd0ae48df25a013f7099af97e983 () ($0, t1) 1.0.3.0.0.1.0
+              }
+            }
+            prove = $0 $$0 4f11575281fef7853c7f4ec1999ff06fdddd02aed0896213a56edde196addbd9 () ($0, t1, t1, t1, $$0) 1.0.3.0.0.1.1 1.0.0 1.0.3.0.0.0
+          }
+        }
+      }
+    }
+    prove ∃! ∗ inverseOperationBinaryOperation $0 t0 t1 f82d7ae8f8f16fba9bb02201901712f7868f112d1ae3a8c72815fa0921d99fd1 (inverseOperationBinaryOperation $$$0 t0 t1) ($0) 1.0.2 1.0.3
+  }
+}

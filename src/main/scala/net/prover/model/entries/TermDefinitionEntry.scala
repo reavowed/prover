@@ -29,6 +29,7 @@ case class TermDefinitionEntry(
   extends ExpressionDefinitionEntry
     with TypedExpressionDefinitionEntry[TermDefinitionEntry]
     with TermDefinition
+    with ChapterEntry.HasJustifications
 {
   /** The property that defines this term, where `$0` is the term itself. */
   @JsonSerialize
@@ -37,10 +38,14 @@ case class TermDefinitionEntry(
   @JsonSerialize
   def value: Option[Term] = definition.asOptionalInstanceOf[TermDefinitionEntry.Equality].map(_.value)
   @JsonIgnore
-  def justification: Option[TermJustification] = definition.asOptionalInstanceOf[TermDefinitionEntry.Property].map(_.justification)
+  def justification: Option[Justification] = definition.asOptionalInstanceOf[TermDefinitionEntry.Property].map(_.justification)
   /** For the entry page: the inference that justifies this term's definition, if it's defined by a property. */
   @JsonSerialize
   def justificationInferenceId: Option[String] = justification.map(_.inference.id)
+
+  @JsonIgnore
+  override def justifications: Seq[Justification] = justification.toSeq
+  override def validateDefinition(implicit availableEntries: AvailableEntries): Try[Unit] = definition.validate(premises)
 
   override def typeName: String = "Term"
   override def referencedEntries: Set[ChapterEntry] = (definingStatement.referencedDefinitions ++ premises.flatMap(_.referencedDefinitions).toSet).map(_.associatedChapterEntry) - this
@@ -259,7 +264,7 @@ object TermDefinitionEntry extends ChapterEntryParser {
     * Defines a term to be something with a given property. The justification is that such a thing exists and is
     * unique.
     */
-  case class Property(predicate: Statement, justification: TermJustification) extends Definition {
+  case class Property(predicate: Statement, justification: Justification) extends Definition {
     override def updateJustificationInferenceSummaries(availableEntries: AvailableEntries): Definition = {
       val newJustification = justification.updateInferenceSummaries(availableEntries)
       if (newJustification eq justification) this else copy(justification = newJustification)
@@ -270,7 +275,7 @@ object TermDefinitionEntry extends ChapterEntryParser {
         justification.replaceDefinitions(expressionDefinitionReplacements, availableEntries))
     }
     override def validate(premises: Seq[Statement])(implicit availableEntries: AvailableEntries): Try[Unit] = {
-      justification.validate(premises, predicate)
+      justification.validate(UniqueExistenceRequirement(premises, predicate))
     }
   }
 
@@ -292,10 +297,8 @@ object TermDefinitionEntry extends ChapterEntryParser {
           fail("a definition by equality does not need a justification")
         case (None, None) =>
           fail("no justification given")
-        case (None, Some(inferenceId +: extractionIds)) if extractionIds.length <= 1 =>
-          Property(predicate, TermJustification.fromIds(inferenceId, extractionIds.headOption, premises, predicate).recover(e => fail(e.getMessage)).get)
-        case (None, Some(_)) =>
-          fail("a justification must be an inference id and optionally an extraction id")
+        case (None, Some(ids)) =>
+          Property(predicate, Justification.fromSerializedIds(ids, UniqueExistenceRequirement(premises, predicate)).recover(e => fail(e.getMessage)).get)
       }
     }
   }

@@ -140,7 +140,8 @@ object ExtractionCalculator {
   }
 
   /**
-    * Qualified deconstructions that take the qualifier statements as separate premises after the main one, e.g.
+    * Deconstructions that take the qualifier statements, or the conditions on any parent objects, as separate premises
+    * after the main one, e.g.
     * "Definition of Left Distributivity on A" applied to "∘ left-distributes over ∗". The qualifier statements become
     * premises of the extraction, with a new variable for each qualifier variable - e.g. `∀ a, b, c ∈ A' ...`, with the
     * premises "∘ is a binary operation on A'" and "∗ is a binary operation on A'".
@@ -286,7 +287,7 @@ object ExtractionCalculator {
     // Don't extract from a construction inference by immediately deconstructing it again
     val inverseDeconstructionIds = provingContext.availableEntries.statementDefinitions.find(_.constructionInference.contains(inference))
       .flatMap(_.deconstructionInference).map(_.id).toSet ++
-      provingContext.inverseDeconstructionIdsByQualifiedConstructionId.getOrElse(inference.id, Set.empty)
+      provingContext.inverseDeconstructionIdsByConstructionId.getOrElse(inference.id, Set.empty)
     getExtractions(inference.conclusion, VariableTracker.fromInference(inference))
       .filter(extraction => !inference.premises.contains(extraction.conclusion))
       .filter(extraction => !extraction.getDefinition.extractionInferences.exists(i => inverseDeconstructionIds.contains(i.id)))

@@ -169,19 +169,16 @@ take a {
   }
 }
 inferenceWithPremiseDerivations {
-  combined {
-    asserted {
-      inferenceExtraction {
-        prove ∧ ∧ binaryOperation +ℚ binaryOperationOn +ℚ ℚ ∀ a → ∈ $0 ℤ ∀ b → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ ∀ c → ∈ $0 ℤ ∀ d → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ = apply +ℚ orderedPair equivalenceClass orderedPair $$$$0 $$$0 ~_ℚ equivalenceClass orderedPair $$0 $0 ~_ℚ equivalenceClass orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$$$0 $0 apply ×ℤ orderedPair $$$0 $$0 apply ×ℤ orderedPair $$$0 $0 ~_ℚ ac61855b19ac32afee72eccba64043473ef1d1e3915b345687db044260e31833 () ()
-        prove ∧ binaryOperation +ℚ binaryOperationOn +ℚ ℚ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ binaryOperation +ℚ binaryOperationOn +ℚ ℚ, ∀ a → ∈ $0 ℤ ∀ b → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ ∀ c → ∈ $0 ℤ ∀ d → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ = apply +ℚ orderedPair equivalenceClass orderedPair $$$$0 $$$0 ~_ℚ equivalenceClass orderedPair $$0 $0 ~_ℚ equivalenceClass orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$$$0 $0 apply ×ℤ orderedPair $$$0 $$0 apply ×ℤ orderedPair $$$0 $0 ~_ℚ) () 1.0.0
-      }
+  asserted {
+    inferenceExtraction {
+      prove ∧ ∧ binaryOperation +ℚ binaryOperationOn +ℚ ℚ ∀ a → ∈ $0 ℤ ∀ b → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ ∀ c → ∈ $0 ℤ ∀ d → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ = apply +ℚ orderedPair equivalenceClass orderedPair $$$$0 $$$0 ~_ℚ equivalenceClass orderedPair $$0 $0 ~_ℚ equivalenceClass orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$$$0 $0 apply ×ℤ orderedPair $$$0 $$0 apply ×ℤ orderedPair $$$0 $0 ~_ℚ ac61855b19ac32afee72eccba64043473ef1d1e3915b345687db044260e31833 () ()
+      prove ∧ binaryOperation +ℚ binaryOperationOn +ℚ ℚ 827ecc2b1b19ca976022860dade4c605eef6eb2908bc2934591a9a8abf32ab5a (∧ binaryOperation +ℚ binaryOperationOn +ℚ ℚ, ∀ a → ∈ $0 ℤ ∀ b → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ ∀ c → ∈ $0 ℤ ∀ d → ∈ $0 diff ℤ singleton apply ⍳_ℤ 0ℕ = apply +ℚ orderedPair equivalenceClass orderedPair $$$$0 $$$0 ~_ℚ equivalenceClass orderedPair $$0 $0 ~_ℚ equivalenceClass orderedPair apply +ℤ orderedPair apply ×ℤ orderedPair $$$$0 $0 apply ×ℤ orderedPair $$$0 $$0 apply ×ℤ orderedPair $$$0 $0 ~_ℚ) () 1.0.0
     }
-    asserted {
-      inferenceExtraction {
-        prove identityBinaryOperation apply ⍳_ℚ apply ⍳_ℤ 0ℕ +ℚ 72a7202f86694cd93c338590634442b94919febe20a50676eb1d5727936acb45 () ()
-      }
-    }
-    prove ∧ ∧ binaryOperation +ℚ binaryOperationOn +ℚ ℚ identityBinaryOperation apply ⍳_ℚ apply ⍳_ℤ 0ℕ +ℚ 301900ba992fe47a3f300cf9f14f0fd6a948ca32c488285b6f4cf2d02efc3a61 (∧ binaryOperation +ℚ binaryOperationOn +ℚ ℚ, identityBinaryOperation apply ⍳_ℚ apply ⍳_ℤ 0ℕ +ℚ) () 1.0 1.1
   }
-  prove invertibleBinaryOperation +ℚ c306214e4290efa0d26924aab8ef9790e6d062258f1a98b3b70d66fd19d4afa6 () (+ℚ, ℚ, apply ⍳_ℚ apply ⍳_ℤ 0ℕ) 1.2 0
+  asserted {
+    inferenceExtraction {
+      prove identityBinaryOperation apply ⍳_ℚ apply ⍳_ℤ 0ℕ +ℚ 72a7202f86694cd93c338590634442b94919febe20a50676eb1d5727936acb45 () ()
+    }
+  }
+  prove invertibleBinaryOperation +ℚ 3cc1569adc4040cd7b59a2f0e5febfb9cf51b6dde17f111838933dcf7f33884d () (+ℚ, apply ⍳_ℚ apply ⍳_ℤ 0ℕ, ℚ) 1.0 1.1 0
 }

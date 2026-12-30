@@ -3,7 +3,7 @@ package net.prover.books.management
 import net.prover.exceptions.BadRequestException
 import net.prover.model.Format
 import net.prover.model.TestDefinitions.*
-import net.prover.model.entries.{ChapterEntry, TermDefinitionEntry, TermJustification}
+import net.prover.model.entries.{ChapterEntry, Justification, TermDefinitionEntry}
 import org.specs2.mutable.Specification
 
 import scala.util.{Failure, Success, Try}
@@ -11,7 +11,7 @@ import scala.util.{Failure, Success, Try}
 class CheckUniquenessInferencesNotDuplicatedSpec extends Specification with QualifiedBookFixtures {
   private val existsUniquely = createInference("Natural Exists Uniquely", Nil, ExistsUnique("n")(ElementOf($, Naturals)))
   private val term = simpleTermDefinition("N", Nil, Format.default(0))
-    .withDefinition(TermDefinitionEntry.Property(ElementOf($, Naturals), TermJustification(existsUniquely.summary)))
+    .withDefinition(TermDefinitionEntry.Property(ElementOf($, Naturals), Justification(existsUniquely.summary)))
     .refreshDerivedContext(defaultAvailableEntriesPlus(existsUniquely))
   private val duplicate = createInference("Duplicate", Seq(ElementOf(a, Naturals)), Equals(a, term()))
   private val similar = createInference("Similar", Seq(ElementOf(a, Naturals)), Equals(term(), a))

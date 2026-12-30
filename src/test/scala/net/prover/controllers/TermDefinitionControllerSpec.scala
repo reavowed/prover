@@ -6,7 +6,7 @@ import net.prover.controllers.ChapterController.{NewTermDefinitionModel, NewTheo
 import net.prover.controllers.EntryController.TermPropertyModel
 import net.prover.model.*
 import net.prover.model.TestDefinitions.*
-import net.prover.model.entries.{Axiom, ChapterEntry, TermDefinitionEntry, TermJustification, Theorem}
+import net.prover.model.entries.{Axiom, ChapterEntry, Justification, TermDefinitionEntry, Theorem, UniqueExistenceRequirement}
 import net.prover.model.expressions.Statement
 import net.prover.model.proof.Step
 import net.prover.theorems.GetReferencedInferences
@@ -25,10 +25,10 @@ class TermDefinitionControllerSpec extends ControllerSpec with InMemoryBooks {
   }
   private val incompleteExists = createTheoremWithUnprovedConclusion(exists)
 
-  private def createTermWithJustification(justification: TermJustification): TermDefinitionEntry = {
+  private def createTermWithJustification(justification: Justification): TermDefinitionEntry = {
     simpleTermDefinition("N", Nil, Format.default(0)).withDefinition(TermDefinitionEntry.Property(predicate, justification))
   }
-  private val justifiedTerm = createTermWithJustification(TermJustification(exists.summary))
+  private val justifiedTerm = createTermWithJustification(Justification(exists.summary))
   private val equalTerm = simpleTermDefinition("Z", Nil, Format.default(0), Nil, Equals($, EmptySet))
   private val usesTerm = Theorem("Uses N", VariableDefinitions.empty, Nil, ElementOf(justifiedTerm(), Naturals), Seq(Theorem.Proof(Seq(
     Step.AssertionStep(ElementOf(justifiedTerm(), Naturals), justifiedTerm.definitionInference.summary, Nil, Substitutions(Nil, Nil))))))
@@ -104,7 +104,7 @@ class TermDefinitionControllerSpec extends ControllerSpec with InMemoryBooks {
     "use the given justification" in {
       val books = new TermBooks(exists)
       books.createTermDefinitionByProperty("∈ _ ℕ", exists.id) must beSuccessfulResponse
-      books.getTermDefinition("New").definition must beEqualTo(TermDefinitionEntry.Property(predicate, TermJustification(exists.summary)))
+      books.getTermDefinition("New").definition must beEqualTo(TermDefinitionEntry.Property(predicate, Justification(exists.summary)))
     }
     "find the extraction that matches" in {
       val books = new TermBooks(existsAndMore)
@@ -164,7 +164,7 @@ class TermDefinitionControllerSpec extends ControllerSpec with InMemoryBooks {
   "a term's justification" should {
     "be a usage of the inferences it depends on" in {
       given availableEntries: AvailableEntries = createAvailableEntries(orderedEntries :+ existsAndMore)
-      val extractedTerm = createTermWithJustification(TermJustification.find(existsAndMore.id, Nil, predicate).get)
+      val extractedTerm = createTermWithJustification(Justification.find(existsAndMore.id, UniqueExistenceRequirement(Nil, predicate)).get)
       val books = new TermBooks(existsAndMore, extractedTerm)
       def getEntryUsages(entry: ChapterEntry) = books.entryController.getInferenceUsages(entry).flatMap(_.entryUsages)
       getEntryUsages(existsAndMore).map(u => (u.link.title, u.inferenceIds)) must beEqualTo(Seq(("N", Set(existsAndMore.id))))
@@ -190,7 +190,7 @@ class TermDefinitionControllerSpec extends ControllerSpec with InMemoryBooks {
     }
     "be updated when a symbol it uses is renamed" in {
       given availableEntries: AvailableEntries = createAvailableEntries(orderedEntries :+ existsAndMore)
-      val extractedTerm = createTermWithJustification(TermJustification.find(existsAndMore.id, Nil, predicate).get)
+      val extractedTerm = createTermWithJustification(Justification.find(existsAndMore.id, UniqueExistenceRequirement(Nil, predicate)).get)
       val books = new TermBooks(existsAndMore, extractedTerm)
       books.entryController.editSymbol(books.bookKey, books.chapterKey, books.getEntryKey("ℕ"), "NN") must beSuccessfulResponse
       val newTerm = books.getTermDefinition("N")
@@ -217,7 +217,7 @@ class TermDefinitionControllerSpec extends ControllerSpec with InMemoryBooks {
       given availableEntries: AvailableEntries = defaultAvailableEntries
       val applyTerm = simpleTermDefinition("applyNew", Seq(function, argument).map(placeholderToTermComponent), Format.default(2), premises, applyPredicate)
         .copy(determiningQualifiers = TermDefinitionEntry.getDeterminingQualifiers(premises))
-        .withDefinition(TermDefinitionEntry.Property(applyPredicate, TermJustification(justification.summary)))
+        .withDefinition(TermDefinitionEntry.Property(applyPredicate, Justification(justification.summary)))
       val Seq((_, qualifiedInference)) = applyTerm.qualifiedDefinitionInferences
       def isQualifiedDefinitionCompleteWithEntries(entries: ChapterEntry*) = context(defaultEntries ++ entries).definitions.isInferenceComplete(qualifiedInference)
       isQualifiedDefinitionCompleteWithEntries(justification, applyTerm) must beTrue

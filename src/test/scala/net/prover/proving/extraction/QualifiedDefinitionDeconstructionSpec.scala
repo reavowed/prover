@@ -3,7 +3,7 @@ package net.prover.proving.extraction
 import net.prover.StepBuilderHelper
 import net.prover.model.TestDefinitions.*
 import net.prover.model.expressions.{Statement, Term, TermVariable}
-import net.prover.model.entries.{DeterminingQualifier, ParentTypeConditions, PropertyDefinitionOnType, RelatedObjectDefinition, RequiredParentObjects, TermDefinitionEntry, TermJustification}
+import net.prover.model.entries.{DeterminingQualifier, Justification, ParentTypeConditions, PropertyDefinitionOnType, RelatedObjectDefinition, RequiredParentObject, RequiredParentObjects, TermDefinitionEntry}
 import net.prover.model.utils.ExpressionUtils
 import net.prover.model.proof.{Step, StepContext}
 import net.prover.model.{AvailableEntries, Substitutions, TermVariablePlaceholder, VariableDefinitions}
@@ -56,13 +56,14 @@ class QualifiedDefinitionDeconstructionSpec extends Specification with StepBuild
   private def invertibilityCondition(set: Term, identity: Term): Statement = {
     ForAllIn("a", set)(Exists("b")(Conjunction(ElementOf($, set), Conjunction(Equals(Apply(f, Pair($.^, $)), identity), Equals(Apply(f, Pair($, $.^)), identity)))))
   }
+  private val IdentitiesAreUnique = createInference("Identities Are Unique", Seq(BinaryOperation(f), Identity(A, f), Identity(x, f)), Equals(A, x))
   private val Invertible = PropertyDefinitionOnType(
     "invertible",
-    ParentTypeConditions(BinaryOperation, None, Some(RequiredParentObjects(Seq(Identity), UniqueExistenceDefinition, GeneralizationDefinition, DeductionDefinition)), None, ConjunctionDefinition),
+    ParentTypeConditions(BinaryOperation, None, Some(RequiredParentObjects(Seq(RequiredParentObject(Identity, Justification(IdentitiesAreUnique.summary))))), None, ConjunctionDefinition),
     None,
     // The identity is a parameter of the definition, bound outside the two quantifiers
     invertibilityCondition(BaseSet(f), $.^^))(Seq(DeterminingQualifier(BinaryOperationOn, Equals)))
-  private val entriesWithIdentity = defaultAvailableEntriesPlus(Identity, Invertible)
+  private val entriesWithIdentity = defaultAvailableEntriesPlus(Identity, IdentitiesAreUnique, Invertible)
   // "∘ is an invertible binary operation on A with identity x"
   private val invertibleBinaryOperationOnAWithIdentityX = Conjunction(Conjunction(binaryOperationOnA, Invertible(f)), Identity(x, f))
 
@@ -308,40 +309,66 @@ class QualifiedDefinitionDeconstructionSpec extends Specification with StepBuild
   }
 
   "a property requiring a related object" should {
-    "be restated in terms of the qualifier's variable, keeping the object's conditions" in {
-      Invertible.qualifiedVersions.map(_.definingStatement) must beEqualTo(Seq(
-        Conjunction(
-          ExistsUnique("e")(Identity($, f)),
-          ForAll("e")(Implication(Identity($, f), invertibilityCondition(A, $.^^))))))
+    "be restated in terms of the qualifier's variable, with the object as a premise" in {
+      // The object's variable comes before the qualifier's
+      val e = TermVariablePlaceholder("e", 1)
+      val set = TermVariablePlaceholder("A", 2)
+      val operationOnSet = Conjunction(BinaryOperation(f), BinaryOperationOn(f, set))
+      val Seq(version) = Invertible.qualifiedVersions
+      (version.definingStatement must beEqualTo(invertibilityCondition(set, e))) and
+        (version.constructionInference.premises must beEqualTo(Seq(operationOnSet, Identity(e, f), invertibilityCondition(set, e)))) and
+        (version.constructionInference.conclusion must beEqualTo(Invertible(f))) and
+        (version.deconstructionInference.premises must beEqualTo(Seq(Invertible(f), operationOnSet, Identity(e, f)))) and
+        (version.deconstructionInference.conclusion must beEqualTo(invertibilityCondition(set, e))) and
+        (version.deconstructionInference.variableDefinitions.terms.map(_.name) must beEqualTo(Seq("f", "e", "A")))
     }
 
-    "give the condition for a particular identity, taking the identity as a premise" in {
+    "not deconstruct the conclusion of either construction again" in {
       given AvailableEntries = entriesWithIdentity
-      given stepContext: StepContext = createBaseStepContext(Seq(invertibleBinaryOperationOnAWithIdentityX))
-
-      extractionsStartingWith(invertibleBinaryOperationOnAWithIdentityX, Invertible.qualifiedVersions.head.deconstructionInference)
-        .filter(_.conclusion == invertibilityCondition(A, newA))
-        .map(e => (e.premises, rearrangements(e))) must beEqualTo(Seq(
-          (Seq(Identity(newA, f)), Nil)))
+      val constructions = Seq(Invertible.parentObjectsDefinition.get.constructionInference, Invertible.qualifiedVersions.head.constructionInference)
+      constructions.map(ExtractionCalculator.getInferenceExtractions(_).map(_.extractionDefinition.extractionInferences)) must beEqualTo(Seq(Seq(Nil), Seq(Nil)))
     }
 
-    "apply the extraction for a particular identity" in {
+    "give the unqualified condition for a particular identity, and apply it" in {
       given AvailableEntries = entriesWithIdentity
-      given stepContext: StepContext = createBaseStepContext(Seq(invertibleBinaryOperationOnAWithIdentityX))
-      val extraction = extractionsStartingWith(invertibleBinaryOperationOnAWithIdentityX, Invertible.qualifiedVersions.head.deconstructionInference)
-        .find(_.conclusion == invertibilityCondition(A, newA)).get
-      val premise = stepContext.premises.head
+      val premises = Seq(Invertible(f), Identity(x, f))
+      given stepContext: StepContext = createBaseStepContext(premises)
+      val extraction = extractionsStartingWith(Invertible(f), Invertible.parentObjectsDefinition.get.deconstructionInference)
+        .find(_.conclusion == invertibilityCondition(BaseSet(f), newA)).get
       val (conclusion, step, targets) = ExtractionApplier.getPremiseExtractionStepWithPremises(
-        premise,
+        stepContext.premises.head,
         extraction,
         Substitutions(Nil, Seq(f, A, x, y, x)),
         None,
         None
       ).get
 
-      (conclusion must beEqualTo(invertibilityCondition(A, x))) and
+      (extraction.premises must beEqualTo(Seq(Identity(newA, f)))) and
+        (conclusion must beEqualTo(invertibilityCondition(BaseSet(f), x))) and
         (targets.map(_.statement) must beEmpty) and
-        (step.get must beStepThatMakesValidAndCompleteTheorem(Seq(invertibleBinaryOperationOnAWithIdentityX), conclusion))
+        (step.get must beStepThatMakesValidAndCompleteTheorem(premises, conclusion))
+    }
+
+    "give the condition for a particular identity, taking the qualifier and the identity as premises" in {
+      given AvailableEntries = entriesWithIdentity
+      val premises = Seq(invertibleBinaryOperationOnAWithIdentityX)
+      given stepContext: StepContext = createBaseStepContext(premises)
+      val deconstruction = Invertible.qualifiedVersions.head.deconstructionInference
+      val extraction = ExtractionCalculator.getPremiseExtractions(premises.head)
+        .filter(_.extractionDefinition.extractionInferences.contains(deconstruction))
+        .find(_.conclusion == invertibilityCondition(newB, newA)).get
+      val (conclusion, step, targets) = ExtractionApplier.getPremiseExtractionStepWithPremises(
+        stepContext.premises.head,
+        extraction,
+        Substitutions(Nil, Seq(f, A, x, y, x, A)),
+        None,
+        None
+      ).get
+
+      (extraction.premises must beEqualTo(Seq(Conjunction(BinaryOperation(f), BinaryOperationOn(f, newB)), Identity(newA, f)))) and
+        (conclusion must beEqualTo(invertibilityCondition(A, x))) and
+        (targets.map(_.statement) must beEmpty) and
+        (step.get must beStepThatMakesValidAndCompleteTheorem(premises, conclusion))
     }
   }
 
@@ -531,7 +558,7 @@ class QualifiedDefinitionDeconstructionSpec extends Specification with StepBuild
       val predicate = unjustifiedApply.definitionPredicate
       val existsUniquely = createInference("Application Exists Uniquely", unjustifiedApply.premises, ExistsUnique("b")(predicate))
       val apply = unjustifiedApply
-        .withDefinition(TermDefinitionEntry.Property(predicate, TermJustification(existsUniquely.summary)))
+        .withDefinition(TermDefinitionEntry.Property(predicate, Justification(existsUniquely.summary)))
         .refreshDerivedContext(defaultAvailableEntriesPlus(existsUniquely))
       val Seq((_, inference)) = apply.qualifiedUniquenessInferences
       val value = TermVariable(2, Nil)

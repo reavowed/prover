@@ -2,7 +2,7 @@ package net.prover.controllers
 
 import net.prover.MockitoHelpers
 import net.prover.books.keys.ListWithKeys
-import net.prover.books.management.{BookStateManager, CheckCitedGeneratedInferences, CheckTermJustifications, CheckUniquenessInferencesNotDuplicated, QualifiedBookFixtures, RefreshDerivedContext}
+import net.prover.books.management.{BookStateManager, CheckCitedGeneratedInferences, CheckJustifications, CheckUniquenessInferencesNotDuplicated, QualifiedBookFixtures, RefreshDerivedContext}
 import net.prover.books.model.Book
 import net.prover.entries.{EntryWithContext, GlobalContext}
 import net.prover.model.entries.ChapterEntry
@@ -24,7 +24,7 @@ trait InMemoryBooks extends QualifiedBookFixtures with MockitoHelpers {
         } else {
           val refreshedContext = GlobalContext(RefreshDerivedContext(newBooks))
           CheckCitedGeneratedInferences(_globalContext, refreshedContext).get
-          CheckTermJustifications(refreshedContext).get
+          CheckJustifications(refreshedContext).get
           CheckUniquenessInferencesNotDuplicated(refreshedContext).get
           refreshedContext
         }
