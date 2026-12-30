@@ -32,7 +32,7 @@ class BookStateManager {
           } else {
             val newContext = GlobalContext(RefreshDerivedContext(newBooks))
             CheckCitedGeneratedInferences(oldContext, newContext).get
-            CheckTermJustifications(newContext).get
+            CheckJustifications(newContext).get
             CheckUniquenessInferencesNotDuplicated(newContext).get
             newContext
           }

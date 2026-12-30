@@ -13,6 +13,7 @@ const values = [
   {key: "parentType", title: "Parent Type", inputType: TypeAutocomplete},
   {key: "requiredParentQualifier", title: "Required Parent Qualifier", inputType: TypeQualifierAutocomplete, inputProps: obj => {return {typeSymbol: obj.parentType}}},
   {key: "requiredParentObjects", title: "Required Parent Objects", inputType: TypeObjectsAutocomplete, inputProps: obj => {return {typeSymbol: obj.parentType}}},
+  {key: "parentObjectJustifications", title: "Justification Inference IDs (one for each required object)", showIf: obj => obj.requiredParentObjects.trim() !== ""},
   {key: "name", title: "Explicit name (if different from symbol)"},
   {key: "definingStatement", title: "Defining Statement", inputType: InputWithShorthandReplacement}
 ];

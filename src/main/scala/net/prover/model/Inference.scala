@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize
 import net.prover.entries.EntryWithContext
 import net.prover.model.Inference._
 import net.prover.model.definitions.ExpressionDefinition
-import net.prover.model.entries.{ChapterEntry, ChapterEntryParser, TermDefinitionEntry}
+import net.prover.model.entries.{ChapterEntry, ChapterEntryParser}
 import net.prover.model.expressions._
 import net.prover.model.proof.SubstitutionContext
 import net.prover.parsing.Parser
@@ -124,11 +124,11 @@ object Inference {
   trait Definition extends Inference.FromEntry {
     def nameOfDefinition: String
     override def name: String = s"Definition of ${nameOfDefinition.capitalizeWords}"
-    // A definition doesn't need proof, except that a term's justification must be complete
+    // A definition doesn't need proof, except that any justification for it must be complete
     override def isComplete(entryWithContext: EntryWithContext): Boolean = {
       entryWithContext.entry match {
-        case term: TermDefinitionEntry =>
-          term.justification.toSeq.flatMap(_.referencedInferences).forall(entryWithContext.globalContext.definitions.isInferenceComplete)
+        case entry: ChapterEntry.HasJustifications =>
+          entry.justifications.flatMap(_.referencedInferences).forall(entryWithContext.globalContext.definitions.isInferenceComplete)
         case _ =>
           true
       }
@@ -144,6 +144,17 @@ object Inference {
   {
     override def premises: Seq[Statement] = Seq(premise)
   }
+
+  /**
+    * The construction or deconstruction of a definition in terms of related objects of its parent - e.g. `∘ is invertible,
+    * e is an identity for ∘ ⊢ ∀ a ∃ b (a ∘ b = e ...)`. Relies on the objects being unique.
+    */
+  case class DefinitionWithParentObjects(
+      nameOfDefinition: String,
+      variableDefinitions: VariableDefinitions,
+      premises: Seq[Statement],
+      conclusion: Statement)
+    extends Inference.Definition
 
   /**
     * A deconstruction of a property definition that states it in terms of a qualifier's variables rather than the

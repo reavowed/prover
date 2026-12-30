@@ -261,11 +261,14 @@ class ChapterController @Autowired() (val bookService: BookService) extends Usag
         symbol <- getMandatoryString(newPropertyDefinition.symbol, "Symbol")
         parentType <- getTypeDefinition(newPropertyDefinition.parentType)
         requiredParentQualifier <- getOptionalParentQualifier(parentType, newPropertyDefinition.requiredParentQualifier)
-        requiredParentObjects <- getParentObjects(parentType, newPropertyDefinition.requiredParentObjects)
         adapter <- getOptionalAdapter(newPropertyDefinition.ownTermNames, newPropertyDefinition.parentTerms, (requiredParentQualifier.map(_.qualifier) orElse parentType.defaultQualifier).variableDefinitions)
-        conjunctionDefinition <- availableEntries.conjunctionDefinitionOption.orBadRequest("Cannot create property without conjunction")
-        parentTypeConditions = ParentTypeConditions(parentType, requiredParentQualifier, requiredParentObjects, adapter, conjunctionDefinition)
-        expressionParsingContext = requiredParentObjects.addParametersToParsingContext(ExpressionParsingContext.forTypeDefinition(parentTypeConditions.allVariableDefinitions))
+        parentTypeConditions <- getParentTypeConditions(
+          parentType,
+          requiredParentQualifier,
+          adapter,
+          newPropertyDefinition.requiredParentObjects,
+          newPropertyDefinition.parentObjectJustifications)
+        expressionParsingContext = parentTypeConditions.requiredParentObjects.addParametersToParsingContext(ExpressionParsingContext.forTypeDefinition(parentTypeConditions.allVariableDefinitions))
         definingStatement <- Statement.parser(expressionParsingContext).parseFromString(newPropertyDefinition.definingStatement, "definition").recoverWithBadRequest
         newPropertyDefinition = PropertyDefinitionOnType(
           symbol,
@@ -291,10 +294,13 @@ class ChapterController @Autowired() (val bookService: BookService) extends Usag
         mainVariableDefinition <- getSimpleVariableDefinition(newRelatedObjectDefinition.mainVariableDefinition, "Main variable definition")
         parentType <- getTypeDefinition(newRelatedObjectDefinition.parentType)
         requiredParentQualifier <- getOptionalParentQualifier(parentType, newRelatedObjectDefinition.requiredParentQualifier)
-        requiredParentObjects <- getParentObjects(parentType, newRelatedObjectDefinition.requiredParentObjects)
-        conjunctionDefinition <- availableEntries.conjunctionDefinitionOption.orBadRequest("Cannot create property without conjunction")
-        parentTypeConditions = ParentTypeConditions(parentType, requiredParentQualifier, requiredParentObjects, None, conjunctionDefinition)
-        expressionParsingContext = requiredParentObjects.addParametersToParsingContext(ExpressionParsingContext.forTypeDefinition(mainVariableDefinition +: parentTypeConditions.allVariableDefinitions))
+        parentTypeConditions <- getParentTypeConditions(
+          parentType,
+          requiredParentQualifier,
+          None,
+          newRelatedObjectDefinition.requiredParentObjects,
+          newRelatedObjectDefinition.parentObjectJustifications)
+        expressionParsingContext = parentTypeConditions.requiredParentObjects.addParametersToParsingContext(ExpressionParsingContext.forTypeDefinition(mainVariableDefinition +: parentTypeConditions.allVariableDefinitions))
         definingStatement <- Statement.parser(expressionParsingContext).parseFromString(newRelatedObjectDefinition.definingStatement, "definition").recoverWithBadRequest
         newPropertyDefinition = RelatedObjectDefinition(
           symbol,
@@ -485,6 +491,7 @@ object ChapterController {
     parentType: String,
     requiredParentQualifier: String,
     requiredParentObjects: String,
+    parentObjectJustifications: String,
     name: String,
     definingStatement: String,
     ownTermNames: String,
@@ -495,6 +502,7 @@ object ChapterController {
     parentType: String,
     requiredParentQualifier: String,
     requiredParentObjects: String,
+    parentObjectJustifications: String,
     name: String,
     definingStatement: String)
   case class NewTypeRelationDefinitionModel(

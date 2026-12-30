@@ -9,6 +9,8 @@ import net.prover.model.{AvailableEntries, ExpressionParsingContext, Inference, 
 import net.prover.parsing.{KnownWordParser, Parser}
 import net.prover.util.IndefiniteArticle
 
+import scala.util.Try
+
 trait ChapterEntry {
   @JsonSerialize
   def name: String
@@ -73,6 +75,12 @@ object ChapterEntry {
   }
   trait HasStatementDefinition extends ChapterEntry {
     def statementDefinition: StatementDefinition
+  }
+  /** An entry whose definition is only valid because of what other inferences prove. */
+  trait HasJustifications extends ChapterEntry {
+    def justifications: Seq[Justification]
+    /** Checks that this is a valid definition given the entries before it. */
+    def validateDefinition(implicit availableEntries: AvailableEntries): Try[Unit]
   }
   trait HasArticle extends ChapterEntry {
     @JsonSerialize

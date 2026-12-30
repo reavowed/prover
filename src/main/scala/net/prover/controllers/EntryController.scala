@@ -36,10 +36,7 @@ class EntryController @Autowired() (val bookService: BookService) extends UsageF
         case statementDefinition: StatementDefinitionEntry =>
           Success(("StatementDefinition", Map("definition" -> statementDefinition)))
         case termDefinition: TermDefinitionEntry =>
-          val justification = termDefinition.justification.flatMap { justification =>
-            BookService.getInferenceLinks(Set(justification.inference), entryWithContext.globalContext).get(justification.inference.id)
-          }
-          Success(("TermDefinition", Map("definition" -> termDefinition, "justification" -> justification)))
+          Success(("TermDefinition", Map("definition" -> termDefinition, "justifications" -> getJustificationLinks(termDefinition, entryWithContext))))
         case typeDefinition: TypeDefinition =>
           Success(("TypeDefinition", Map("definition" -> typeDefinition)))
         case typeQualifierDefinition: TypeQualifierDefinition =>
@@ -47,9 +44,9 @@ class EntryController @Autowired() (val bookService: BookService) extends UsageF
         case typeRelationDefinition: TypeRelationDefinition =>
           Success(("TypeRelationDefinition", Map("definition" -> typeRelationDefinition)))
         case propertyDefinitionOnType: PropertyDefinitionOnType =>
-          Success(("PropertyDefinitionOnType", Map("definition" -> propertyDefinitionOnType)))
+          Success(("PropertyDefinitionOnType", Map("definition" -> propertyDefinitionOnType, "justifications" -> getJustificationLinks(propertyDefinitionOnType, entryWithContext))))
         case relatedObjectDefinition: RelatedObjectDefinition =>
-          Success(("RelatedObjectDefinition", Map("definition" -> relatedObjectDefinition)))
+          Success(("RelatedObjectDefinition", Map("definition" -> relatedObjectDefinition, "justifications" -> getJustificationLinks(relatedObjectDefinition, entryWithContext))))
         case standalonePropertyDefinition: StandalonePropertyDefinition =>
           Success(("StandalonePropertyDefinition", Map("definition" -> standalonePropertyDefinition)))
         case _ =>
@@ -302,6 +299,12 @@ class EntryController @Autowired() (val bookService: BookService) extends UsageF
         } yield term.withDefinition(newDefinition)
       case (entry, _) =>
         Failure(BadRequestException(s"${entry.name} is not a term defined by a property"))
+    }
+  }
+
+  private def getJustificationLinks(entry: ChapterEntry.HasJustifications, entryWithContext: EntryWithContext): Seq[models.InferenceSummary] = {
+    entry.justifications.map(_.inference).distinctBy(_.id).flatMap { inference =>
+      BookService.getInferenceLinks(Set(inference), entryWithContext.globalContext).get(inference.id)
     }
   }
 

@@ -2,6 +2,7 @@ import React from "react";
 import AvailableEntriesContext, {createAvailableEntries} from "../AvailableEntriesContext";
 import {Breadcrumbs} from "./components/Breadcrumbs";
 import EditableProperties from "./components/EditableProperties";
+import Justifications from "./components/Justifications";
 import {NavLinks} from "./components/NavLinks";
 import PropertyOnTypeDefinitionDescription from "./components/PropertyOnTypeDefinitionDescription";
 import QualifiedDefinitionUsages from "./components/QualifiedDefinitionUsages";
@@ -10,7 +11,7 @@ import {Page} from "./Page";
 import {useMappedState} from "./utils/entryFunctions";
 
 export function PropertyDefinitionOnType(props) {
-  const {definition: definitionJson, bookLink, chapterLink, url, previous, next, usages} = props;
+  const {definition: definitionJson, bookLink, chapterLink, url, previous, next, usages, justifications} = props;
   const availableEntries = createAvailableEntries(props);
   const [definition, setDefinition] = useMappedState(definitionJson, availableEntries.parser.parseDefinitionWithDefiningStatement);
 
@@ -24,8 +25,10 @@ export function PropertyDefinitionOnType(props) {
       <NavLinks previous={previous} next={next} />
       <h3>{definition.title.capitalize()}</h3>
       <PropertyOnTypeDefinitionDescription propertyDefinition={definition} />
+      <Justifications justifications={justifications} />
       <EditableProperties url={url} updateEntry={setDefinition} definitions={editableProperties} />
       <StatementDefinitionUsages usages={usages} statementDefinition={definition.statementDefinition} />
+      {definition.parentObjectsInferences && <QualifiedDefinitionUsages usages={usages} qualifiedInferences={[definition.parentObjectsInferences]} />}
       <QualifiedDefinitionUsages usages={usages} qualifiedInferences={definition.qualifiedInferences} />
     </Page>
   </AvailableEntriesContext.Provider>;

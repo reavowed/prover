@@ -4,7 +4,7 @@ import net.prover.exceptions.BadRequestException
 import net.prover.model._
 import net.prover.model.definitions.ExpressionDefinition.ComponentType
 import net.prover.model.definitions.{Qualifier, TermListAdapter}
-import net.prover.model.entries.{RequiredParentObjects, TermDefinitionEntry, TermJustification, TypeDefinition, TypeQualifierDefinition}
+import net.prover.model.entries.{Justification, ParentTypeConditions, RelatedObjectDefinition, TermDefinitionEntry, TypeDefinition, UniqueExistenceRequirement, TypeQualifierDefinition}
 import net.prover.model.expressions.{Statement, Term}
 import net.prover.parsing.Parser
 
@@ -57,7 +57,7 @@ trait ParameterValidation {
       predicate <- Statement.parser(ExpressionParsingContext.forComponentTypes(componentTypes).addInitialParameter("_")).parseFromString(predicateText, "definition").recoverWithBadRequest
       _ <- TermDefinitionEntry.Equality.fromPredicate(predicate).isEmpty.orBadRequest("A term defined to be equal to another should be defined by equality instead")
       justificationText <- getMandatoryString(justificationText, "Justification")
-      justification <- TermJustification.find(justificationText, premises, predicate).get.recoverWithBadRequest
+      justification <- Justification.find(justificationText, UniqueExistenceRequirement(premises, predicate)).get.recoverWithBadRequest
     } yield TermDefinitionEntry.Property(predicate, justification)
   }
   def getTypeDefinition(symbol: String)(implicit availableEntries: AvailableEntries): Try[TypeDefinition] = {
@@ -91,20 +91,34 @@ trait ParameterValidation {
       .map(qualifierSymbol => availableEntries.qualifiersByType(parentType.symbol).find(_.symbol == qualifierSymbol).orBadRequest(s"Unknown qualifier '$qualifierSymbol' on type '${parentType.symbol}'"))
       .swap
   }
-  def getParentObjects(parentType: TypeDefinition, objectSymbolsText: String)(implicit availableEntries: AvailableEntries): Try[Option[RequiredParentObjects]] = {
-    getWords(objectSymbolsText) match {
-      case Nil =>
-        Success(None)
-      case objectSymbols =>
-        for {
-          objectDefinitions <- objectSymbols.map(s => availableEntries.relatedObjectsByType(parentType.symbol).find(_.symbol == s)
-            .orBadRequest(s"Unknown object '$s' on type '${parentType.symbol}'"))
-            .traverseTry
-          uniquenessDefinition <- availableEntries.uniquenessDefinitionOption.orBadRequest("Cannot add related objects to property definition without uniqueness")
-          generalizationDefinition <- availableEntries.generalizationDefinitionOption.orBadRequest("Cannot add related objects to property definition without generalization")
-          deductionDefinition <- availableEntries.deductionDefinitionOption.orBadRequest("Cannot add related objects to property definition without deduction")
-        } yield Some(RequiredParentObjects(objectDefinitions, uniquenessDefinition, generalizationDefinition, deductionDefinition))
-    }
+  private def getParentObjects(parentType: TypeDefinition, objectSymbolsText: String)(implicit availableEntries: AvailableEntries): Try[Seq[RelatedObjectDefinition]] = {
+    getWords(objectSymbolsText).map { s =>
+      availableEntries.relatedObjectsByType.getOrElse(parentType.symbol, Nil).find(_.symbol == s)
+        .orBadRequest(s"Unknown object '$s' on type '${parentType.symbol}'")
+    }.traverseTry
+  }
+  /**
+    * Gets the conditions on the parent of a property or related object, where the justifications for any parent objects
+    * are given as the id of an inference for each object in turn.
+    */
+  def getParentTypeConditions(
+    parentType: TypeDefinition,
+    requiredParentQualifier: Option[TypeQualifierDefinition],
+    termListAdapter: Option[TermListAdapter],
+    objectSymbolsText: String,
+    justificationsText: String)(
+    implicit availableEntries: AvailableEntries
+  ): Try[ParentTypeConditions] = {
+    val justificationIds = getOptionalString(justificationsText).toSeq.flatMap(getWords)
+    for {
+      conjunctionDefinition <- availableEntries.conjunctionDefinitionOption.orBadRequest("Cannot create property without conjunction")
+      objectDefinitions <- getParentObjects(parentType, objectSymbolsText)
+      _ <- (justificationIds.length == objectDefinitions.length).orBadRequest(
+        s"A justification must be given for each parent object - expected ${objectDefinitions.length}, got ${justificationIds.length}")
+      parentTypeConditions <- ParentTypeConditions(parentType, requiredParentQualifier, None, termListAdapter, conjunctionDefinition)
+        .withParentObjects(objectDefinitions) { (index, requirement) => Justification.find(justificationIds(index), requirement) }
+        .get.recoverWithBadRequest
+    } yield parentTypeConditions
   }
   def getOptionalAdapter(variableDefinitionsText: String, possibleSerializedTemplates: String, qualifierVariableDefinitions: Seq[SimpleVariableDefinition])(implicit availableEntries: AvailableEntries): Try[Option[TermListAdapter]] = {
     getOptionalString(possibleSerializedTemplates) match {

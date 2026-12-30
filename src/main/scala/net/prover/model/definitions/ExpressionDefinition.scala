@@ -177,7 +177,9 @@ trait StatementDefinition extends ExpressionDefinition {
   override val hashCode: Int = symbol.hashCode
 }
 object StatementDefinition {
-  case class Derived(baseSymbol: String, componentTypes: Seq[ComponentType], explicitName: Option[String], format: Format, definingStatement: Option[Statement], associatedChapterEntry: ChapterEntry) extends StatementDefinition {
+  case class Derived(baseSymbol: String, componentTypes: Seq[ComponentType], explicitName: Option[String], format: Format, definingStatement: Option[Statement], associatedChapterEntry: ChapterEntry, explicitComplexity: Option[Int] = None) extends StatementDefinition {
+    // Given explicitly if the definition isn't a single statement
+    override val complexity: Int = explicitComplexity.orElse(definingStatement.map(_.definitionalComplexity)).getOrElse(1)
     override def boundVariableNames: Seq[String] = Nil
     override def shorthand: Option[String] = None
     override def attributes: Seq[String] = Nil

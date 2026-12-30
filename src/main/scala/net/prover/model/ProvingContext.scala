@@ -2,7 +2,7 @@ package net.prover.model
 
 import net.prover.entries.StepsWithContext
 import net.prover.model.definitions.*
-import net.prover.model.entries.{PropertyDefinitionOnType, QualifiedDefinitionVersion, QualifiedTypeDefinition, RelatedObjectDefinition, TypeQualifierDefinition, TypeRelationDefinition}
+import net.prover.model.entries.{ChapterEntry, ParentObjectsDefinition, PropertyDefinitionOnType, QualifiedDefinitionVersion, QualifiedTypeDefinition, RelatedObjectDefinition, TypeQualifierDefinition, TypeRelationDefinition}
 import net.prover.model.expressions.{Expression, Statement, Term}
 import net.prover.model.proof.*
 import net.prover.model.utils.ExpressionUtils
@@ -276,25 +276,37 @@ case class ProvingContext(availableEntries: AvailableEntries, private val defini
     availableEntries.allEntries.ofType[TypeQualifierDefinition].flatMap(q => q.qualifiedTypeDefinition.map(q -> _))
   }
   lazy val qualifiedTypeDeconstructionInferences: Seq[Inference] = qualifiedTypeDefinitions.map(_._2.deconstructionInference)
-  /** The qualified versions of property, related object and type relation definitions, with the bare definition they restate. */
-  private lazy val qualifiedDefinitionVersions: Seq[(QualifiedDefinitionVersion, StatementDefinition)] = {
+
+  private lazy val entriesWithQualifiedDefinition: Seq[(ChapterEntry.HasStatementDefinition, QualifiedDefinitionVersion)] = {
     availableEntries.allEntries.flatMap {
-      case property: PropertyDefinitionOnType => property.qualifiedVersions.map(_ -> property.statementDefinition)
-      case relatedObject: RelatedObjectDefinition => relatedObject.qualifiedVersions.map(_ -> relatedObject.statementDefinition)
-      case typeRelation: TypeRelationDefinition => typeRelation.qualifiedVersions.map(_ -> typeRelation.statementDefinition)
+      case property: PropertyDefinitionOnType => property.qualifiedVersions.map(property -> _)
+      case relatedObject: RelatedObjectDefinition => relatedObject.qualifiedVersions.map(relatedObject -> _)
+      case typeRelation: TypeRelationDefinition => typeRelation.qualifiedVersions.map(typeRelation -> _)
       case _ => Nil
     }
   }
+  /** The definitions of properties and related objects in terms of parent objects, with the statement they define. */
+  private lazy val entriesWithParentObjects: Seq[(ChapterEntry.HasStatementDefinition, ParentObjectsDefinition)] = {
+    availableEntries.allEntries.flatMap {
+      case property: PropertyDefinitionOnType => property.parentObjectsDefinition.map(property -> _)
+      case relatedObject: RelatedObjectDefinition => relatedObject.parentObjectsDefinition.map(relatedObject -> _)
+      case _ => None
+    }
+  }
+  private lazy val parentObjectsDeconstructionInferences: Seq[Inference] = entriesWithParentObjects.map(_._2.deconstructionInference)
+
   /** The qualified deconstructions of properties, related objects and type relations. */
-  lazy val qualifiedDefinitionDeconstructionInferences: Seq[Inference] = qualifiedDefinitionVersions.map(_._1.deconstructionInference)
+  lazy val qualifiedDefinitionDeconstructionInferences: Seq[Inference] = entriesWithQualifiedDefinition.map(_._2.deconstructionInference)
 
   /**
-    * The qualified deconstructions that take the qualifier statements as separate premises after the main one - e.g.
+    * The deconstructions that take the qualifier statements, or the conditions on any parent objects, as separate
+    * premises after the main one - e.g. "Definition of Invertible", `∘ is invertible, e is an identity for ∘ ⊢ ...`, or
     * "Definition of Left Distributivity on A", `∘ left-distributes over ∗, ∘ is a binary operation on A, ∗ is a binary
     * operation on A ⊢ ...`. These are applied to the main premise, with the qualifier statements as premises of the
-    * extraction, and a new variable for each qualifier variable that the main premise doesn't fix.
+    * extraction, and a new variable for each qualifier variable or parent object that the main premise doesn't fix.
     */
-  lazy val sidePremiseDeconstructions: Seq[Inference] = qualifiedDefinitionDeconstructionInferences.filter(_.premises.length > 1)
+  lazy val sidePremiseDeconstructions: Seq[Inference] = parentObjectsDeconstructionInferences ++
+    qualifiedDefinitionDeconstructionInferences.filter(_.premises.length > 1)
   lazy val sidePremiseDeconstructionIds: Set[String] = sidePremiseDeconstructions.map(_.id).toSet
 
   /** The ids of every qualified deconstruction - of properties, related objects, type relations and types. */
@@ -328,26 +340,31 @@ case class ProvingContext(availableEntries: AvailableEntries, private val defini
 
   /**
     * The ids of every inference that deconstructs a definition: the bare deconstructions of statement definitions, and
-    * the qualified deconstructions of properties, related objects, type relations and types.
+    * those in terms of parent objects, and the qualified deconstructions of properties, related objects, type relations
+    * and types.
     */
   lazy val definitionDeconstructionInferenceIds: Set[String] = {
     availableEntries.statementDefinitions.flatMap(_.deconstructionInference).map(_.id).toSet ++
+      parentObjectsDeconstructionInferences.map(_.id) ++
       qualifiedDefinitionDeconstructionInferences.map(_.id) ++
       qualifiedTypeDeconstructionInferences.map(_.id)
   }
 
   /**
-    * For each qualified construction inference, the deconstructions that would just undo it, and so shouldn't be used
+    * For each construction inference that's qualified or in terms of parent objects, the deconstructions that would just undo it, and so shouldn't be used
     * in extractions from it.
     */
-  lazy val inverseDeconstructionIdsByQualifiedConstructionId: Map[String, Set[String]] = {
+  lazy val inverseDeconstructionIdsByConstructionId: Map[String, Set[String]] = {
     // Any deconstruction of the same definition, bare or qualified, as qualified ones can now be applied to the
     // construction's conclusion on its own
+    val constructions = entriesWithQualifiedDefinition.map { case (entry, version) => version.constructionInference -> entry.statementDefinition } ++
+      entriesWithParentObjects.map { case (entry, definition) => definition.constructionInference -> entry.statementDefinition }
     val forPropertiesAndObjects = for {
-      (version, statementDefinition) <- qualifiedDefinitionVersions
-    } yield version.constructionInference.id -> (
+      (constructionInference, statementDefinition) <- constructions
+    } yield constructionInference.id -> (
       statementDefinition.deconstructionInference.map(_.id).toSet ++
-        qualifiedDefinitionVersions.filter(_._2 == statementDefinition).map(_._1.deconstructionInference.id))
+        entriesWithParentObjects.filter(_._1.statementDefinition == statementDefinition).map(_._2.deconstructionInference.id) ++
+        entriesWithQualifiedDefinition.filter(_._1.statementDefinition == statementDefinition).map(_._2.deconstructionInference.id))
     val forTypes = for {
       (qualifier, qualifiedTypeDefinition) <- qualifiedTypeDefinitions
     } yield qualifiedTypeDefinition.constructionInference.id -> (
